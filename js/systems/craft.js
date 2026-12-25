@@ -1,3 +1,23 @@
-// CHẾ TÁC (bản tạm). API trong docs/CONTRACT.md.
+// CHẾ TÁC và NẤU ĂN: tính công thức làm được, trừ nguyên liệu, nhận diện món trong nồi.
 import { G } from '../core/g.js';
-G.register({ id: 'craft', list: () => [], can: () => ({ ok: false, missing: {} }), make: () => false, stations: () => new Set(), cook: () => null, dishes: new Set() });
+import { ITEMS } from '../data/items.js';
+import { RECIPES } from '../data/recipes.js';
+import { DISHES } from '../data/dishes.js';
+const craft = G.register({
+  id: 'craft', known: new Set(), dishes: new Set(),
+  newGame() { this.known.clear(); this.dishes.clear(); }, save() { return { d: [...this.dishes] }; }, load(d) { for (const x of d.craft?.d ?? []) this.dishes.add(x); },
+  /** Bàn máy đang ở gần: Set id. */
+  stations(r = 5.5) { const p = G.player, s = new Set(); if (p) for (const b of G.build.near(p.x, p.z, r)) if (b.def.station && b.lit !== false) s.add(b.def.station); return s; },
+  list(at) { return RECIPES.filter((r) => at === undefined || r.at === at); },
+  cost(r) { const k = r.at === 'altar' && G.opts.cls === 'sage' ? .75 : 1, c = {}; for (const i in r.cost) c[i] = Math.max(1, Math.round(r.cost[i] * k)); return c; },
+  can(r) { const c = this.cost(r), missing = {}; let ok = true; for (const i in c) { const l = c[i] - G.inv.count(i); if (l > 0) { missing[i] = l; ok = false; } } const station = !r.at || this.stations().has(r.at); return { ok: ok && station, missing, station, cost: c }; },
+  make(r, n = 1) { let made = 0; for (let i = 0; i < n; i++) { const q = this.can(r); if (!q.ok) break; if (Math.random() >= G.stats.get('craftSave')) G.inv.take(q.cost); const left = G.inv.add(r.out, r.n, { from: 'craft' }); if (left > 0) G.drops.spawn(r.out, left, G.player.x, G.player.z); made += r.n; } if (made) { G.bus.emit('craft', { id: r.out, n: made }); G.audio.play('craft'); } return made > 0; },
+  /** Nấu nồi: danh sách id nguyên liệu → id món. need tính riêng, tags tính trên phần còn lại. */
+  match(ids) {
+    const cnt = {}, tag = (src) => { const t = {}; for (const k in src) for (const g of ITEMS[k].tags ?? []) t[g] = (t[g] ?? 0) + src[k]; return t; }; for (const i of ids) cnt[i] = (cnt[i] ?? 0) + 1; const all = tag(cnt);
+    for (const d of DISHES) { if (Object.entries(d.need ?? {}).some(([k, n]) => (cnt[k] ?? 0) < n) || Object.entries(d.max ?? {}).some(([k, n]) => (all[k] ?? 0) > n)) continue; const rest = { ...cnt }; for (const k in d.need) rest[k] -= d.need[k]; const t = tag(rest); if (Object.entries(d.tags ?? {}).every(([k, n]) => (t[k] ?? 0) >= n)) return d.id; }
+    return all.toxic ? 'burnt' : 'mixed_stew';
+  },
+  cook(ids) { const id = this.match(ids), c = {}; for (const i of ids) c[i] = (c[i] ?? 0) + 1; if (!G.inv.take(c)) return null; const isNew = !this.dishes.has(id); this.dishes.add(id); const left = G.inv.add(id, 1, { from: 'cook' }); if (left) G.drops.spawn(id, left, G.player.x, G.player.z); G.bus.emit('cook', { id, isNew }); return id; },
+});
+export default craft;
