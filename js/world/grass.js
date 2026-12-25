@@ -3,20 +3,20 @@ import * as THREE from 'three';
 import { G } from '../core/g.js';
 import { RNG } from '../core/rng.js';
 import { patch } from '../engine/materials.js';
-const PARS = 'attribute vec4 iOff; attribute float aT; uniform sampler2D tH, tMix, tCol, tTip; uniform vec4 uMap; uniform float uArea; uniform vec4 uPush[4]; varying vec3 vWPos, vG, vTip; varying float vT, vR;\n';
+const PARS = 'attribute vec4 iOff; attribute float aT; uniform sampler2D tH, tMix, tCol, tTip; uniform vec4 uMap; uniform float uArea; uniform vec4 uPush[4]; varying vec3 vWPos, vG, vTip; varying float vT, vR, vH;\n';
 const PROJ = /* glsl */`
 vec2 q = uFocus.xz + mod(iOff.xy * uArea - uFocus.xz + uArea * .5, uArea) - uArea * .5; vec2 uv = (q - uMap.xy + .5) * uMap.z; vec4 mx = texture2D(tMix, uv); float den = mx.b;
 float patchN = texture2D(tNoise, q * .024).g; den *= .45 + 1.1 * smoothstep(.34, .60, patchN); float e = distance(q, uFocus.xz) / (uArea * .5), keep = step(iOff.z, den) * smoothstep(1., .86, e) * step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.);
 float hS = keep * (.55 + .75 * iOff.w) * (.75 + .55 * patchN) * mix(.65, 1., smoothstep(.1, .8, mx.b)); float a = iOff.w * 43.7; mat2 rt = mat2(cos(a), sin(a), -sin(a), cos(a));
 vec3 b = transformed; b.xz = rt * b.xz * (.6 + .4 * hS) * step(.01, hS); b.y *= hS; float gy = texture2D(tH, uv).r; vec4 wPos = vec4(q.x + b.x, gy + b.y, q.y + b.z, 1.);
 vec3 w = windAt(vec3(q.x, gy, q.y), iOff.w) * aT * aT * hS * 1.15; vec2 ps = vec2(0.); for (int i = 0; i < 4; i++) { vec2 d = q - uPush[i].xz; float l = length(d), r = uPush[i].w; if (r > 0. && l < r) ps += d / max(l, .05) * (1. - l / r) * .75; }
-w.xz += ps * aT * hS; w.y -= dot(w.xz, w.xz) * .55 * aT; wPos.xyz += w; vWPos = wPos.xyz; vT = aT; vR = iOff.w; vG = texture2D(tCol, uv).rgb; vTip = texture2D(tTip, (q - uMap.xy) / uMap.w).rgb;
+w.xz += ps * aT * hS; w.y -= dot(w.xz, w.xz) * .55 * aT; wPos.xyz += w; vWPos = wPos.xyz; vT = aT; vR = iOff.w; vH = smoothstep(.35, 1.05, hS); vG = texture2D(tCol, uv).rgb; vTip = texture2D(tTip, (q - uMap.xy) / uMap.w).rgb;
 vec4 mvPosition = viewMatrix * wPos; gl_Position = projectionMatrix * mvPosition;
 `;
 export class Grass {
   constructor(level, terrain) {
     this.level = level; this.u = { ...terrain.u, uArea: { value: 46 } }; this.mat = patch(new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), { key: 'grass', wrap: .5, uniforms: this.u, vertPars: PARS, vertProj: PROJ, vertNormal: 'vec3 objectNormal = vec3(0., 1., 0.);',
-      fragPars: 'varying vec3 vWPos, vG, vTip; varying float vT, vR;\n', fragColor: 'vec3 gc = mix(vG * (.62 + .1 * vR), mix(vG * 1.12, vTip, .62) * (.86 + .3 * vR), vT * vT * .6 + vT * .4); diffuseColor.rgb = gc;', fragNormal: 'normal = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); diffuseColor.rgb *= 1. - uWet * .18;',
+      fragPars: 'varying vec3 vWPos, vG, vTip; varying float vT, vR, vH;\n', fragColor: 'vec3 gc = mix(vG * mix(.94, .64 + .1 * vR, vH), mix(vG * 1.12, vTip, .62) * (.86 + .3 * vR), vT * vT * .6 + vT * .4); diffuseColor.rgb = gc;', fragNormal: 'normal = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); diffuseColor.rgb *= 1. - uWet * .18;',
       fragOut: '{ vec3 vd = normalize(cameraPosition - vWPos); float tr = pow(saturate(dot(-vd, uSunW) * .5 + .5), 3.) * vT; float cs = cloudSh(vWPos); outgoingLight = reflectedLight.directDiffuse * cs * (.80 + .35 * vT) + reflectedLight.indirectDiffuse * (.55 + .5 * vT) + diffuseColor.rgb * uSunC * tr * .22 * cs; outgoingLight = fogApply(outgoingLight, vWPos); }\n#include <opaque_fragment>' });
     this.build(); this.off = G.bus.on('quality', () => this.build());
   }

@@ -91,8 +91,8 @@ G.debug = {
   sim(sec, st = 1 / 30) { for (let t = 0; t < sec; t += st) { if (G.state !== 'play') break; G.input.begin(st); step(st); G.input.end(); } return G.now; },
   give: (id, n = 1) => G.inv.add(id, n), tp(x, z) { const p = G.player; p.x = x; p.z = z; p.y = G.world.height(x, z); G.cam.snap?.(); },
   spawn(type, n = 1, d = 5) { const out = [], p = G.player; for (let i = 0; i < n; i++) { const a = i / n * 6.283; out.push(G.ents.spawn(type, p.x + Math.sin(a) * d, p.z + Math.cos(a) * d)); } return out; },
-  hour: (h) => G.time.skipTo(h), god(v = true) { G.player.invul = v; }, killAll() { for (const e of [...G.ents.list]) if (e !== G.player && e.team === 'monster') G.combat.damage(e, { dmg: 1e6, by: G.player, noMods: true }); },
-  level(n) { for (let i = 0; i < n; i++) G.xp?.(1e4); }, quest: (id) => G.quests?.debugStart?.(id), lm: (id) => { const l = G.world.landmark?.(id) ?? G.world.landmarks.find((x) => x.type === id); if (l) this?.tp?.(l.x, l.z + 4); return l; },
+  hour(h) { G.time.skipTo(h); G.sky.jump = true; }, god(v = true) { G.player.invul = v; }, killAll() { for (const e of [...G.ents.list]) if (e !== G.player && e.team === 'monster') G.combat.damage(e, { dmg: 1e6, by: G.player, noMods: true }); },
+  level(n) { for (let i = 0; i < n; i++) G.xp?.(1e4); }, quest: (id) => G.quests?.debugStart?.(id), lm: (id) => { const l = G.world.landmark?.(id) ?? G.world.landmarks.find((x) => x.type === id); if (l) G.debug.tp(l.x, l.z + 4); return l; },
 };
 window.__game = G;
 
