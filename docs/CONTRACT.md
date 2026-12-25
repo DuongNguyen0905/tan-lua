@@ -143,6 +143,20 @@ Armour reduction = a/(a+60). Player damage = weapon dmg × type mult × allDmg �
 - **G.perks**: `has(id)`, `n(id)`, `points`, `offer() → 3 perks`, `take(id)`; **G.skill**: `use()`, `cd`, `max`.
 - **G.xp(n, x,y,z)** adds experience (× xpMul × rules.xp).
 
+### 7b. Shared state read by HUD, panels and other systems (exact field names)
+- **G.buffs** (`systems/survival.js`): `list[] {id, t, max}` (ids from `data/buffs.js`), `add(id, dur, k=1)`, `has(id)`, `remove(id)`. Mods are applied as stat source `buff:<id>`.
+- **G.survival**: `dark` 0..1 (0 = in the light, 1 = the dark is about to bite; HUD drives `grade.dark` from it), `feel` felt temperature °C, `hot`/`cold` 0..1, `eat(ref)`, `drink(n)`, `sleep(bed)`, `safe` (near a warm fire). Needs live on the player: `hunger, thirst` 0..100, `temp` °C body comfort, `wet` 0..1, `stam`, `mana`.
+- **G.interact.cur** `{id,label,icon,x,y,z,hold}` and `G.interact.k` 0..1 hold progress.
+- **G.skill** `{cd, max, def, ready, use()}` (`def` = class skill from `data/classes.js`).
+- **G.perks** `{points, offer() → [3 defs], take(id), n(id), has(id)}`; XP needed for the next level: `G.player.xpNext`.
+- **G.quests** `{active: [{id, def, step, n, need, text, done}], track: id|null, isDone(id)}`.
+- **G.siege** `{on, night, phase:'day'|'night', t (s left in the phase), wave, waves, left, score}`, **G.raids** `{on, wave, waves, left}`, **G.depths** `{on, floor, best, keys, t}`.
+- **G.explore** (`systems/landmarks.js`): `seen(x,z) → bool`, `grid` Uint8Array of 8 m cells (`n`×`n`, same origin as the level), `reveal(x,z,r)`; fog-of-war for the maps.
+- **G.save** `slots() → [meta|null ×3]`, meta `{slot,name,cls,mode,diff,day,lvl,time (played s),at (ms)}`; plus slot `-1` = do not save (tests).
+- **G.merchant** `{open(e), stock: [{id, price, n}], sell(id,n), buy(i,n)}`, **G.settlers** `{list: [{e, name, job, mood}], setJob(s, job)}`, **G.pets** `{list: [{e, name, role, hp, order:'follow'|'stay'|'home'}], order(p,o), call(), feed(p,ref), dismount()}`.
+- **G.levels** `group(id)` = THREE group of a level; creature `root.scale` is set by the entity manager from `def.scale`, `def.h`/`def.r` are final metres.
+- Lights: `y` is absolute (add the ground height).
+
 ## 8. World-side systems
 `G.spawner`, `G.raids` (blood moon, camps), `G.siege` (waves), `G.depths` (endless dungeon), `G.quests` (`active[]`, `progress(type,id,n)`, `track`), `G.landmarks`, `G.merchant`, `G.settlers`, `G.events` (meteor…), `G.achieve(id)`, `G.save` (`slots()`, `write(slot)`, `read(slot)`, `erase(slot)`, autosave each morning + every 90 s).
 
