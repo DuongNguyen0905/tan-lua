@@ -162,6 +162,8 @@ Armour reduction = a/(a+60). Player damage = weapon dmg × type mult × allDmg �
 
 ## 9. UI (`js/ui/`, `css/ui.css`)
 `G.ui`: `open(panel, params)`, `close()`, `panel` (current modal or null: bag craft build box cook map journal perks pause merchant settler dead win settings title), `toast(text,{icon,color})`, `banner(title, sub, {color,dur})`, `say(who, text)` (Đốm speaks), `hint(id,text)` (once per save), `bossBar(e|null)`, `prompt` (from `G.interact.cur`), `fishing(params)` minigame. Opening a modal sets `G.setPaused(true)` in single-screen panels except build mode.
+Panel params: `craft {at: station id|null}`, `box {id, n, name}` (container next to the bag), `cook {p}`, `merchant {e, stock}`, `settler {e}`, `pets {}`, `choice {title, text, who, options: [{label, sub, icon, cost, off, act()}], cancel}` = generic decision dialog for shrines, stairs, events, bosses (use it instead of inventing a panel).
+Fishing: the logic lives in `G.fishing.state {phase:'wait'|'bite'|'fight'|null, tension 0..1, prog 0..1, dir, fish}`; the UI only draws it.
 All dynamic strings go through `textContent` or `esc()`.
 
 ## 10. Events (`G.bus`)
@@ -169,7 +171,12 @@ All dynamic strings go through `textContent` or `esc()`.
 
 SFX names: `ui_click ui_open ui_close ui_error ui_tab pickup coin craft build demolish equip eat drink levelup perk quest achieve · step_grass step_sand step_snow step_stone step_wood step_water step_mud · swing swing_heavy hit hit_heavy crit parry block bow_shot bow_load throw explode fireball ice zap root light heal poison burn shock freeze · chop tree_fall mine rock_break crystal_break gather splash cast_line reel bite catch · hurt die dodge skill_whirl skill_aegis skill_meteor skill_blink skill_volley low_hp · wolf_howl wolf_bark slime ghost skeleton monster_small monster_big bird bee boss_roar boss_die horse cow chicken pig dog · chest door gate torch_on torch_off fire_start beacon raid_horn thunder meteor portal death_jingle win_jingle night_fall dawn`. Loops: `fire rain storm wind waves cave swamp birds crickets lava portal`. Music moods: `title day night danger boss dungeon safe win`.
 
+### 10b. Who registers which interactions (`G.interact.add`)
+survival: hand-gather props, pick fruit, drink water, fishing · build/farm: every player structure and crop · creatures: taming, petting, mounting · landmarks: landmark chests, shrines, cages, notes, merchant, settlers · dungeon: doors, chests, levers, stairs, altars · bosses: beacons, gate, braziers.
+World flow owners: `G.player.die → G.state 'dead'` and `G.respawn()` (player.js) · `G.win(info)` (bosses) · `G.gameOver(info)` (siege/depths/permadeath, in save.js) .
+
 ## 11. Repository workflow
 - Shared repo: `main` always boots. Work in your own clone, commit small, `git pull --rebase` then push. Only touch files you own (your task lists them); for a needed change elsewhere, make the smallest possible edit and say so in your report.
+- `node tools/shots.mjs out.png "name|js|wait" …` boots once, takes several screenshots and tiles them into one PNG.
 - Test with `node tools/smoke.mjs` (headless Chromium, software GL). Keep test canvases small; machine has 4 cores shared by several agents, so run one browser at a time and close it.
 - Never commit screenshots, source asset packs, or anything from the scratchpad.
