@@ -13,6 +13,8 @@ src: 'alias:path'      one source file (aliases in baker.js: kf forest, kd dunge
 node: 'NodeName'       only that node (its own transform removed);  only/drop: regex on mesh names;  dropMat: regex on material names
 parts: [ …defs or primitives… ]   composite; every part may have at:[x,y,z] rot:[degX,degY,degZ] s:number|[x,y,z]
 primitives             box:[w,h,d] cyl:[rTop,rBottom,h,seg] cone:[r,h,seg] sph:[r,wSeg,hSeg] ico:[r,detail] oct:[r] dod:[r] tor:[R,r,seg,tubeSeg,arc]
+                       cbox:[w,h,d,bevel,skew,topScale] soft-bevelled box (44 tris / 24 verts, weighted normals: looks rounded like KayKit; prefer it over box)
+                       ccyl:[rTop,rBottom,h,seg,bevel] soft-bevelled cylinder/log, cap: colour of the two cut faces
                        lathe:[[x,y]…](seg) tube:[[x,y,z]…](r,rs,seg,closed) ext:[[x,y]…](d thickness, bevel)
                        c: colour, c2: top colour (vertical gradient), flat: bool, jit: vertex jitter in m, vary: brightness variation
 w | h                  final size in metres (largest horizontal extent | height); otherwise source size × s
@@ -26,6 +28,8 @@ sway: [y0,y1]          wind weight 0→1 between those heights (trees, plants, c
 ao: 0..1               strength of baked AO (default 1)
 solid: [hx,hz] | r     optional collision hint copied to the pack
 ```
+`recipes/kit.js` has the shared palette, source recolours (KW = KayKit wood → warm brown, SUR/PIRS/NATW/GS/NS = Kenney) and helpers (logs, stakes, stones, stone rings, ropes, coals, planks) – import from it for matching results.
+
 ## Style rules
 - One cohesive "toy diorama" look: chunky rounded low-poly, saturated but natural colour, soft gradients, no textures. Reference = KayKit packs. Everything else (Kenney, Quaternius, our primitives) is recoloured to match them.
 - Wood = warm mid browns (`#8a5a3a` dark, `#b07a4c` mid, `#d3a06a` cut faces), never orange/red. Stone = `#8b8f96` cool grey with `#6c7078` shade. Iron `#b9c3cf`, dark iron `#5b6470`, gold `#f0b94a`, star steel `#9fc6ff` with slight glow, leather `#8d5d3c`, cloth cream `#e8dcc0`. Leaves are set by the game (tint mask), so keep their luminance pattern and mark them `tint:'leaf'`.
