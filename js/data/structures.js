@@ -1,0 +1,46 @@
+// CÔNG TRÌNH. size [rộng x, sâu z] mét trước khi xoay; h chiều cao; hp; cost; cat; m mô hình.
+// kind: fire | station | storage | bed | wall | gate | trap | turret | farm | light | deco | hearth | well | hive | pet | floor | aura
+// light {r, color, y}; station id; blocks (có va chạm, mặc định true); fuel {max, start}; use (chữ trên nút tương tác)
+export const BUILD_CATS = [['fire', 'Lửa & đèn'], ['craft', 'Chế tác'], ['defense', 'Phòng thủ'], ['farm', 'Nông trại'], ['home', 'Nhà ở'], ['deco', 'Trang trí']];
+export const STRUCTS = {};
+const S = (id, name, cat, kind, m, size, h, hp, cost, desc, o = {}) => { STRUCTS[id] = { id, name, cat, kind, m, size, h, hp, cost, desc, blocks: true, ...o }; };
+const FIRE = 0xff8a3c;
+S('campfire', 'Lửa Trại', 'fire', 'fire', 'campfire', [1.6, 1.6], .8, 120, { stick: 4, stone: 4 }, 'Sưởi ấm, nướng đồ ăn, đẩy lùi bóng tối. Nhớ tiếp củi.', { light: { r: 11, color: FIRE, y: 1.1 }, station: 'campfire', fuel: { max: 420, start: 200 }, warm: 7, use: 'Bếp lửa' });
+S('bonfire', 'Đống Lửa Lớn', 'fire', 'fire', 'campfire_big', [2.6, 2.6], 1.4, 260, { log: 8, stone: 10, resin: 2 }, 'Sáng cả một góc rừng, cháy rất lâu.', { light: { r: 18, color: FIRE, y: 1.7 }, station: 'campfire', fuel: { max: 1200, start: 600 }, warm: 11, use: 'Bếp lửa' });
+S('torch_post', 'Cột Đuốc', 'fire', 'fire', 'torch_post', [.5, .5], 2, 60, { stick: 2, resin: 1, fiber: 1 }, 'Đuốc cắm đất, cháy một đêm.', { light: { r: 8.5, color: FIRE, y: 2.1 }, fuel: { max: 360, start: 360 }, use: 'Tiếp nhựa' });
+S('lantern_post', 'Cột Đèn Lồng', 'fire', 'light', 'lantern_post', [.6, .6], 3.3, 120, { plank: 2, iron: 1, resin: 3 }, 'Không bao giờ tắt, kể cả mưa bão.', { light: { r: 11, color: 0xffc56b, y: 2.3 } });
+S('hearth', 'Lò Sưởi Tổ', 'fire', 'hearth', 'hearth', [3, 3], 2.6, 900, { stone: 20, log: 10, ember: 1 }, 'Trái tim của căn cứ, không bao giờ tắt. Hồi sinh tại đây và nâng cấp bằng Tàn Lửa. Đêm Trăng Máu, quái vật sẽ nhắm vào nó.', { light: { r: 16, color: 0xffa04a, y: 1.8 }, station: 'campfire', warm: 12, unique: true, use: 'Lò Sưởi Tổ' });
+S('workbench', 'Bàn Chế Tác', 'craft', 'station', 'workbench', [2, 1.4], 1.3, 160, { log: 6, stone: 4 }, 'Mở khoá dụng cụ, vũ khí và áo da.', { station: 'workbench', use: 'Chế tác' });
+S('forge', 'Lò Rèn', 'craft', 'station', 'forge', [2.4, 2], 2.4, 260, { stone: 16, log: 4, coal: 4 }, 'Nung quặng, rèn sắt và tinh thiết.', { station: 'forge', light: { r: 5, color: 0xff6a2a, y: 1 }, use: 'Rèn' });
+S('cookpot', 'Bếp Nồi', 'craft', 'station', 'cookpot', [1.6, 1.6], 1.6, 140, { stone: 8, stick: 6, iron: 2 }, 'Bỏ 4 nguyên liệu vào nồi để khám phá món mới.', { station: 'cookpot', light: { r: 5, color: FIRE, y: .7 }, use: 'Nấu ăn' });
+S('alchemy', 'Bàn Giả Kim', 'craft', 'station', 'alchemy', [2, 1.4], 1.7, 140, { plank: 6, stone: 4, herb: 4 }, 'Chế thuốc từ nấm, hoa và nọc độc.', { station: 'alchemy', light: { r: 3.5, color: 0x7be0a0, y: 1.4 }, use: 'Chế thuốc' });
+S('altar', 'Bàn Khắc Rune', 'craft', 'station', 'rune_altar', [2, 1.6], 2.2, 240, { stone: 12, ice_crystal: 1, fire_crystal: 1, shadow: 2 }, 'Khắc rune, may áo phép và làm bùa.', { station: 'altar', light: { r: 5, color: 0x9a7bff, y: 1.6 }, use: 'Khắc rune' });
+S('chest', 'Rương Gỗ', 'home', 'storage', 'chest_wood', [1.7, 1.2], 1.2, 160, { plank: 6 }, 'Chứa 20 ô đồ.', { slots: 20, use: 'Mở rương' });
+S('chest_big', 'Rương Sắt', 'home', 'storage', 'chest_iron', [1.7, 1.2], 1.2, 400, { plank: 8, iron: 4 }, 'Chứa 40 ô đồ, rất chắc.', { slots: 40, use: 'Mở rương' });
+S('bed', 'Giường Lá', 'home', 'bed', 'bed_straw', [1.6, 3], .6, 90, { log: 4, fiber: 10 }, 'Ngủ qua đêm và đặt điểm hồi sinh.', { rest: 1, use: 'Ngủ' });
+S('bed_soft', 'Giường Êm', 'home', 'bed', 'bed_soft', [2, 3.2], 1, 160, { plank: 6, cloth: 3, wool: 4 }, 'Ngủ ngon, thức dậy đầy sức lực.', { rest: 2, use: 'Ngủ' });
+S('tent', 'Lều Vải', 'home', 'bed', 'tent', [3, 3], 2.4, 140, { stick: 8, hide: 4, rope: 2 }, 'Che mưa, chắn gió, ngủ được.', { rest: 1, shelter: 3.2, use: 'Vào lều' });
+S('wall_wood', 'Hàng Rào Cọc', 'defense', 'wall', 'palisade', [2, .6], 2.2, 260, { log: 2 }, 'Chặn thú dữ. Quái mạnh sẽ phá.', { snap: true });
+S('gate_wood', 'Cổng Gỗ', 'defense', 'gate', 'palisade_gate', [2, .6], 2.4, 300, { log: 4, rope: 1 }, 'Tự mở khi ngươi lại gần.', { snap: true });
+S('wall_stone', 'Tường Đá', 'defense', 'wall', 'stone_wall', [2, .8], 2.2, 700, { stone: 7 }, 'Vững chãi, chống lửa.', { snap: true });
+S('gate_stone', 'Cổng Đá', 'defense', 'gate', 'stone_gate', [2, .8], 2.8, 760, { stone: 8, plank: 2, iron: 1 }, 'Cổng cho thành luỹ thực thụ.', { snap: true });
+S('spikes', 'Bẫy Chông', 'defense', 'trap', 'spikes', [2, 2], .7, 150, { stick: 6, flint: 1 }, 'Quái giẫm lên sẽ mất máu và chậm lại.', { blocks: false, trap: { dmg: 14, cd: .7, slow: .4 } });
+S('bear_trap', 'Bẫy Kẹp', 'defense', 'trap', 'beartrap_open', [1.2, 1.2], .4, 80, { iron: 2, rope: 1 }, 'Kẹp chặt một con mồi trong 4 giây.', { blocks: false, trap: { dmg: 45, hold: 4, single: true } });
+S('ballista', 'Tháp Nỏ', 'defense', 'turret', 'ballista_base', [1.8, 1.8], 2.6, 300, { log: 6, iron: 3, rope: 2 }, 'Tự bắn quái trong 15 mét.', { turret: { dmg: 20, cd: 1.3, range: 15, proj: 'arrow', head: 'ballista_head' } });
+S('fire_totem', 'Trụ Lửa', 'defense', 'turret', 'fire_totem', [1.4, 1.4], 2.8, 320, { stone: 10, fire_crystal: 2, iron: 2 }, 'Phun cầu lửa gây cháy lan.', { light: { r: 7, color: 0xff6a2a, y: 2.4 }, turret: { dmg: 26, cd: 2.2, range: 12, proj: 'fireball' } });
+S('frost_totem', 'Trụ Băng', 'defense', 'aura', 'frost_totem', [1.4, 1.4], 2.8, 320, { stone: 10, ice_crystal: 3 }, 'Làm chậm mọi kẻ địch ở gần.', { light: { r: 6, color: 0x7fd0ff, y: 2.4 }, aura: { r: 7, slow: .45, dmg: 2 } });
+S('plot', 'Luống Đất', 'farm', 'farm', 'plot_dirt', [2, 2], .15, 60, { stick: 2, fiber: 2 }, 'Gieo hạt vào đây. Dùng cuốc đất thì không tốn nguyên liệu.', { blocks: false, use: 'Chăm luống' });
+S('scarecrow', 'Bù Nhìn', 'farm', 'aura', 'scarecrow', [.8, .8], 2.4, 90, { stick: 4, fiber: 8, pumpkin: 1 }, 'Cây trồng quanh đây lớn nhanh hơn 20% và không bị phá.', { aura: { r: 9, growth: .2 } });
+S('well', 'Giếng Nước', 'farm', 'well', 'well', [2.2, 2.2], 2.6, 300, { stone: 14, plank: 4, rope: 2 }, 'Nước sạch mọi lúc. Tự tưới luống đất trong 7 mét mỗi sáng.', { aura: { r: 7 }, use: 'Uống nước' });
+S('beehive', 'Tổ Ong Gỗ', 'farm', 'hive', 'beehive', [1.2, 1.2], 1.5, 90, { plank: 5, honey: 1, resin: 2 }, 'Mỗi ngày cho mật ong, càng nhiều hoa gần đó càng nhiều mật.', { use: 'Lấy mật' });
+S('pet_house', 'Nhà Thú', 'farm', 'pet', 'pet_house', [2.4, 2.4], 1.9, 160, { log: 6, plank: 4, fiber: 6 }, 'Thú cưng nghỉ ở đây hồi máu nhanh. Tăng 1 chỗ cho bạn đồng hành.', { use: 'Thú cưng' });
+S('floor_wood', 'Sàn Gỗ', 'home', 'floor', 'floor_wood', [2, 2], .12, 80, { plank: 2 }, 'Lát nền cho căn cứ gọn gàng.', { blocks: false, snap: true });
+S('table', 'Bàn Ăn', 'deco', 'deco', 'table_a', [2, 2], 1, 80, { plank: 4 }, 'Ăn gần bàn thì no lâu hơn 15%.', { aura: { r: 4, food: .15 } });
+S('chair', 'Ghế', 'deco', 'deco', 'chair_a', [1, 1], 1.2, 50, { plank: 2 }, 'Ngồi nghỉ một lát.', { use: 'Ngồi' });
+S('rug', 'Thảm', 'deco', 'floor', 'rug_a', [3, 2], .08, 40, { cloth: 2 }, 'Ấm chân.', { blocks: false });
+S('shelf', 'Kệ Sách', 'deco', 'deco', 'shelf_books', [2, .7], 1.8, 80, { plank: 5 }, 'Vài cuốn sách cũ. Tăng 5% kinh nghiệm khi ở gần căn cứ.', { aura: { r: 12, xp: .05 } });
+S('banner', 'Cờ Hiệu', 'deco', 'deco', 'banner_post', [.6, .6], 3, 60, { stick: 3, cloth: 1 }, 'Đánh dấu lãnh địa, hiện trên bản đồ.', { mapIcon: true });
+S('flowerpot', 'Chậu Hoa', 'deco', 'deco', 'pot_flower', [.7, .7], .9, 30, { stone: 2, fiber: 2 }, 'Ong rất thích.', { flower: 2 });
+S('statue', 'Tượng Đá Cổ', 'deco', 'deco', 'statue_head', [2.4, 2], 3.4, 500, { stone: 24 }, 'Nó hơi giống ngươi.', {});
+S('jack', 'Đèn Bí Ngô', 'deco', 'light', 'pumpkin_jack', [1.2, 1.2], 1, 40, { pumpkin: 1, resin: 1 }, 'Cười suốt đêm. Quái nhỏ sợ không dám lại gần.', { light: { r: 6, color: 0xffa030, y: .8 } });
+export const struct = (id) => STRUCTS[id];

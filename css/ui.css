@@ -1,0 +1,13 @@
+/* Nền tảng giao diện. Phần còn lại do mô-đun UI viết tiếp. */
+:root { color-scheme: dark; --ink: #0f1a17; --panel: #17261fee; --line: #ffffff1f; --bone: #f4ecd8; --dim: #b9c2ae; --ember: #ff9a3d; --ember-2: #ffc56b; --teal: #58c7b0; --red: #ff6a55; --display: 'Lalezar', 'Nunito', system-ui, sans-serif; --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--bone); font: 500 15px/1.45 var(--body); overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#boot { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 70%, #2b2a1c 0, #13201b 45%, #0a1210 100%); transition: opacity .6s; z-index: 50; }
+#boot.off { opacity: 0; pointer-events: none; }
+.boot-in { width: min(420px, 82vw); text-align: center; }
+.boot-in h1 { font: 400 64px/1 var(--display); margin: 0 0 6px; color: var(--ember-2); text-shadow: 0 0 34px #ff8a3c88; }
+.boot-in p { margin: 0 0 14px; color: var(--dim); }
+.boot-bar { height: 8px; border-radius: 9px; background: #ffffff18; overflow: hidden; }
+.boot-bar i { display: block; height: 100%; width: 3%; border-radius: 9px; background: linear-gradient(90deg, #ff7a2e, #ffd27a); transition: width .25s; }

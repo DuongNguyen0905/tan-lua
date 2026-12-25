@@ -1,0 +1,54 @@
+// VẬT THỂ TRONG THẾ GIỚI (cây, đá, bụi, cỏ hoa, đồ nhặt). id -> định nghĩa.
+//  m [mô hình...] chọn ngẫu nhiên theo vị trí; s [nhỏ nhất, lớn nhất] tỉ lệ; r bán kính va chạm (0 = đi xuyên)
+//  hp, tool: axe|pick|hand (hand = bấm nhặt một lần), tier tối thiểu, drops, regrow số ngày mọc lại (0 = không), after: vật thể để lại
+//  snd: wood|stone|plant|crystal|metal|bone, sway độ đung đưa, fall: cây đổ, light, tint: dùng bảng màu lá theo vùng
+export const PROPS = {};
+const P = (id, name, m, o) => { PROPS[id] = { id, name, m, s: [.9, 1.15], r: 0, hp: 1, tool: 'hand', tier: 0, drops: [], regrow: 2, snd: 'plant', sway: 0, ...o }; };
+const tree = { tool: 'axe', snd: 'wood', fall: true, after: 'stump', regrow: 4, sway: 1, tint: true, r: .5 };
+P('tree_round', 'Cây Sồi', ['tree_round_a', 'tree_round_b'], { ...tree, hp: 60, drops: [['log', 3, 4, 1], ['stick', 1, 3, 1], ['resin', 1, 1, .2], ['sapling', 1, 1, .3]] });
+P('tree_big', 'Cây Cổ Thụ', ['tree_big_a', 'tree_big_b'], { ...tree, hp: 130, r: .75, drops: [['log', 6, 8, 1], ['stick', 2, 4, 1], ['resin', 1, 2, .5], ['sapling', 1, 2, .5]] });
+P('tree_box', 'Cây Dẻ', ['tree_box_a', 'tree_box_b', 'tree_box_c'], { ...tree, hp: 60, drops: [['log', 3, 4, 1], ['stick', 1, 2, 1], ['resin', 1, 1, .25], ['sapling', 1, 1, .3]] });
+P('tree_apple', 'Cây Táo', ['tree_apple'], { ...tree, hp: 55, drops: [['log', 2, 3, 1], ['apple', 2, 4, 1], ['sapling', 1, 1, .4]], pick: [['apple', 2, 3, 1]] });
+P('tree_pine', 'Cây Thông', ['tree_pine_a', 'tree_pine_b', 'tree_pine_c'], { ...tree, hp: 70, drops: [['log', 4, 5, 1], ['resin', 1, 2, .7], ['stick', 1, 2, 1], ['sapling', 1, 1, .25]] });
+P('tree_dead', 'Cây Khô', ['tree_dead_a', 'tree_dead_b', 'tree_dead_c'], { ...tree, tint: false, sway: .3, hp: 40, r: .4, drops: [['stick', 3, 6, 1], ['log', 1, 2, 1]] });
+P('tree_palm', 'Cây Dừa', ['palm_a', 'palm_b'], { ...tree, tint: false, hp: 50, r: .35, drops: [['log', 2, 3, 1], ['coconut', 1, 3, 1], ['fiber', 2, 3, 1]], pick: [['coconut', 1, 2, 1]] });
+P('tree_mangrove', 'Cây Đước', ['mangrove_a', 'mangrove_b'], { ...tree, hp: 70, r: .55, drops: [['log', 3, 5, 1], ['resin', 1, 2, .5], ['fiber', 1, 3, 1]] });
+P('bamboo', 'Bụi Tre', ['bamboo_a', 'bamboo_b'], { tool: 'axe', snd: 'wood', hp: 24, r: .4, sway: 1.3, regrow: 2, drops: [['stick', 3, 5, 1], ['fiber', 1, 2, .6]] });
+P('stump', 'Gốc Cây', ['stump'], { tool: 'axe', snd: 'wood', hp: 30, r: .4, regrow: 0, drops: [['log', 1, 1, 1], ['stick', 1, 2, 1]] });
+P('log_fallen', 'Thân Cây Đổ', ['log_a', 'log_b'], { tool: 'axe', snd: 'wood', hp: 36, r: .6, regrow: 6, drops: [['log', 2, 3, 1], ['mushroom', 1, 1, .5]] });
+P('bush', 'Bụi Rậm', ['bush_a', 'bush_b', 'bush_c'], { snd: 'plant', sway: .8, tint: true, regrow: 1.5, drops: [['fiber', 2, 3, 1], ['stick', 1, 2, .8]] });
+P('bush_berry', 'Bụi Quả Mọng', ['bush_berry'], { snd: 'plant', sway: .7, tint: true, regrow: 1, drops: [['berry', 3, 5, 1]], empty: 'bush_a' });
+P('grass_tall', 'Cỏ Cao', ['grass_tall_a', 'grass_tall_b'], { snd: 'plant', sway: 1.6, tint: true, regrow: 1, drops: [['fiber', 1, 2, 1], ['seed_wheat', 1, 1, .1], ['seed_carrot', 1, 1, .08]] });
+P('reed', 'Lau Sậy', ['reed_a', 'reed_b'], { snd: 'plant', sway: 1.6, regrow: 1, drops: [['fiber', 2, 4, 1], ['seed_rice', 1, 1, .16]] });
+P('stick_pile', 'Cành Khô', ['stick_ground'], { snd: 'wood', regrow: 1, drops: [['stick', 1, 2, 1]] });
+P('stone_pile', 'Đá Vụn', ['stone_ground'], { snd: 'stone', regrow: 1.5, drops: [['stone', 1, 2, 1], ['flint', 1, 1, .35]] });
+P('flower_a', 'Hoa Dại', ['flower_red', 'flower_yellow', 'flower_purple', 'flower_white'], { snd: 'plant', sway: 1, regrow: 1, flower: 1, drops: [['fiber', 1, 1, 1], ['seed_tomato', 1, 1, .12], ['seed_melon', 1, 1, .08], ['seed_pumpkin', 1, 1, .08]] });
+P('herb', 'Thảo Dược', ['herb'], { snd: 'plant', sway: 1, regrow: 1.5, drops: [['herb', 1, 2, 1]] });
+P('moonflower', 'Hoa Nguyệt', ['moonflower'], { snd: 'crystal', sway: .8, regrow: 2, nightOnly: true, light: { r: 3.5, color: 0x8fb4ff, y: .5 }, drops: [['moonflower', 1, 2, 1]] });
+P('mushroom', 'Nấm Nâu', ['mushroom_brown'], { snd: 'plant', regrow: 1.5, drops: [['mushroom', 1, 3, 1]] });
+P('mushroom_red', 'Nấm Đỏ', ['mushroom_red'], { snd: 'plant', regrow: 1.5, drops: [['redcap', 1, 2, 1]] });
+P('mushroom_giant', 'Nấm Khổng Lồ', ['mushroom_giant_a', 'mushroom_giant_b'], { tool: 'axe', snd: 'plant', hp: 50, r: .5, regrow: 4, light: { r: 4.5, color: 0x6fe0c0, y: 1.6 }, drops: [['mushroom', 3, 6, 1], ['redcap', 1, 3, .7], ['fiber', 2, 4, 1]] });
+P('lily', 'Lá Súng', ['lily_a', 'lily_b'], { snd: 'plant', deco: true, water: true });
+P('rock', 'Tảng Đá', ['rock_a', 'rock_b', 'rock_c'], { tool: 'pick', snd: 'stone', hp: 60, r: .8, regrow: 5, drops: [['stone', 4, 6, 1], ['flint', 1, 2, .6], ['coal', 1, 1, .15]] });
+P('rock_big', 'Đá Lớn', ['rock_big_a', 'rock_big_b'], { tool: 'pick', snd: 'stone', hp: 120, r: 1.4, regrow: 7, drops: [['stone', 8, 12, 1], ['flint', 1, 3, .8], ['iron_ore', 1, 1, .3]] });
+P('rock_moss', 'Đá Phủ Rêu', ['rock_moss_a', 'rock_moss_b'], { tool: 'pick', snd: 'stone', hp: 60, r: .8, regrow: 5, drops: [['stone', 4, 6, 1], ['flint', 1, 2, .5], ['herb', 1, 1, .3]] });
+P('ore_coal', 'Mỏ Than', ['ore_coal'], { tool: 'pick', snd: 'stone', hp: 70, r: .9, regrow: 5, drops: [['coal', 3, 5, 1], ['stone', 1, 3, 1]] });
+P('ore_iron', 'Mỏ Sắt', ['ore_iron'], { tool: 'pick', tier: 1, snd: 'metal', hp: 95, r: .9, regrow: 5, drops: [['iron_ore', 2, 4, 1], ['stone', 1, 3, 1]] });
+P('ore_star', 'Tảng Sao Băng', ['ore_star'], { tool: 'pick', tier: 2, snd: 'crystal', hp: 150, r: 1, regrow: 0, light: { r: 6, color: 0x9ad0ff, y: 1 }, drops: [['star_ore', 2, 4, 1], ['stone', 1, 2, 1]] });
+P('crystal_ice', 'Cụm Tinh Thể Băng', ['crystal_ice_a', 'crystal_ice_b'], { tool: 'pick', tier: 2, snd: 'crystal', hp: 90, r: .8, regrow: 5, light: { r: 5, color: 0x7fd0ff, y: 1 }, drops: [['ice_crystal', 1, 3, 1]] });
+P('crystal_fire', 'Cụm Tinh Thể Lửa', ['crystal_fire_a', 'crystal_fire_b'], { tool: 'pick', tier: 2, snd: 'crystal', hp: 90, r: .8, regrow: 5, light: { r: 5, color: 0xff7a3a, y: 1 }, drops: [['fire_crystal', 1, 3, 1]] });
+P('crystal_shadow', 'Cụm Tinh Thể Bóng', ['crystal_shadow'], { tool: 'pick', tier: 1, snd: 'crystal', hp: 80, r: .8, regrow: 4, light: { r: 4, color: 0x9a6bff, y: 1 }, drops: [['shadow', 1, 2, 1], ['stone', 1, 2, 1]] });
+P('ice_spike', 'Trụ Băng', ['ice_spike_a', 'ice_spike_b'], { tool: 'pick', snd: 'crystal', hp: 50, r: .7, regrow: 4, drops: [['stone', 1, 2, 1], ['ice_crystal', 1, 1, .25]] });
+P('cactus', 'Xương Rồng', ['cactus_a', 'cactus_b'], { tool: 'axe', snd: 'plant', hp: 36, r: .45, thorn: 4, regrow: 3, drops: [['cactus_fruit', 1, 2, 1], ['fiber', 1, 3, 1]] });
+P('bone_pile', 'Đống Xương', ['bones_a', 'bones_b'], { snd: 'bone', regrow: 3, drops: [['bone', 1, 3, 1]] });
+P('grave', 'Bia Mộ', ['grave_a', 'grave_b', 'grave_c', 'grave_d'], { tool: 'pick', snd: 'stone', hp: 50, r: .6, regrow: 6, haunt: .3, drops: [['stone', 2, 3, 1], ['bone', 1, 3, 1], ['coin', 1, 5, .5]] });
+P('shell', 'Vỏ Ốc', ['shell_a', 'shell_b'], { snd: 'stone', regrow: 1, drops: [['coin', 1, 2, .8], ['stone', 1, 1, .6]] });
+P('driftwood', 'Gỗ Trôi Dạt', ['driftwood'], { snd: 'wood', regrow: 1, drops: [['stick', 2, 4, 1], ['log', 1, 1, .5]] });
+P('crate', 'Thùng Gỗ', ['crate_a', 'crate_b'], { tool: 'any', snd: 'wood', hp: 14, r: .6, regrow: 6, loot: 'crate', drops: [] });
+P('barrel', 'Thùng Rượu Cũ', ['barrel_a', 'barrel_b'], { tool: 'any', snd: 'wood', hp: 14, r: .6, regrow: 6, loot: 'crate', drops: [] });
+P('beehive_wild', 'Tổ Ong Rừng', ['beehive_wild'], { snd: 'plant', regrow: 2, r: .4, guard: ['bee', 3], drops: [['honey', 2, 3, 1], ['resin', 1, 1, .4]] });
+P('lava_rock', 'Đá Dung Nham', ['lava_rock_a', 'lava_rock_b'], { tool: 'pick', tier: 1, snd: 'stone', hp: 100, r: 1, regrow: 6, light: { r: 4, color: 0xff5a1a, y: .6 }, drops: [['stone', 3, 5, 1], ['coal', 2, 4, 1], ['fire_crystal', 1, 1, .2]] });
+P('ruin_wall', 'Tường Đổ', ['ruin_wall_a', 'ruin_wall_b', 'ruin_wall_c'], { deco: true, r: 1 });
+P('ruin_pillar', 'Cột Đá Cổ', ['ruin_pillar_a', 'ruin_pillar_b'], { deco: true, r: .7 });
+P('fence_old', 'Hàng Rào Cũ', ['fence_old_a', 'fence_old_b'], { tool: 'axe', snd: 'wood', hp: 20, r: .5, regrow: 0, drops: [['stick', 1, 3, 1], ['log', 1, 1, .4]] });
+export const prop = (id) => PROPS[id];

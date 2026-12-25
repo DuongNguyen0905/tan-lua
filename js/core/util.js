@@ -1,0 +1,27 @@
+// Hàm toán nhỏ dùng khắp nơi.
+export const TAU = Math.PI * 2;
+export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const invLerp = (a, b, v) => clamp((v - a) / (b - a));
+export const smooth = (a, b, v) => { const t = invLerp(a, b, v); return t * t * (3 - 2 * t); };
+export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+export const approach = (a, b, d) => a < b ? Math.min(a + d, b) : Math.max(a - d, b);
+export const wrapPi = (a) => { a = (a + Math.PI) % TAU; return a < 0 ? a + Math.PI : a - Math.PI; };
+export const angleDelta = (from, to) => wrapPi(to - from);
+export const dampAngle = (a, b, k, dt) => a + angleDelta(a, b) * (1 - Math.exp(-k * dt));
+export const dist2 = (ax, az, bx, bz) => { const x = ax - bx, z = az - bz; return x * x + z * z; };
+export const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
+export const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+export const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+export const chance = (p) => Math.random() < p;
+export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+export const weighted = (list, w = (x) => x.w, r = Math.random()) => { let s = 0; for (const x of list) s += w(x); let t = r * s; for (const x of list) { t -= w(x); if (t <= 0) return x; } return list[list.length - 1]; };
+export const easeOut = (t) => 1 - (1 - t) ** 3;
+export const easeIn = (t) => t * t * t;
+export const easeInOut = (t) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+export const easeOutBack = (t) => { const c = 1.70158; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
+export const easeOutElastic = (t) => t <= 0 ? 0 : t >= 1 ? 1 : 2 ** (-10 * t) * Math.sin((t * 10 - .75) * TAU / 3) + 1;
+export const hash2 = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const deepClone = (o) => JSON.parse(JSON.stringify(o));

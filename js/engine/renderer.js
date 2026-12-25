@@ -1,0 +1,46 @@
+// DỰNG HÌNH: WebGL2, vẽ vào bộ đệm HDR rồi qua hậu kỳ (engine/post.js). Tự chọn chất lượng và tự giảm độ phân giải khi máy yếu.
+import * as THREE from 'three';
+import { G } from '../core/g.js';
+import { clamp, damp } from '../core/util.js';
+import mat from './materials.js';
+import { Post } from './post.js';
+export const QUALITY = [
+  { name: 'Thấp', dpr: .8, msaa: 0, shadow: 1024, lights: 3, grass: .22, bloom: 4, tilt: 0, dist: 34 }, { name: 'Vừa', dpr: 1.1, msaa: 2, shadow: 1024, lights: 4, grass: .5, bloom: 5, tilt: 1, dist: 38 },
+  { name: 'Cao', dpr: 1.6, msaa: 4, shadow: 2048, lights: 6, grass: .85, bloom: 6, tilt: 1, dist: 42 }, { name: 'Rất cao', dpr: 2, msaa: 4, shadow: 3072, lights: 8, grass: 1.25, bloom: 6, tilt: 1, dist: 46 },
+];
+const gfx = G.register({
+  id: 'gfx', quality: 2, q: QUALITY[2], res: 1, size: { w: 1, h: 1, dpr: 1 }, stats: { calls: 0, tris: 0 },
+  grade: { exposure: 1, sat: 1.06, contrast: 1.03, bloom: .11, vig: .34, tilt: .8, warm: 0, lift: new THREE.Color(0, 0, 0), gain: new THREE.Color(1, 1, 1), haze: 0, hurt: 0, dark: 0 },
+  setup(canvas, Q) {
+    this.canvas = canvas; const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false; r.setClearColor(0x0c1512, 1);
+    this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(32, 1, 1, 220); mat.setup();
+    const mobile = matchMedia('(pointer:coarse)').matches, want = Q?.has('q') ? +Q.get('q') : G.settings.quality; this.auto = want === 'auto' && !Q?.has('q'); this.fixed = Q?.has('q');
+    this.quality = this.auto ? (mobile ? 1 : 2) : clamp(+want | 0, 0, 3); this.q = QUALITY[this.quality]; this.post = new Post(this);
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.resize(true); });
+    addEventListener('resize', () => this.resize()); this.resize(true);
+    G.bus.on('settings', ({ k, val }) => { if (k === 'quality') { this.auto = val === 'auto'; if (!this.auto) this.setQuality(+val); } });
+  },
+  setQuality(q) { q = clamp(q | 0, 0, 3); if (q === this.quality) return; this.quality = q; this.q = QUALITY[q]; this.res = 1; this.resize(true); G.bus.emit('quality', { q }); },
+  resize(force) {
+    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), dpr = Math.min(devicePixelRatio || 1, this.q.dpr) * this.res; if (!force && w === this.size.w && h === this.size.h && dpr === this.size.dpr) return;
+    this.size = { w, h, dpr }; this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post.resize(Math.max(2, Math.round(w * dpr)), Math.max(2, Math.round(h * dpr)), this.q); G.bus.emit('resize', this.size);
+  },
+  add(o, opt = {}) { (opt.global || !G.world?.group ? this.scene : G.world.group).add(o); return o; },
+  remove(o) { o?.removeFromParent?.(); },
+  flash(color = 0xffffff, a = .6, dur = .25) { this.post.flash(color, a, dur); },
+  fade(to, dur = .4) { return this.post.fadeTo(to, dur); },
+  /** Biên dịch shader trước khi vào màn để không giật. */
+  async warm() { try { await Promise.race([this.renderer.compileAsync(this.scene, this.camera), new Promise((r) => setTimeout(r, 6000))]); } catch { /* bỏ qua */ } },
+  adapt(rdt) { // tự chỉnh theo FPS thật
+    if (this.fixed || G.state !== 'play') return; this.tA = (this.tA ?? 0) + rdt; if (this.tA < 2.5) return; this.tA = 0; const f = G.fps;
+    if (f < 42) { if (this.res > .72) { this.res = Math.max(.7, this.res - .1); this.resize(); } else if (this.auto && this.quality > 0 && f < 34) this.setQuality(this.quality - 1); }
+    else if (f > 57 && this.res < 1) { this.good = (this.good ?? 0) + 1; if (this.good > 3) { this.good = 0; this.res = Math.min(1, this.res + .1); this.resize(); } } else this.good = 0;
+  },
+  render(rdt) {
+    if (this.lost || !G.cam) return; const u = mat.u, r = this.renderer; u.uTime.value = (u.uTime.value + (G.paused ? rdt * .35 : rdt * (G.hit > 0 ? .1 : 1))) % 3600;
+    const f = G.cam.focus; u.uFocus.value.set(f.x, f.y, f.z); u.uWet.value = damp(u.uWet.value, G.world?.indoor ? 0 : (G.weather?.wet ?? 0), 2, rdt); u.uWind.value.z = G.world?.indoor ? .05 : (G.weather?.wind ?? .25);
+    this.adapt(rdt); r.info.reset(); this.post.render(this.scene, this.camera, rdt); this.stats.calls = r.info.render.calls; this.stats.tris = r.info.render.triangles;
+  },
+});
+export default gfx;
