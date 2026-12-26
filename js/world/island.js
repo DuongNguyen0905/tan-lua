@@ -1,11 +1,13 @@
-// ĐẢO CHÍNH (bản tạm: đồi nhiễu + vùng đất theo hướng). Bộ sinh thật sẽ thay hàm này, giữ nguyên chữ ký.
-import { Noise } from '../core/noise.js';
+// ĐẢO CHÍNH: ghép các bước sinh thế giới (js/world/gen/*).
 import { HeightLevel } from './heightlevel.js';
 import { ColSpace } from './collide.js';
 import { Nav } from './nav.js';
 import { BIOME_LIST } from '../data/biomes.js';
+import { Slicer } from './gen/grid.js';
+import { Terra } from './gen/terra.js';
 export async function makeIsland(opts, params, prog) {
-  const L = new HeightLevel({ id: 'island', kind: 'island', name: 'Đảo Tàn Lửa', n: 481 }), N = new Noise(opts.seedNum), n = L.n, ring = ['forest', 'meadow', 'autumn', 'snow', 'ash', 'dunes', 'swamp'];
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i + L.x0, z = j + L.z0, d = Math.hypot(x, z) / 225, e = 1 - d ** 3 + N.fbm(x * .008, z * .008, 4) * .35, k = j * n + i; let h = (e - .18) * 6 + N.fbm(x * .02, z * .02, 3) * 1.6; const a = (Math.atan2(x, z) / 6.2832 + 1 + N.s2(x * .01, z * .01) * .05) % 1, b = d < .28 ? 'forest' : ring[Math.floor(a * ring.length)]; if (h > .4) h = .4 + (h - .4) * .6; L.h[k] = h; L.bio[k] = BIOME_LIST.indexOf(h < -.3 ? 'sea' : h < .5 ? 'beach' : b); L.roads[k] = Math.abs(x + N.s2(z * .02, 3) * 12) < 1.6 && h > .3 ? 230 : 0; }
-  L.col = new ColSpace(L); L.nav = new Nav(L); L.spawn = { x: 4, z: 10, yaw: Math.PI }; prog(1, 'Trải cỏ…'); return L;
+  const L = new HeightLevel({ id: 'island', kind: 'island', name: 'Đảo Tàn Lửa', n: 481 }), S = new Slicer(), T = new Terra(L, opts.seedNum), t = [], mark = (n) => t.push([n, performance.now()]); mark('bắt đầu');
+  await T.shape(S); mark('bờ'); T.regions(); await S.tick(); mark('vùng'); await T.heights(S); mark('độ cao'); await T.water(S); mark('nước'); T.lava(); await S.tick(); mark('dung nham');
+  for (let k = 0; k < L.h.length; k++) { const i = k % L.n, j = (k / L.n) | 0; L.bio[k] = T.dc[k] < 0 ? BIOME_LIST.indexOf('sea') : T.dc[k] < T.sand[k] && L.h[k] < 1.6 ? BIOME_LIST.indexOf('beach') : T.zone(i + L.x0, j + L.z0); const g = Math.hypot(L.h[k + 1] - L.h[k - 1], L.h[k + L.n] - L.h[k - L.n]) / 2; L.solid[k] = g > 1 ? 1 : 0; }
+  L.stats = Object.fromEntries(t.slice(1).map(([n, v], i) => [n, Math.round(v - t[i][1])])); L.col = new ColSpace(L); L.nav = new Nav(L); L.spawn = { x: 4, z: 10, yaw: Math.PI }; prog(1, 'Trải cỏ…'); return L;
 }

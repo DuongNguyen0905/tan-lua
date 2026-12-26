@@ -15,21 +15,20 @@ parts: [ …defs or primitives… ]   composite; every part may have at:[x,y,z] 
 primitives             box:[w,h,d] cyl:[rTop,rBottom,h,seg] cone:[r,h,seg] sph:[r,wSeg,hSeg] ico:[r,detail] oct:[r] dod:[r] tor:[R,r,seg,tubeSeg,arc]
                        cbox:[w,h,d,bevel,skew,topScale] soft-bevelled box (44 tris / 24 verts, weighted normals: looks rounded like KayKit; prefer it over box)
                        ccyl:[rTop,rBottom,h,seg,bevel] soft-bevelled cylinder/log, cap: colour of the two cut faces
-                       lathe:[[x,y]…](seg) tube:[[x,y,z]…](r,rs,seg,closed) ext:[[x,y]…](d thickness, bevel)
+                       stk:[r,h,seg,tipHeight] sharpened stake, base at y=0, no bottom face, cap: colour of the tip
+                       lathe:[[x,y]…](seg) tube:[[x,y,z]…](r,rs,seg,closed, tp = end radius ratio) ext:[[x,y]…](d thickness, bevel)
                        c: colour, c2: top colour (vertical gradient), flat: bool, jit: vertex jitter in m, vary: brightness variation
 w | h                  final size in metres (largest horizontal extent | height); otherwise source size × s
 center:false           keep source x/z origin;  ground:false keep y origin (mid:true = centre vertically, used for held items)
 at                     final offset after fitting (e.g. sink a rock: at:[0,-.1,0])
 re: { mul:[r,g,b], hsl:[dHue, satMul, lightMul], mono:[colour, amount], map:[[from,to,tolerance]…] }   recolour (sRGB)
 mat: {materialName: colour}    override per material (Quaternius FBX have material names, no textures)
-tint: 'leaf' | 0..1    leaf mask: the game multiplies these areas by the biome leaf colour. 'leaf' = detect green pixels; tintMat: regex on material
+tint: 'leaf' | 'stone' | 0..1    leaf mask: the game multiplies these areas by the biome leaf colour. 'leaf' = detect green pixels, 'stone' = detect grey pixels (dungeon walls/floors tinted per theme); tintMat: regex on material
 glow: 0..1 | [colour, amount, tolerance]   self-illuminated areas (blooms at night); glowMat: regex, glowV
 sway: [y0,y1]          wind weight 0→1 between those heights (trees, plants, cloth)
 ao: 0..1               strength of baked AO (default 1)
 solid: [hx,hz] | r     optional collision hint copied to the pack
 ```
-`shapes.js` (Node side) builds raw smooth-shaded meshes for recipes: `rock`/`poly`/`prism`/`shatter` (bevelled convex solids, 60–250 tris), `clay` (SDF blobs), `tube` (tapered stems, roots), `lathe`, `ball`, `leaf`, `scatter`. Use `...rock(3, [.8, .6, .7], { col: [dark, light] }).part({ at, rot, s })` as a part; it becomes the primitive `mesh:{p,n,c,t?,g?,i}` (flat arrays, sRGB 0..1 colours, per-vertex tint and glow).
-
 `recipes/kit.js` has the shared palette, source recolours (KW = KayKit wood → warm brown, SUR/PIRS/NATW/GS/NS = Kenney) and helpers (logs, stakes, stones, stone rings, ropes, coals, planks) – import from it for matching results.
 
 ## Style rules
