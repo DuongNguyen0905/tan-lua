@@ -48,6 +48,15 @@ import './ui/ui.js';
 
 const Q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
 const boot = (k, text) => { const b = $('boot-b'), t = $('boot-t'); if (b) b.style.width = Math.max(3, k * 100) + '%'; if (t && text) t.textContent = text; };
+// Màn hình báo lỗi khởi động, kèm cách sửa khi trình duyệt không cho dùng đồ họa 3D
+const bootFail = (e) => {
+  const t = $('boot-t'), b = $('boot'); b?.classList.add('err'); if (!t) return;
+  const fix = ['Chrome hoặc Edge: vào Cài đặt, mục Hệ thống, bật tăng tốc đồ họa (Use graphics acceleration when available), rồi bấm Khởi chạy lại.', 'Đóng hẳn trình duyệt rồi mở lại: card đồ họa có thể vừa bị treo.', 'Vẫn lỗi: gõ chrome://gpu (Edge: edge://gpu) vào thanh địa chỉ. Dòng WebGL2 phải ghi Hardware accelerated; nếu ghi Unavailable hoặc Disabled, hãy cập nhật driver card đồ họa.', 'Đang dùng Remote Desktop hoặc máy ảo: mở game trên máy thật hoặc trên điện thoại.'];
+  t.textContent = !e?.webgl ? 'Không khởi động được: ' + (e?.message ?? e) : e.gl1 ? 'Trình duyệt hoặc card đồ họa chỉ có WebGL 1, còn game cần WebGL 2.' : 'Trình duyệt đang tắt đồ họa 3D (WebGL) nên game chưa vẽ được.';
+  const L = !e?.webgl ? ['Tải lại trang. Nếu vẫn lỗi, chụp màn hình này gửi người làm game.'] : e.gl1 ? ['Cập nhật trình duyệt lên bản mới nhất.', 'Cập nhật driver card đồ họa.', fix[3]] : fix;
+  const ol = document.createElement('ol'), bt = document.createElement('button'); ol.className = 'boot-help'; for (const s of L) { const li = document.createElement('li'); li.textContent = s; ol.append(li); }
+  bt.className = 'boot-retry'; bt.type = 'button'; bt.textContent = 'Tải lại trang'; bt.onclick = () => { try { location.reload(); } catch { /* khung xem chặn thì người chơi tự tải lại */ } }; t.after(ol, bt);
+};
 const bootShow = (on) => $('boot')?.classList.toggle('off', !on);
 export const breathe = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 const errSeen = new Map();
@@ -110,5 +119,5 @@ window.__game = G;
     const auto = Q.get('auto');
     if (auto) await G.startGame({ mode: auto, cls: Q.get('cls') ?? 'warrior', diff: Q.get('diff') ?? 'normal', seed: Q.has('seed') ? +Q.get('seed') : 7, slot: -1 });
     else { G.ui?.open?.('title'); G.bus.emit('title', {}); bootShow(false); }
-  } catch (e) { console.error(e); boot(1, 'Không khởi động được: ' + e.message + '. Trình duyệt cần hỗ trợ WebGL 2.'); }
+  } catch (e) { console.error(e); bootFail(e); }
 })();

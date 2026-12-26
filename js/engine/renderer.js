@@ -12,7 +12,10 @@ const gfx = G.register({
   id: 'gfx', quality: 2, q: QUALITY[2], res: 1, size: { w: 1, h: 1, dpr: 1 }, stats: { calls: 0, tris: 0 },
   grade: { exposure: 1, sat: 1.06, contrast: 1.03, bloom: .11, vig: .34, tilt: .8, warm: 0, lift: new THREE.Color(0, 0, 0), gain: new THREE.Color(1, 1, 1), haze: 0, hurt: 0, dark: 0 },
   setup(canvas, Q) {
-    this.canvas = canvas; const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+    let r = null, err = null; // thử lần lượt từng mức, mỗi lần một canvas mới; vài máy chỉ chịu chế độ tiết kiệm điện
+    for (const pp of ['high-performance', 'default', 'low-power']) { try { r = new THREE.WebGLRenderer({ canvas, antialias: false, depth: false, stencil: false, powerPreference: pp }); break; } catch (e) { err = e; const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; } }
+    if (!r) { const e = new Error(err?.message ?? 'WebGL'), t = document.createElement('canvas'); try { e.gl1 = !!t.getContext('webgl'); } catch { e.gl1 = false; } e.webgl = true; throw e; }
+    this.canvas = canvas; this.renderer = r;
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false; r.setClearColor(0x0c1512, 1);
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(32, 1, 1, 220); mat.setup();
     const mobile = matchMedia('(pointer:coarse)').matches, want = Q?.has('q') ? +Q.get('q') : G.settings.quality; this.auto = want === 'auto' && !Q?.has('q'); this.fixed = Q?.has('q');
