@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 URL=${GAME_URL:?Cần GAME_URL: địa chỉ trang game}
 VC=${VERSION_CODE:-1}; VN=${VERSION_NAME:-1.0.$VC}; OUT=${OUT:-build/tan-lua.apk}; KS=${KEYSTORE:-build/tanlua.keystore}
 SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}
-JAR=$(ls -d "$SDK"/platforms/android-*/android.jar | sort -V | tail -1)
+JAR=$(ls -d "$SDK"/platforms/android-*/android.jar | grep -E '/android-[0-9]+/android.jar$' | sort -V | tail -1) # bản ổn định mới nhất, bỏ qua bản thử
 BT=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)
 tool() { if [ -n "$BT" ] && [ -x "$BT/$1" ]; then echo "$BT/$1"; else command -v "$1" || true; fi; }
 AAPT=$(tool aapt); ZIPALIGN=$(tool zipalign); APKSIGNER=$(tool apksigner); D8=$(tool d8)
