@@ -5,6 +5,9 @@ Game sinh tồn 3D chạy ngay trong trình duyệt, máy tính lẫn điện th
 ## Chơi ngay
 https://duongnguyen0905.github.io/tan-lua/ (cần bật GitHub Pages cho kho này: Settings, Pages, nhánh `main`, thư mục `/ (root)`).
 
+## Lượt chơi lưu ở đâu
+Trong trình duyệt đang dùng (3 ô, tự lưu mỗi 90 giây và mỗi sáng). Muốn chơi tiếp ở máy hoặc trình duyệt khác: màn hình chính, Lượt đã lưu, bấm nút tải về cạnh lượt chơi; sang máy kia mở game, Lượt đã lưu, Nhập file lưu.
+
 ## Chạy trên máy
 ```
 node tools/server.mjs 8080

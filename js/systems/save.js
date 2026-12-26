@@ -11,6 +11,10 @@ const S = G.register({
   write(i = G.opts?.slot) { if (!(i >= 0) || !G.player?.alive || G.state !== 'play' || G.levels.busy) return false; const d = this.pack(); if (!d) return false; const ok = put(K + i, JSON.stringify(d)); this.temp = !ok; this.last = G.real; G.bus.emit('saved', { ok }); return ok; },
   auto() { if (G.state === 'play' && G.player?.alive && !(G.siege.on && G.siege.phase === 'night') && !G.bosses.cur) { this.write(); this.t = 90; } },
   resume(i) { const d = this.read(i); if (d) G.startGame({ ...d.opts, slot: i, data: d }); return !!d; },
+  /** Gói một ô lưu thành file JSON để mang sang trình duyệt hoặc máy khác. */
+  file(i) { const d = this.read(i); if (!d?.meta) return null; const m = d.meta, safe = (m.name ?? 'luot').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'luot'; return { name: `tan-lua_${safe}_ngay-${m.day}.json`, text: JSON.stringify({ game: 'tan-lua', ...d }) }; },
+  /** Đọc file lưu. Trả về { ok, slot, why }: ghi vào ô `slot` (mặc định ô trống đầu tiên). */
+  take(text, slot) { let d; try { d = JSON.parse(text); } catch { return { why: 'File này không phải file lưu của Tàn Lửa.' }; } if (!d || d.game !== 'tan-lua' || d.v !== 1 || !d.meta || !d.opts?.mode) return { why: 'File này không phải file lưu của Tàn Lửa.' }; delete d.game; const i = slot ?? this.slots().findIndex((s) => !s); if (!(i >= 0)) return { why: 'Cả 3 ô đã đầy. Xoá bớt một lượt rồi nhập lại.' }; const ok = put(K + i, JSON.stringify(d)); return ok ? { ok: true, slot: i } : { why: 'Trình duyệt không cho ghi bộ nhớ (có thể đang ở chế độ ẩn danh).' }; },
   best(k, v) { const id = 'tanlua.best.' + k, b = +(get(id) ?? 0) || 0; if (v == null) return b; if (v > b) put(id, String(v)); return Math.max(b, v); },
   update(dt) { this.time += dt; if ((this.t -= dt) <= 0) { this.t = 20; this.auto(); } },
 });
