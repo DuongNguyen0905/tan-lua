@@ -6,14 +6,27 @@ const CELL = 4, NONE = Object.freeze({}), EPS = 1e-4;
 export const EDGE = .3; // tâm nhân vật phải cách mép vùng cấm ít nhất chừng này
 let PX = 0, PZ = 0, GX = 0, GZ = 0; // kết quả phụ của pen() và Field.at()
 
-/** Trường khoảng cách tới vùng cấm đi, mỗi đỉnh một giá trị; nội suy hai chiều kèm hướng đẩy ra. */
+/** Trường khoảng cách tới vùng cấm đi, mỗi đỉnh một giá trị; nội suy hai chiều kèm hướng đẩy ra.
+ *  mode: 0 đi bộ (không vách, không nước sâu), 1 bơi được (thêm nước sâu, trừ dung nham), 2 leo được (thêm cả vách đá). Mặt cầu luôn đi được. */
+const ASH = 'ash';
+function mask(L, mode, i0, j0, i1, j1) {
+  const n = L.n, b = L.bounds, w = i1 - i0 + 1, m = new Uint8Array(w * (j1 - j0 + 1)), bi0 = Math.ceil(b.x0 - L.x0), bi1 = Math.floor(b.x1 - L.x0), bj0 = Math.ceil(b.z0 - L.z0), bj1 = Math.floor(b.z1 - L.z0), ash = L.bio && L.biomeAt ? ASH : null;
+  for (let j = Math.max(j0, bj0); j <= Math.min(j1, bj1); j++) for (let i = Math.max(i0, bi0); i <= Math.min(i1, bi1); i++) {
+    const k = j * n + i, x = i + L.x0, z = j + L.z0, deck = L.dk && L.deckAt(x, z) > -1e9, wet = L.h[k] <= -.85 && !deck; let ok;
+    if (mode === 0) ok = !L.solid[k] && !wet; else ok = (mode === 2 || !L.solid[k] || deck) && !(wet && ash && L.biomeAt(x, z) === ash); if (ok) m[(j - j0) * w + (i - i0)] = 1;
+  }
+  return m;
+}
 class Field {
-  constructor(L, swim) {
-    const n = this.n = L.n, m = new Uint8Array(n * n), b = L.bounds; this.x0 = L.x0; this.z0 = L.z0;
-    const i0 = Math.ceil(b.x0 - L.x0), i1 = Math.floor(b.x1 - L.x0), j0 = Math.ceil(b.z0 - L.z0), j1 = Math.floor(b.z1 - L.z0);
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * n + i; if (!L.solid[k] && (swim || L.h[k] > -.85)) m[k] = 1; }
-    const f = this.f = signedField(m, n, n, 8), s = blur(f.slice(), n, n, 1);
+  constructor(L, mode) {
+    const n = this.n = L.n; this.x0 = L.x0; this.z0 = L.z0; this.L = L; this.mode = mode; const m = mask(L, mode, 0, 0, n - 1, n - 1), f = this.f = signedField(m, n, n, 8), s = blur(f.slice(), n, n, 1);
     for (let k = 0; k < f.length; k++) f[k] = m[k] ? Math.max(.06, s[k]) : Math.min(-.12, s[k]); // làm mịn nhưng giữ nguyên bên trong / bên ngoài
+  }
+  /** Tính lại một vùng (sau khi bắc hoặc dỡ cầu). Trường chỉ nhìn xa 8 m nên tính trong khung rộng hơn rồi chép phần giữa. */
+  patch(x0, z0, x1, z1) {
+    const n = this.n, P = 20, Q = 10, cl = (v) => (v < 0 ? 0 : v > n - 1 ? n - 1 : v), i0 = cl(Math.floor(x0 - this.x0) - P), i1 = cl(Math.ceil(x1 - this.x0) + P), j0 = cl(Math.floor(z0 - this.z0) - P), j1 = cl(Math.ceil(z1 - this.z0) + P), w = i1 - i0 + 1, d = j1 - j0 + 1;
+    const m = mask(this.L, this.mode, i0, j0, i1, j1), f = signedField(m, w, d, 8), s = blur(f.slice(), w, d, 1), a0 = cl(Math.floor(x0 - this.x0) - Q), a1 = cl(Math.ceil(x1 - this.x0) + Q), b0 = cl(Math.floor(z0 - this.z0) - Q), b1 = cl(Math.ceil(z1 - this.z0) + Q);
+    for (let j = b0; j <= b1; j++) for (let i = a0; i <= a1; i++) { const q = (j - j0) * w + (i - i0); this.f[j * n + i] = m[q] ? Math.max(.06, s[q]) : Math.min(-.12, s[q]); }
   }
   at(x, z) {
     const n = this.n, m = n - 1.001, f = this.f; let u = x - this.x0, v = z - this.z0; u = u < 0 ? 0 : u > m ? m : u; v = v < 0 ? 0 : v > m ? m : v;
@@ -62,15 +75,19 @@ export class ColSpace {
   }
   // ---------- địa hình ----------
   /** Tính lại trường địa hình sau khi độ cao / vách đá thay đổi. */
-  bake() { this.f = this.fs = null; if (this.level.h) { this.f = new Field(this.level, false); this.fs = new Field(this.level, true); } return this; }
+  bake() { this.f = this.fs = this.fc = null; if (this.level.h) { this.f = new Field(this.level, 0); this.fs = new Field(this.level, 1); } return this; }
+  /** Trường cho chế độ: 0 đi bộ, 1 bơi, 2 leo (tính khi cần lần đầu). */
+  field(mode) { if (!this.f) this.bake(); return mode === 2 ? (this.fc ??= new Field(this.level, 2)) : mode === 1 ? this.fs : this.f; }
+  /** Mặt cầu vừa đổi trong khung này: tính lại các trường quanh đó và báo dẫn đường. */
+  reshape(x0, z0, x1, z1) { if (this.level.h && this.f) for (const F of [this.f, this.fs, this.fc]) F?.patch(x0, z0, x1, z1); this.level.nav?.dirty((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2 + 1); }
   /** Khoảng cách (m) tới vùng cấm đi gần nhất; âm = đang ở trong vùng cấm. Màn không có lưới độ cao thì chỉ trả ±1. */
-  edge(x, z, swim) { if (this.level.h) { if (!this.f) this.bake(); return (swim ? this.fs : this.f).at(x, z); } return this.level.walkable(x, z) ? 1 : -1; }
+  edge(x, z, mode = 0) { if (this.level.h) return this.field(mode === true ? 1 : mode).at(x, z); return this.level.walkable(x, z) ? 1 : -1; }
   box4(x, z, q) { const L = this.level; return L.walkable(x - q, z - q) && L.walkable(x + q, z - q) && L.walkable(x - q, z + q) && L.walkable(x + q, z + q); }
   // ---------- di chuyển ----------
-  /** Đi từ (x, z) thêm (dx, dz), trượt theo vật cản. o: fly bay qua địa hình và vật thấp, phase xuyên vật cản, swim bơi được, gates mở được cổng. */
+  /** Đi từ (x, z) thêm (dx, dz), trượt theo vật cản. o: fly bay qua địa hình và vật thấp, phase xuyên vật cản, swim bơi được, climb leo được vách, gates mở được cổng. */
   move(x, z, r, dx, dz, o = NONE, out = {}) {
     out.hit = false; out.ref = null; out.h = null; const L = this.level, hl = !!L.h, fly = !!o.fly, len = Math.hypot(dx, dz), st = Math.min(.25, Math.max(.08, r * .6)), n = Math.min(400, Math.max(1, Math.ceil(len / st - EPS))), q = Math.min(r, .45) * .9;
-    if (hl && !this.f) this.bake(); const F = hl && !fly ? (o.swim ? this.fs : this.f) : null; let c = 0; const t = this.tmp;
+    const F = hl && !fly ? this.field(o.climb ? 2 : o.swim ? 1 : 0) : null; let c = 0; const t = this.tmp;
     if (!o.phase) { c = this.gather(Math.min(x, x + dx) - r - .5, Math.min(z, z + dz) - r - .5, Math.max(x, x + dx) + r + .5, Math.max(z, z + dz) + r + .5); let k = 0; for (let i = 0; i < c; i++) { const h = t[i]; if (h.open || h.ref === o.self && o.self || (o.gates && h.kind === 'gate') || (fly && h.top < (o.y ?? 2.3))) continue; t[k++] = h; } c = k; }
     dx /= n; dz /= n; const b = L.bounds;
     for (let i = 0; i < n; i++) {

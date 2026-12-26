@@ -1,5 +1,5 @@
 // CÔNG TRÌNH. size [rộng x, sâu z] mét trước khi xoay; h chiều cao; hp; cost; cat; m mô hình.
-// kind: fire | station | storage | bed | wall | gate | trap | turret | farm | light | deco | hearth | well | hive | pet | floor | aura
+// kind: fire | station | storage | bed | wall | gate | trap | turret | farm | light | deco | hearth | well | hive | pet | floor | aura | bridge (mặt cầu đi được trên nước)
 // light {r, color, y}; station id; blocks (có va chạm, mặc định true); fuel {max, start}; use (chữ trên nút tương tác)
 export const BUILD_CATS = [['fire', 'Lửa & đèn'], ['craft', 'Chế tác'], ['defense', 'Phòng thủ'], ['farm', 'Nông trại'], ['home', 'Nhà ở'], ['deco', 'Trang trí']];
 export const STRUCTS = {};
@@ -25,6 +25,7 @@ S('gate_wood', 'Cổng Gỗ', 'defense', 'gate', 'palisade_gate', [2, .6], 2.4, 
 S('wall_stone', 'Tường Đá', 'defense', 'wall', 'stone_wall', [2, .8], 2.2, 700, { stone: 7 }, 'Vững chãi, chống lửa.', { snap: true });
 S('gate_stone', 'Cổng Đá', 'defense', 'gate', 'stone_gate', [2, .8], 2.8, 760, { stone: 8, plank: 2, iron: 1 }, 'Cổng cho thành luỹ thực thụ.', { snap: true });
 S('spikes', 'Bẫy Chông', 'defense', 'trap', 'spikes', [2, 2], .7, 150, { stick: 6, flint: 1 }, 'Quái giẫm lên sẽ mất máu và chậm lại.', { blocks: false, trap: { dmg: 14, cd: .7, slow: .4 } });
+S('snare', 'Bẫy Thòng Lọng', 'farm', 'trap', 'snare', [1.2, 1.2], .5, 60, { rope: 2, stick: 4 }, 'Dụ thú hiền quanh 15 mét tới rồi giữ chân 45 giây, không làm bị thương. Lại gần giữ E để buộc dây dắt về nuôi.', { blocks: false, trap: { snare: true, hold: 45, lure: 15 } });
 S('bear_trap', 'Bẫy Kẹp', 'defense', 'trap', 'beartrap_open', [1.2, 1.2], .4, 80, { iron: 2, rope: 1 }, 'Kẹp chặt một con mồi trong 4 giây.', { blocks: false, trap: { dmg: 45, hold: 4, single: true } });
 S('ballista', 'Tháp Nỏ', 'defense', 'turret', 'ballista_base', [1.8, 1.8], 2.6, 300, { log: 6, iron: 3, rope: 2 }, 'Tự bắn quái trong 15 mét.', { turret: { dmg: 20, cd: 1.3, range: 15, proj: 'arrow', head: 'ballista_head' } });
 S('fire_totem', 'Trụ Lửa', 'defense', 'turret', 'fire_totem', [1.4, 1.4], 2.8, 320, { stone: 10, fire_crystal: 2, iron: 2 }, 'Phun cầu lửa gây cháy lan.', { light: { r: 7, color: 0xff6a2a, y: 2.4 }, turret: { dmg: 26, cd: 2.2, range: 12, proj: 'fireball' } });
@@ -34,6 +35,7 @@ S('scarecrow', 'Bù Nhìn', 'farm', 'aura', 'scarecrow', [.8, .8], 2.4, 90, { st
 S('well', 'Giếng Nước', 'farm', 'well', 'well', [2.2, 2.2], 2.6, 300, { stone: 14, plank: 4, rope: 2 }, 'Nước sạch mọi lúc. Tự tưới luống đất trong 7 mét mỗi sáng.', { aura: { r: 7 }, use: 'Uống nước' });
 S('beehive', 'Tổ Ong Gỗ', 'farm', 'hive', 'beehive', [1.2, 1.2], 1.5, 90, { plank: 5, honey: 1, resin: 2 }, 'Mỗi ngày cho mật ong, càng nhiều hoa gần đó càng nhiều mật.', { use: 'Lấy mật' });
 S('pet_house', 'Nhà Thú', 'farm', 'pet', 'pet_house', [2.4, 2.4], 1.9, 160, { log: 6, plank: 4, fiber: 6 }, 'Thú cưng nghỉ ở đây hồi máu nhanh. Tăng 1 chỗ cho bạn đồng hành.', { use: 'Thú cưng' });
+S('bridge', 'Cầu Gỗ', 'home', 'bridge', 'bridge_wood', [4, 2], .9, 220, { plank: 6, log: 2, rope: 2 }, 'Bắc qua sông, hồ để khỏi phải bơi. Nối nhiều đoạn liền nhau để qua chỗ rộng. Quái vật cũng đi qua được.', { blocks: false, snap: true });
 S('floor_wood', 'Sàn Gỗ', 'home', 'floor', 'floor_wood', [2, 2], .12, 80, { plank: 2 }, 'Lát nền cho căn cứ gọn gàng.', { blocks: false, snap: true });
 S('table', 'Bàn Ăn', 'deco', 'deco', 'table_a', [2, 2], 1, 80, { plank: 4 }, 'Ăn gần bàn thì no lâu hơn 15%.', { aura: { r: 4, food: .15 } });
 S('chair', 'Ghế', 'deco', 'deco', 'chair_a', [1, 1], 1.2, 50, { plank: 2 }, 'Ngồi nghỉ một lát.', { use: 'Ngồi' });

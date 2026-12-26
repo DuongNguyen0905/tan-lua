@@ -68,6 +68,13 @@ const props = G.register({
     if (!p?.alive || p.def.deco) return false; const d = p.def; this.dead(p); G.audio.play(d.snd === 'crystal' ? 'crystal_break' : 'gather', { x: p.x, z: p.z, rate: rand(.92, 1.1) }); G.fx.emit(BURST[d.snd] ?? 'leaf', p.x, p.y + .35, p.z, { n: 8 }); this.drops(p, by);
     G.bus.emit('harvest', { p, by, tool: 'hand' }); if (by === G.player) G.xp?.(1, p.x, p.y + .6, p.z); if (d.guard && by === G.player) for (let i = 0; i < d.guard[1]; i++) { const e = G.ents.spawn(d.guard[0], p.x + rand(-1, 1), p.z + rand(-1, 1), {}); if (e?.ai) { e.ai.target = by; e.ai.state = 'chase'; e.anger = 20; } } this.S.show(p); return true;
   },
+  /** Đào gốc cây lên: mất hẳn gốc (cây không mọc lại), ra chút gỗ, có khi được cây non, đất trống để xây. */
+  dig(p, by) {
+    if (!p?.alive || p.id !== 'stump') return false; const t = p.of; this.dead(p); p.back = -1; if (t) { t.back = -1; t.stump = null; } this.S.show(p); G.audio.play('chop', { x: p.x, z: p.z, rate: .8 }); G.audio.play('gather', { x: p.x, z: p.z });
+    G.fx.emit('dig', p.x, p.y + .2, p.z, { n: 16 }); G.fx.emit('wood', p.x, p.y + .4, p.z, { n: 10 }); G.world.terrain?.paint(p.x, p.z, 1.2, { dirt: .5, grass: false });
+    const D = [['log', 1], ['stick', randInt(1, 2)]]; if (Math.random() < .3) D.push(['resin', 1]); if (t && Math.random() < .4) D.push(['sapling', 1]); for (const [id, n] of D) G.drops.spawn(id, n, p.x + rand(-.4, .4), p.z + rand(-.4, .4));
+    if (by === G.player) G.xp?.(2, p.x, p.y + 1, p.z); G.bus.emit('prop:dig', { p, by }); return true;
+  },
   /** Hái quả trên cây mà không đốn. */
   canPick(p) { return p.alive && p.def.pick && !p.gd && (p.fruit ?? 0) <= G.time.day; },
   pick(p, by) { if (!this.canPick(p)) return false; p.fruit = G.time.day + 2; this.shake(p, .8); G.audio.play('gather', { x: p.x, z: p.z }); G.fx.emit('leaf', p.x, p.y + 2.4, p.z, { n: 10, spread: 1.2 }); for (const [id, a, b] of p.def.pick) G.drops.spawn(id, randInt(a, b), p.x + (by.x - p.x) * .7, p.z + (by.z - p.z) * .7); return true; },
