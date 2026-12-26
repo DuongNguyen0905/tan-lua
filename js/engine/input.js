@@ -2,18 +2,28 @@
 import { G } from '../core/g.js';
 import { clamp } from '../core/util.js';
 const KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'dn', ArrowDown: 'dn', KeyA: 'lf', ArrowLeft: 'lf', KeyD: 'rt', ArrowRight: 'rt', Space: 'dodge', KeyE: 'interact', KeyF: 'torch', KeyR: 'skill', KeyQ: 'rotL', KeyZ: 'rotR', ShiftLeft: 'sprint', ShiftRight: 'sprint', Tab: 'bag', KeyI: 'bag', KeyC: 'craft', KeyB: 'build', KeyM: 'map', KeyJ: 'journal', KeyK: 'perks', KeyX: 'use', Escape: 'pause', Digit1: 'hot1', Digit2: 'hot2', Digit3: 'hot3', Digit4: 'hot4', Digit5: 'hot5', Digit6: 'hot6', Digit7: 'hot7', Digit8: 'hot8' };
+// Chữ Telex → phím vừa bấm: dấu thanh là phím s f r x j, ư ơ ă là w, đ là d, â ê ô là a e o; chữ thường không dấu là chính nó.
+const TONE = { '\u0301': 'KeyS', '\u0300': 'KeyF', '\u0309': 'KeyR', '\u0303': 'KeyX', '\u0323': 'KeyJ' }, VNK = { 'ư': 'KeyW', 'ơ': 'KeyW', 'ă': 'KeyW', 'đ': 'KeyD', 'â': 'KeyA', 'ê': 'KeyE', 'ô': 'KeyO' };
+export const telex = (k) => { if (typeof k !== 'string' || [...k].length !== 1) return null; const c = k.toLowerCase(); if (/^[a-z]$/.test(c)) return 'Key' + c.toUpperCase(); for (const m of c.normalize('NFD').slice(1)) if (TONE[m]) return TONE[m]; return VNK[c] ?? null; };
 const UI_OK = new Set(['bag', 'craft', 'build', 'map', 'journal', 'perks', 'pause']);
 const input = G.register({
   id: 'input', device: 'mouse', move: { x: 0, y: 0 }, aim: { x: 0, z: 0, on: false }, px: 0, py: 0, held: new Set(), edge: new Set(), rel: new Set(), lock: false, cineLock: false, st: null, keys: new Set(), wheel: 0,
   init() {
     const cv = G.gfx.canvas, typing = (e) => /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName ?? '') || e.target?.isContentEditable;
-    addEventListener('keydown', (e) => { if (typing(e)) return; const a = KEYS[e.code]; if (!a) return; if (e.ctrlKey || e.metaKey || e.altKey) return; if (G.state === 'play' || a === 'pause') e.preventDefault(); if (e.repeat) return; this.device = 'mouse'; this.keys.add(a); this.press(a); });
-    addEventListener('keyup', (e) => { const a = KEYS[e.code]; if (a) { this.keys.delete(a); this.release(a); } }); addEventListener('blur', () => this.reset());
+    addEventListener('keydown', (e) => { if (typing(e)) return; const a = KEYS[e.code]; if (!a) return this.vn(e); if (e.ctrlKey || e.metaKey || e.altKey) return; if (G.state === 'play' || a === 'pause') e.preventDefault(); clearTimeout(this.soft[a]); if (e.repeat) return; this.device = 'mouse'; this.keys.add(a); this.press(a); });
+    addEventListener('keyup', (e) => { const a = KEYS[e.code]; if (a) { clearTimeout(this.soft[a]); this.keys.delete(a); this.release(a); } }); addEventListener('blur', () => this.reset());
     cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { this.device = 'mouse'; this.px = e.clientX; this.py = e.clientY; this.aim.on = true; } });
     cv.addEventListener('pointerdown', (e) => { G.audio?.unlock?.(); if (e.pointerType !== 'mouse') { this.device = 'touch'; return; } this.device = 'mouse'; this.px = e.clientX; this.py = e.clientY; this.aim.on = true; this.press(e.button === 2 ? 'block' : e.button === 1 ? 'skill' : 'attack'); });
     addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') this.release(e.button === 2 ? 'block' : e.button === 1 ? 'skill' : 'attack'); });
     cv.addEventListener('contextmenu', (e) => e.preventDefault()); addEventListener('contextmenu', (e) => { if (!typing(e)) e.preventDefault(); });
     cv.addEventListener('wheel', (e) => { e.preventDefault(); if (e.ctrlKey || e.altKey || e.shiftKey) G.cam.zoom(Math.sign(e.deltaY || e.deltaX)); else { this.wheel += e.deltaY; if (Math.abs(this.wheel) > 40) { this.press(this.wheel > 0 ? 'hotNext' : 'hotPrev'); this.release(this.wheel > 0 ? 'hotNext' : 'hotPrev'); this.wheel = 0; } } }, { passive: false });
+  },
+  soft: {}, vnT: 0, vnK: null,
+  /** Bộ gõ tiếng Việt (Unikey, EVKey kiểu Telex) chặn phím vừa bấm rồi gửi chữ có dấu thay vào, mất mã phím (w thành ư, as thành á).
+   *  Đoán lại phím thật từ chữ cuối của loạt ký tự nó gửi. Không có keyup thì tự nhả sau 0,6 giây, trừ khi phím còn đang lặp. */
+  vn(e) {
+    if (e.code && e.code !== 'Unidentified' || e.ctrlKey || e.metaKey || e.altKey) return; const c = telex(e.key); if (!c) return; if (G.state === 'play') { e.preventDefault(); if (/[^\x00-\x7f]/.test(e.key)) G.ui?.hint?.('unikey', 'Bộ gõ tiếng Việt đang bật nên phím lúc ăn lúc không. Khi chơi hãy chuyển bộ gõ sang chữ E (gõ tiếng Anh).'); }
+    this.vnK = c; clearTimeout(this.vnT); this.vnT = setTimeout(() => { const a = KEYS[this.vnK]; this.vnK = null; if (!a) return; this.device = 'mouse'; if (!this.keys.has(a)) { this.keys.add(a); this.press(a); } clearTimeout(this.soft[a]); this.soft[a] = setTimeout(() => { if (this.keys.delete(a)) this.release(a); }, 600); }, 12);
   },
   reset() { for (const a of [...this.held]) this.release(a); this.keys.clear(); this.st = null; },
   press(a) { this.held.add(a); this.edge.add(a); }, release(a) { if (this.held.delete(a)) this.rel.add(a); },
