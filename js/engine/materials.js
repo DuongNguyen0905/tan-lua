@@ -64,6 +64,9 @@ uniform vec3 uITint; uniform vec4 uIData;
 #define iTint uITint
 #define iData uIData
 #endif
+#ifdef ATLAS
+attribute vec2 auv; varying vec2 vAuv;
+#endif
 `;
 const VERT_PROJ = /* glsl */`
 vec4 wPos = vec4(transformed, 1.); vec4 org = vec4(0., 0., 0., 1.);
@@ -76,6 +79,9 @@ float ph = iData.x; vec3 sway = windAt(org.xyz, ph) * aux.x * aux.x; sway.y -= d
 float sh = iData.z; sway += vec3(sin(uTime * 46. + ph * 20.), 0., cos(uTime * 41.)) * sh * .11 * (.25 + aux.x + max(0., wPos.y - org.y) * .12);
 wPos.xyz += sway;
 #endif
+#ifdef ATLAS
+vAuv = auv;
+#endif
 vWPos = wPos.xyz; vAux = aux; vCol = pow(color, vec3(2.2)); vTintC = iTint; vFx = iData; vHi = (1. - step(.2, distance(org.xz, uHi.xz))) * uHi.w;
 vec4 mvPosition = viewMatrix * wPos; gl_Position = projectionMatrix * mvPosition;
 `;
@@ -84,9 +90,15 @@ varying vec3 vCol, vWPos, vTintC; varying vec4 vAux, vFx; varying float vHi; uni
 #ifdef CHAR
 uniform vec4 uFlash; uniform vec4 uTintC; uniform vec4 uEmit; uniform float uDissolve, uLook, uFade; uniform float uBright;
 #endif
+#ifdef ATLAS
+uniform sampler2D tAtlas; varying vec2 vAuv;
+#endif
 `;
 const FRAG_COLOR = /* glsl */`
 vec3 bc = vCol; float snowK = vFx.y, dis = vFx.w;
+#ifdef ATLAS
+bc *= texture2D(tAtlas, vAuv).rgb;
+#endif
 { float lum = dot(bc, vec3(.3, .59, .11)); if (vAux.z > .01 && vTintC.r + vTintC.g + vTintC.b > .001) { vec3 tc = vTintC * (.55 + lum * 2.4); bc = mix(bc, tc, vAux.z); } }
 #ifdef CHAR
 bc *= uBright; bc = mix(bc, uTintC.rgb * (.35 + dot(bc, vec3(.3, .59, .11)) * 1.5), uTintC.a); dis = uDissolve;
@@ -145,7 +157,7 @@ const mat = {
   ghost(col) { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: U.uTime, c: { value: new THREE.Color(col) } }, vertexShader: 'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: 'uniform vec3 c;uniform float uTime;varying vec3 n,w;void main(){vec3 v=normalize(cameraPosition-w);float f=pow(1.-abs(dot(n,v)),1.5);float s=.5+.5*sin(w.y*26.-uTime*5.);gl_FragColor=vec4(c*(.55+f*1.3),.34+f*.5+s*.08);}' }); return m; },
   char(o = {}) {
     const u = { ...singleU(), uFlash: { value: V4(1, 1, 1, 0) }, uTintC: { value: V4(1, 1, 1, 0) }, uEmit: { value: V4(0, 0, 0, 0) }, uDissolve: { value: 0 }, uLook: { value: 0 }, uFade: { value: 1 }, uBright: { value: o.bright ?? 1 } };
-    const m = patch(new THREE.MeshLambertMaterial({ color: 0xffffff }), { key: 'char', uniforms: u, wrap: .3 }); m.defines = { CHAR: '' }; m.userData.u = u; return m;
+    const m = patch(new THREE.MeshLambertMaterial({ color: 0xffffff }), { key: o.atlas ? 'charA' : 'char', uniforms: u, wrap: .3 }); m.defines = o.atlas ? { CHAR: '', ATLAS: '' } : { CHAR: '' }; if (o.atlas) u.tAtlas = { value: o.atlas }; m.userData.u = u; return m;
   },
 };
 G.mat = mat; export default mat;

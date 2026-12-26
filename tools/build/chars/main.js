@@ -27,7 +27,8 @@ async function layoutAtlas() {
   return { cv, cell };
 }
 async function beast(w, out, rep, id, d, atlas) {
-  const src = await Src.load(d.src), J = pickJoints([src], d.keep, d.drop); src.start(src.clips.has(d.clips.idle) ? d.clips.idle : [...src.clips.keys()][0]); src.at(0);
+  const src = await Src.load(d.src); for (const [mn, bn] of Object.entries(d.rebind ?? {})) for (const m of src.meshes) if (m.name === mn) { const k = m.skeleton.bones.findIndex((b) => b.name === bn), J = m.geometry.attributes.skinIndex, W = m.geometry.attributes.skinWeight; for (let i = 0; i < J.count; i++) { J.setXYZW(i, k, 0, 0, 0); W.setXYZW(i, 1, 0, 0, 0); } }
+  const J = pickJoints([src], d.keep, d.drop); src.start(src.clips.has(d.clips.idle) ? d.clips.idle : [...src.clips.keys()][0]); src.at(0);
   // đo chiều cao đứng yên rồi mới định tỉ lệ
   const raw = new Rig(src, J, M4()), g0 = gather(src, raw, soup(), null, () => ({ r: 1, g: 1, b: 1 })), b0 = skinBox(g0, raw.palette(raw.local(src))), k = d.h / (b0.max.y - b0.min.y), S = similarity(k, d.ry ?? 0, 0, -b0.min.y * k, d.dz ?? 0), rig = new Rig(src, J, S), R = Math.max(2, d.h * 2.5), meta = { ...putRig(w, rig), R, fps: FPS[d.src[0]], c: {} };
   const cell = atlas.cell[id], c = new THREE.Color(), tex = cell?.im; const cols = (mt, u, _c, m, VC, i) => { if (tex) { const t = texel({ ...tex, flip: true }, u[0], u[1]); return { r: 1, g: 1, b: 1, glow: d.glowAt?.(t, u) ?? 0 }; } c.copy(mt.color); if (src.fbx) srgb(c); srgb(c); const o = d.mat?.[mt.name]; if (o?.c != null) srgb(c.set(o.c)); return { r: c.r, g: c.g, b: c.b, glow: o?.glow ?? 0, tint: o?.tint ?? 0 }; };

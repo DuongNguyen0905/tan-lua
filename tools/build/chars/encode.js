@@ -16,6 +16,7 @@ export function putQuat(w, x, y, z, s) {
  *  Lần lượt: vị trí u16×3 · [uv u16×2] · pháp tuyến bát diện u8×2 · chỉ số màu u8 · AO u8 · (khớp u8×k, trọng số u8×(k-1)) · bảng màu (r,g,b,tint,glow,shine) · tam giác (khoảng lùi so với đỉnh mới nhất, 1–2 byte).
  */
 export function encodeMesh(w, o) {
+  if (o.uv && !o.uv.length) o.uv = null;
   const n0 = o.pos.length / 3, min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9]; for (let i = 0; i < n0; i++) for (let k = 0; k < 3; k++) { const v = o.pos[i * 3 + k]; if (v < min[k]) min[k] = v; if (v > max[k]) max[k] = v; }
   const size = max.map((m, k) => Math.max(1e-6, m - min[k]));
   // rút trọng số về tối đa 3 khớp, tổng 255

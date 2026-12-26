@@ -29,6 +29,8 @@ sway: [y0,y1]          wind weight 0→1 between those heights (trees, plants, c
 ao: 0..1               strength of baked AO (default 1)
 solid: [hx,hz] | r     optional collision hint copied to the pack
 ```
+`shapes.js` (Node side) builds raw smooth-shaded meshes for recipes: `rock`/`poly`/`prism`/`shatter` (bevelled convex solids, 60–250 tris), `clay` (SDF blobs), `tube` (tapered stems, roots), `lathe`, `ball`, `leaf`, `scatter`. Use `...rock(3, [.8, .6, .7], { col: [dark, light] }).part({ at, rot, s })` as a part; it becomes the primitive `mesh:{p,n,c,t?,g?,i}` (flat arrays, sRGB 0..1 colours, per-vertex tint and glow).
+
 `recipes/kit.js` has the shared palette, source recolours (KW = KayKit wood → warm brown, SUR/PIRS/NATW/GS/NS = Kenney) and helpers (logs, stakes, stones, stone rings, ropes, coals, planks) – import from it for matching results.
 
 ## Style rules
