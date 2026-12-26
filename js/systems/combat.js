@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { G } from '../core/g.js';
 import { angleDelta, clamp } from '../core/util.js';
 const FR = { player: 1, pet: 1, settler: 1 }, tmp = [], ELC = { fire: 0xff8a3a, ice: 0x8fe0ff, zap: 0xffe66a, root: 0x8ad25a, light: 0xfff0b0, poison: 0xa6e04a, shadow: 0xb48aff }, ELFX = { fire: 'fire', ice: 'ice', zap: 'zap', poison: 'poison', shadow: 'shadow', light: 'light', root: 'leaf' };
-export const STATUS = { burn: { dps: 4, t: 4, el: 'fire' }, poison: { dps: 3, t: 6, el: 'poison' }, chill: { slow: .65, t: 3.5 }, freeze: { t: 1.8 }, root: { t: 2.2 }, stun: { t: 1.1 }, wet: { t: 8 }, shock: { t: 2 }, curse: { t: 8 }, mark: { t: 5 }, slow: { slow: .55, t: 2.5 } };
+export const STATUS = { burn: { dps: 4, t: 4, el: 'fire' }, poison: { dps: 2, t: 5, el: 'poison' }, chill: { slow: .65, t: 3.5 }, freeze: { t: 1.8 }, root: { t: 2.2 }, stun: { t: 1.1 }, wet: { t: 8 }, shock: { t: 2 }, curse: { t: 8 }, mark: { t: 5 }, slow: { slow: .55, t: 2.5 } };
 const combat = G.register({
   id: 'combat', shots: [], zones: [], pool: new Map(),
   friendly: (e) => !!FR[e?.team],
