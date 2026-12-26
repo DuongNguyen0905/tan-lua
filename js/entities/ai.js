@@ -69,6 +69,7 @@ export const AI = {
   ambush: (e, dt) => { const a = e.ai; if (!a.up) { e.halt(dt); const t = a.aggro ? G.player : seek(e, e.def.sight * .75); if (!t) return; a.up = true; a.aggro = true; a.target = t; a.wake = .6; e.anim = true; e.view.play('jump', { loop: false }); G.fx.emit('leaf', e.x, e.y + 1.5, e.z, { n: 12 }); say(e); return; } brain(e, dt, (e, t, dt) => { if (!attack(e, t, dt)) chase(e, t, dt); }); },
   grazer: flee, skittish: flee, neutral: (e, dt) => (e.ai.aggro ? brain(e, dt, melee) : flee.call(null, Object.assign(e, { }), dt, 0)), npc: (e, dt) => { e.halt(dt); const p = G.player; if (p && e.distTo(p) < 6) e.face(p.x, p.z, dt, 4); }, boss: B(melee),
 };
+AI.still = (e, dt) => e.halt(dt); AI.pod = (e, dt) => { e.halt(dt); e.ai.pod = (e.ai.pod ?? 5) - dt; e.view.squash(.02 * Math.sin(e.t * 12)); if (e.ai.pod <= 0) { const m = G.ents.spawn('treant', e.x, e.z, { lvl: e.lvl, noDrop: true, summoned: e.opts.summoned }); m.maxHp = m.hp = Math.round(m.maxHp * .5); m.ai.up = m.ai.aggro = true; m.ai.target = G.player; G.fx.emit('leaf', e.x, e.y + 1, e.z, { n: 18 }); G.ents.remove(e); } };
 AI.neutral = (e, dt) => { if (e.ai.aggro) return brain(e, dt, melee); e.ai.scare = 0; wander(e, dt); };
 /** Đếm số kẻ đang cận chiến người chơi để không cả đám cùng đánh. */
 G.register({ id: 'aiSys', update() { let n = 0; for (const e of G.ents.list) { const k = e.ai?.act; if (k && k.tgt === G.player && e.alive && ['bite', 'swing', 'leap'].includes(k.q.type)) n++; } tokens.n = n; } });

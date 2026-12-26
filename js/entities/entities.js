@@ -1,15 +1,18 @@
 // SINH VẬT & NHÂN VẬT: sổ quản lý thực thể, vật lý cơ bản, đồng bộ mô hình, cái chết. Trí khôn nằm ở entities/ai.js (theo def.ai).
+import * as THREE from 'three';
 import { G } from '../core/g.js';
 import { damp, dampAngle, rand, randInt } from '../core/util.js';
 import { CREATURES } from '../data/creatures.js';
 import { AI, hooks } from './ai.js';
+/** Vật tĩnh giả làm nhân vật (nụ mầm, tim rễ…): cùng giao diện với CharView nhưng không có xương. */
+class StaticView { constructor(id, o) { this.m = G.assets.mesh(id, { single: true, ...o }); this.root = new THREE.Group(); this.root.add(this.m); this.cur = {}; this.anims = new Set(); this.rig = { clip: () => null }; this.sqv = 0; this.sq = 0; this.k = 1; } play() { return .5; } stop() {} attach() {} setOutfit() {} look() {} glow() {} tint() {} ghost() {} flash() { this.sqv = 5; } squash(k) { this.sqv = k * 14; } dissolve(k) { this.k = 1 - k; } fade(k) { this.k = k; } socket(s, v) { return v.copy(this.root.position); } update(dt) { this.sqv += (-this.sq * 170 - this.sqv * 11) * dt; this.sq += this.sqv * dt; const s = 1 + this.sq * .35; this.m.scale.set(s * this.k, this.k / s, s * this.k); } dispose() { this.root.removeFromParent(); } }
 const o = {}, FR = { player: 1, pet: 1, settler: 1 };
 export class Entity {
   constructor(type, x, z, q) {
     const d = CREATURES[type], mon = q.team !== 'pet' && q.team !== 'settler' && d.kind !== 'animal', lv = q.lvl ?? 0, k = (1 + lv * .16) * (q.elite ? 1.9 : 1);
     Object.assign(this, { id: ++ents.ids, type, def: d, name: q.name ?? d.name, kind: d.kind, team: q.team ?? (d.kind === 'animal' ? 'wild' : 'monster'), level: q.level ?? G.world.id, x, z, y: 0, fy: d.float ?? 0, vx: 0, vz: 0, kx: 0, kz: 0, vy: 0, air: 0, yaw: q.yaw ?? rand(-3.1, 3.1), r: d.r, h: d.h, dmg: d.dmg * (1 + lv * .1) * (q.elite ? 1.35 : 1), spd: d.spd, alive: true, invul: false, elite: !!q.elite, boss: !!d.boss, lvl: lv, st: new Map(), slow: 1, home: q.home ?? { x, z }, opts: q, t: 0, ai: { state: 'idle', t: rand(.2, 1.6), target: null, cd: {}, aggro: false } });
-    this.maxHp = Math.round(d.hp * k * (mon ? G.rules.enemyHp : 1)); this.hp = this.maxHp; this.view = G.assets.char(d.m, {}); const s = d.scale * (q.elite ? 1.18 : 1); this.scale = s; if (q.elite) { this.r *= 1.12; this.h *= 1.18; }
-    this.view.root.scale.setScalar(s); if (d.look || q.elite) this.view.look(d.look ?? 'elite'); if (d.glow) this.view.glow(d.glow, .5); this.y = G.world.height(x, z); (G.levels?.group?.(this.level) ?? G.world.group).add(this.view.root); hooks(this); this.sync();
+    this.maxHp = Math.round(d.hp * k * (mon ? G.rules.enemyHp : 1)); this.hp = this.maxHp; this.view = d.static ? new StaticView(d.static, {}) : G.assets.char(d.m, {}); const s = d.scale * (q.elite ? 1.18 : 1); this.scale = s; if (q.elite) { this.r *= 1.12; this.h *= 1.18; }
+    this.view.root.scale.setScalar(s); if (d.look || q.elite) this.view.look(d.look ?? 'elite'); if (d.glow) this.view.glow(d.glow, .5); if (d.tint != null) this.view.tint(d.tint, .55); this.y = G.world.height(x, z); (G.levels?.group?.(this.level) ?? G.world.group).add(this.view.root); hooks(this); this.sync();
   }
   get canAct() { return this.alive && !this.st.has('stun') && !this.st.has('freeze'); }
   get canMove() { return this.canAct && !this.st.has('root') && this.air <= 0; }

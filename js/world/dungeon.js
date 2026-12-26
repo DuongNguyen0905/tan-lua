@@ -57,5 +57,5 @@ export async function makeDungeon(opts, params, prog = () => {}) {
   for (const l of links) if (l.len > 1 && r.chance(.3 + f * .03) && l.B.type !== 'treasure') { thing('spikes', wx(l.ax + l.dx), wz(l.ay + l.dy), { ph: r.range(0, 3) }); if (l.len > 2) thing('spikes', wx(l.ax), wz(l.ay), { ph: r.range(0, 3) }); }
   const carry = L.mobs.filter((m) => rooms[m.room].type !== 'exit'); if (carry.length) { const k = r.pick(carry); k.key = true; k.elite = true; } else { const d = L.things.find((t) => t.t === 'door'); if (d) d.locked = false; } L.lvl = lvl;
   for (const d of L.deco) if (d.stone && /^d_(floor|wall|pillar|door|corner|column|stairs|cave|throne|altar|statue|rubble|coffin)/.test(d.m)) { const v = .9 + hash2(Math.round(d.x), Math.round(d.z), 5) * .2; d.col = T.stone.map((c) => c * v); if (theme === 'ice' && /floor|rubble/.test(d.m)) d.sn = .35; else d.sn = 0; } else d.sn = 0;
-  L.nav = new Nav(L); L.keys = 0; prog(1, 'Thắp đuốc…'); return L;
+  L.links = links; L.nav = new Nav(L); L.keys = 0; prog(1, 'Thắp đuốc…'); return L;
 }

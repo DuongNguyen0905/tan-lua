@@ -1,3 +1,18 @@
-// LƯU GAME (bản tạm). API trong docs/CONTRACT.md.
+// LƯU GAME: ba ô lưu trong trình duyệt, tự lưu mỗi sáng và mỗi 90 giây. Nơi nào chặn bộ nhớ thì giữ tạm trong phiên.
 import { G } from '../core/g.js';
-G.register({ id: 'save', slots: () => [], write() {}, read: () => null, erase() {}, pack: () => null });
+const K = 'tanlua.save.', mem = {}, get = (k) => { try { return localStorage.getItem(k) ?? mem[k] ?? null; } catch { return mem[k] ?? null; } }, put = (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); return true; } catch { return false; } }, del = (k) => { delete mem[k]; try { localStorage.removeItem(k); } catch { /* bỏ qua */ } };
+const S = G.register({
+  id: 'save', time: 0, t: 90, temp: false,
+  newGame(o) { this.time = o.data?.meta?.time ?? 0; this.t = 90; },
+  init() { G.bus.on('time:dawn', () => setTimeout(() => this.auto(), 1200)); G.bus.on('level:enter', () => { if (G.now > 5) this.t = Math.min(this.t, 3); }); addEventListener('visibilitychange', () => { if (document.hidden) this.auto(); }); addEventListener('pagehide', () => this.auto()); },
+  slots() { return [0, 1, 2].map((i) => { try { const d = JSON.parse(get(K + i) ?? 'null'); return d?.meta ? { ...d.meta, slot: i } : null; } catch { return null; } }); },
+  read(i) { try { return JSON.parse(get(K + i) ?? 'null'); } catch { return null; } }, erase(i) { del(K + i); },
+  pack() { if (!G.player || !G.world) return null; const o = G.opts, out = { v: 1, opts: { mode: o.mode, diff: o.diff, cls: o.cls, name: o.name, seed: o.seed }, meta: { name: o.name, cls: o.cls, mode: o.mode, diff: o.diff, day: G.siege.on ? G.siege.night : G.depths.on ? G.depths.floor : G.time.day, lvl: G.player.lvl, time: Math.round(this.time), at: Date.now() } }; for (const s of G.systems) if (s.save && s !== this) { const v = s.save(); if (v !== undefined) out[s.id] = v; } return out; },
+  write(i = G.opts?.slot) { if (!(i >= 0) || !G.player?.alive || G.state !== 'play' || G.levels.busy) return false; const d = this.pack(); if (!d) return false; const ok = put(K + i, JSON.stringify(d)); this.temp = !ok; this.last = G.real; G.bus.emit('saved', { ok }); return ok; },
+  auto() { if (G.state === 'play' && G.player?.alive && !(G.siege.on && G.siege.phase === 'night') && !G.bosses.cur) { this.write(); this.t = 90; } },
+  resume(i) { const d = this.read(i); if (d) G.startGame({ ...d.opts, slot: i, data: d }); return !!d; },
+  best(k, v) { const id = 'tanlua.best.' + k, b = +(get(id) ?? 0) || 0; if (v == null) return b; if (v > b) put(id, String(v)); return Math.max(b, v); },
+  update(dt) { this.time += dt; if ((this.t -= dt) <= 0) { this.t = 20; this.auto(); } },
+});
+G.gameOver = (info = {}) => { if (G.state !== 'play' && G.state !== 'dead') return; const o = G.opts, r = { over: true, mode: o.mode, lvl: G.player?.lvl ?? 1, day: G.time.day, time: S.time, floor: G.depths.floor, ...info }; if (o.mode === 'siege') { r.best = S.best('siege'); r.isBest = r.night > r.best; S.best('siege', r.night); } if (o.mode === 'depths') r.best = S.best('depths'); G.state = 'dead'; if (o.slot >= 0) S.erase(o.slot); setTimeout(() => G.ui.open('dead', r), 300); };
+export default S;

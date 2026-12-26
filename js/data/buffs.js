@@ -8,5 +8,6 @@ export const BUFFS = {
   rested: { name: 'Khoan Khoái', icon: 'moon', mods: { xpMul: .1, stamRegen: .3 } }, aurora: { name: 'Phước Cực Quang', icon: 'star', mods: { manaRegen: 1.5, luck: .2, speed: .06 } }, warcry: { name: 'Chiến Ý', icon: 'shield', mods: { armor: 25, meleeDmg: .2 } },
   wet: { name: 'Ướt Sũng', icon: 'drop', good: false, mods: { warmth: -10 } }, cold: { name: 'Rét Run', icon: 'snow', good: false, mods: { speed: -.12, stamRegen: -.3 } }, hot: { name: 'Say Nắng', icon: 'sun', good: false, mods: { thirstRate: 1, stamRegen: -.25 } },
   hungry: { name: 'Đói Lả', icon: 'food', good: false, mods: { stamRegen: -.4, allDmg: -.15 } }, thirsty: { name: 'Khát Khô', icon: 'drop', good: false, mods: { stamRegen: -.4 } }, poison: { name: 'Trúng Độc', icon: 'skull', good: false, mods: {} }, burn: { name: 'Bốc Cháy', icon: 'flame', good: false, mods: {} },
+  blessed: { name: 'Phước Lửa Đài', icon: 'flame', mods: { allDmg: .1, hpRegen: .8, coldRes: .4, darkRes: .5 } }, spa: { name: 'Thư Giãn', icon: 'drop', mods: { hpRegen: 1, stamRegen: .4, coldRes: .6 } }, lucky: { name: 'Gặp May', icon: 'star', mods: { luck: .35, crit: .05 } },
   slow: { name: 'Chậm Chạp', icon: 'boot', good: false, mods: { speed: -.35 } }, cursed: { name: 'Bị Nguyền', icon: 'skull', good: false, mods: { maxHp: -20, hpRegen: -.4 } },
 };

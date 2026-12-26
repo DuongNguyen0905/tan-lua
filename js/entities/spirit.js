@@ -1,0 +1,25 @@
+// ĐỐM: tinh linh tàn lửa bay quanh người chơi, chỉ đường tới nhiệm vụ và nhắc chuyện sống còn.
+import * as THREE from 'three';
+import { G } from '../core/g.js';
+import { rand } from '../core/util.js';
+const pick = (L) => L[Math.random() * L.length | 0];
+const LINES = {
+  dusk: ['Trời sắp tối rồi. Về bên lửa thôi.', 'Bóng dài ra rồi kìa. Ngươi có đuốc chưa?', 'Đêm xuống nhanh lắm. Nhóm lửa đi.'], dark: ['Tối quá! Bấm F để thắp đuốc!', 'Có gì đó đang thở sau lưng ta... Lửa! Mau!'], lowhp: ['Ngươi chảy máu nhiều quá. Lùi lại, băng bó đi!', 'Đừng chết. Ta không biết nhặt đồ đâu.'], hungry: ['Bụng ngươi kêu to hơn cả sói.', 'Ăn gì đi. Quả mọng cũng được.'], thirsty: ['Môi ngươi nứt cả rồi. Tìm nước đi.'], cold: ['Ngươi run bần bật kìa. Lại gần lửa, hoặc mặc thêm áo.'], hot: ['Nóng thế này tới ta còn khó chịu. Tìm chỗ mát hay uống nước đi.'], rain: ['Ghét mưa. Củi ngoài trời sẽ tàn nhanh đấy, che nó lại.'], storm: ['Sấm! Đừng đứng một mình giữa đồng trống.'], perk: ['Ngươi mạnh lên rồi. Bấm K để chọn một Thiên Phú.'], full: ['Túi đầy rồi. Dựng cái rương mà cất bớt.'], shade: ['Nó sợ ánh sáng! Đưa đuốc lên!'], beacon: ['Thấy không? Trời sáng thêm một chút rồi. Ta cũng thấy ấm hơn.'], ice: ['Nơi này lạnh tới mức lửa của ta co lại.'], idle: ['Ta từng to bằng cả ngọn đồi. Giờ thì... vừa cái tổ chim.', 'Ngươi có nghe tiếng gió hát không? Ta bịa đấy, gió có hát bao giờ.', 'Nếu ta tắt, nhớ thổi nhẹ thôi.', 'Cua Đá có hai càng nhưng không có bạn.', 'Hồi trước ở đây đông người lắm. Họ hay kể chuyện quanh ta.'],
+};
+const S = G.register({
+  id: 'spirit', a: 0, cd: {},
+  init() {
+    this.m = new THREE.Mesh(new THREE.IcosahedronGeometry(.13, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 1.7, .55), fog: false })); this.eye = new THREE.Group(); const em = new THREE.MeshBasicMaterial({ color: 0x3a1204 }); for (const x of [-.045, .045]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.022, 6, 5), em); e.position.set(x, .015, .115); e.scale.y = 1.5; this.eye.add(e); } this.m.add(this.eye); this.m.visible = false; this.m.castShadow = false; G.gfx.add(this.m, { global: true });
+    const b = G.bus; b.on('time:dusk', ({ blood }) => { if (!blood && G.rules.dark) this.say('dusk', 1); }); b.on('player:level', () => setTimeout(() => this.say('perk', 9999), 2500)); b.on('weather:change', ({ id }) => { if (id === 'rain') this.say('rain', 1500); if (id === 'storm') this.say('storm', 1500); }); b.on('beacon:lit', () => setTimeout(() => this.say('beacon', 30), 6000)); b.on('entity:spawn', ({ e }) => { if (e.type === 'shade' && G.now > 5) this.say('shade', 9999); }); b.on('biome:enter', ({ id, isNew }) => { if (id === 'snow' && isNew) setTimeout(() => this.say('ice', 9999), 4000); });
+  },
+  newGame() { this.cd = {}; this.t = 0; this.idle = 200; }, start() { const p = G.player; this.x = p.x - 1; this.y = p.y + 2; this.z = p.z; this.m.visible = true; this.fx?.stop(); this.fx = null; },
+  say(k, cd = 240) { if (G.state !== 'play' || (this.cd[k] ?? -1) > G.now) return; this.cd[k] = G.now + cd; G.ui.say('Đốm', pick(LINES[k])); this.hop = 1; },
+  update(dt) {
+    const p = G.player; if (!p || (this.t -= dt) > 0) return; this.t = 1; if (!p.alive) return; const R = G.rules; if (p.hp < p.maxHp * .25) this.say('lowhp', 90); if (R.survive) { if (p.hunger < 18) this.say('hungry', 200); if (p.thirst < 18) this.say('thirsty', 200); if (G.survival.cold > .55) this.say('cold', 200); if (G.survival.hot > .55) this.say('hot', 200); } if (R.dark && G.survival.dark > .35) this.say('dark', 120); if (!G.inv.slots.includes(null)) this.say('full', 900); if ((this.idle -= 1) <= 0) { this.idle = rand(240, 420); if (!G.time.isNight && !G.bosses.cur && !G.raids.on && R.quests) this.say('idle', 100); }
+  },
+  frame(dt) {
+    const p = G.player, on = !!p && ['play', 'dead', 'win'].includes(G.state); this.m.visible = on; if (!on) { this.fx?.stop(); this.fx = null; return; } this.a += dt; const mk = G.quests.mark?.(), q = mk && Math.hypot(mk.x - p.x, mk.z - p.z) > 14 && !G.time.isNight ? mk : null; let a = this.a * .55, r = 1.25; if (q && Math.sin(this.a * .23) > .1) { a = Math.atan2(q.x - p.x, q.z - p.z) + Math.sin(this.a * 1.4) * .22; r = 1.9; } this.hop = Math.max(0, (this.hop ?? 0) - dt * 1.6);
+    const tx = p.x + Math.sin(a) * r, tz = p.z + Math.cos(a) * r, ty = p.y + 2.15 + Math.sin(this.a * 2.2) * .16 + Math.sin(this.hop * 9) * .25 * this.hop, k = 1 - Math.exp(-dt * 3.4); if (Math.hypot(tx - this.x, tz - this.z) > 25) { this.x = tx; this.z = tz; this.y = ty; } this.x += (tx - this.x) * k; this.y += (ty - this.y) * k; this.z += (tz - this.z) * k; const s = 1 + Math.sin(this.a * 7) * .06 + this.hop * .35; this.m.position.set(this.x, this.y, this.z); this.m.scale.set(s, s * (1.08 + Math.sin(this.a * 9) * .05), s); this.m.rotation.y = G.cam.yaw + (G.cam.yaw != null ? Math.sin(this.a * .7) * .4 : 0); if (!this.fx) this.fx = G.fx.loop('embers', this.x, this.y, this.z, { scale: .32, r: .14 }); this.fx.x = this.x; this.fx.y = this.y; this.fx.z = this.z;
+  }, end() { this.fx?.stop(); this.fx = null; this.m.visible = false; },
+});
+export default S;

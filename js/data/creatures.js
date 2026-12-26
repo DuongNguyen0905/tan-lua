@@ -81,3 +81,8 @@ export const PET_ROLES = {
   fighter: { name: 'Chiến đấu', desc: 'Cắn kẻ địch đang nhắm vào ngươi.' }, finder: { name: 'Đánh hơi', desc: 'Thỉnh thoảng đào được đồ quý.' }, mount: { name: 'Thú cưỡi', desc: 'Lại gần và bấm để cưỡi.' }, pack: { name: 'Thồ hàng', desc: 'Mang theo 20 ô đồ.' },
   milk: { name: 'Cho sữa', desc: 'Mỗi ngày một lần sữa.' }, wool: { name: 'Cho lông', desc: 'Mỗi ngày xén được 2 lông.' }, egg: { name: 'Đẻ trứng', desc: 'Mỗi sáng một quả trứng.' }, fisher: { name: 'Bắt cá', desc: 'Thỉnh thoảng tha cá về.' }, dragon: { name: 'Rồng con', desc: 'Bay theo và phun lửa vào kẻ địch.' },
 };
+
+// ---------- vật sống phụ của trùm, mục tiêu tĩnh ----------
+C('dummy_pod', 'Nụ Mầm', null, { static: 'mushroom_giant_a', desc: 'Sắp nở.', hidden: true, ai: 'pod', hp: 55, dmg: 0, spd: [0, 0], r: .7, h: 1.4, scale: .5, xp: 4, weak: { fire: 2 }, atk: [] });
+C('dummy_heart', 'Tim Rễ', null, { static: 'i_heartwood', desc: 'Đập như một trái tim thật.', hidden: true, ai: 'still', hp: 90, dmg: 0, spd: [0, 0], r: .8, h: 1.6, scale: 3.4, xp: 6, weak: { fire: 1.8 }, atk: [] });
+C('boss_clone', 'Ảo Ảnh', CREATURES.boss_final.m, { desc: 'Chỉ là bóng.', hidden: true, ai: 'brute', look: 'shadow', scale: 2.9, hp: 90, dmg: 14, spd: [1.8, 4.6], r: 1.3, h: 6, sight: 40, xp: 0, weak: { light: 2 }, atk: [{ id: 'cut', type: 'swing', clip: '2H_Melee_Attack_Slice', range: 3, cd: 1.7, wind: .6, dmg: 1, arc: 110 }] });

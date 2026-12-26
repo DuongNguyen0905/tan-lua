@@ -1,3 +1,21 @@
-// TRĂNG MÁU (bản tạm). API trong docs/CONTRACT.md.
+// ĐÊM TRĂNG MÁU: quái kéo theo đợt tới Lò Sưởi Tổ. Hàm horde() dùng chung với Đêm Vây Hãm.
 import { G } from '../core/g.js';
-G.register({ id: 'raids',  });
+import { rand, weighted } from '../core/util.js';
+import { WAVE_POOL } from '../data/modes.js';
+/** Thả một đợt quái theo ngân sách điểm. pts: các điểm xuất phát {x,z}. */
+export function horde(budget, n, pts, o = {}) {
+  const L = [], pool = WAVE_POOL.filter((w) => w[1] <= n && !(o.no ?? []).includes(w[0])); let g = budget, k = 0; while (g > .6 && L.length < (o.cap ?? 34)) { const q = weighted(pool.filter((w) => w[3] <= g + .5), (w) => w[2] * (w[1] > n - 4 ? 1.5 : .8)); if (!q) break; g -= q[3]; const p = pts[k++ % pts.length], s = G.nav.near?.(p.x, p.z, 0, 4.5, Math.random) ?? { x: p.x + rand(-3, 3), z: p.z + rand(-3, 3) }; L.push({ type: q[0], x: s.x, z: s.z }); }
+  return L.map((q) => { const e = G.ents.spawn(q.type, q.x, q.z, { team: 'monster', raid: true, keep: true, lvl: o.lvl ?? 0, elite: Math.random() < (o.elite ?? .04) }); if (!e) return null; e.ai.aggro = true; e.ai.up = true; G.fx.emit('shadow', e.x, e.y + .6, e.z, { n: 10 }); return e; }).filter(Boolean);
+}
+const R = G.register({
+  id: 'raids', on: false, wave: 0, waves: 0, left: 0, mobs: [], won: 0,
+  newGame() { this.on = false; this.mobs = []; this.won = 0; }, save() { return { won: this.won }; }, load(d) { this.won = d.raids?.won ?? 0; },
+  init() { G.bus.on('time:dusk', ({ blood }) => { if (blood && G.rules.raids) { G.ui.banner('Trăng Máu đang lên', 'Chúng sẽ tìm tới ánh lửa của ngươi đêm nay', { color: '#ff5a4a', dur: 4.5 }); G.audio.play('raid_horn'); G.ui.say('Đốm', G.build.hearth ? 'Về bên Lò Sưởi đi! Dựng thêm rào, đêm nay chúng kéo tới cả bầy.' : 'Ngươi chưa có Lò Sưởi Tổ... Vậy thì chúng sẽ đi tìm chính ngươi.'); } }); G.bus.on('time:night', ({ blood }) => { if (blood && G.rules.raids) this.begin(); }); G.bus.on('time:dawn', () => { if (this.on) this.finish(true); }); G.bus.on('hearth:lost', () => { if (this.on) this.finish(false); }); },
+  begin() { if (G.world.kind !== 'island') { this.pend = true; return; } this.on = true; this.wave = 0; this.waves = 2 + Math.min(3, Math.floor(G.time.day / 10)); this.t = 6; this.mobs = []; this.dir = Math.random() * 6.28; G.bus.emit('raid:start', { n: this.waves }); },
+  center() { return G.build.hearth ?? G.player; },
+  points() { const c = this.center(), n = 1 + Math.min(2, Math.floor(G.time.day / 10)), out = []; for (let i = 0; i < n; i++) for (let t = 0; t < 14; t++) { const a = this.dir + i * 2.1 + rand(-.5, .5), r = rand(27, 34), x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; if (G.world.walkable(x, z) && G.world.waterDepth(x, z) < .1 && G.col.free(x, z, .8) && G.lights.levelAt(x, z) < .3) { out.push({ x, z }); break; } } return out.length ? out : [G.nav.near?.(c.x, c.z, 18, 30, Math.random) ?? c]; },
+  update(dt) { if (!this.on) return; this.mobs = this.mobs.filter((e) => e.alive && !e.gone); this.left = this.mobs.length; if (G.world.kind !== 'island') return; this.t -= dt; if (this.wave < this.waves && (this.t <= 0 || (this.wave && !this.left && this.t > 5 && (this.t = 5)))) { if (this.t > 0) return; this.wave++; this.t = 62; this.dir += rand(1, 2.4); const d = G.time.day, L = horde((5 + d * 1.35 + this.wave * 2.2) * (.75 + G.rules.spawn * .25), Math.ceil(d / 2.4) + this.wave - 1, this.points(), { lvl: G.spawner.lvl(), elite: .04 + d * .003 }); this.mobs.push(...L); G.audio.play('raid_horn', { vol: .7 }); G.ui.banner(`Đợt ${this.wave}/${this.waves}`, `${L.length} kẻ địch đang tới`, { color: '#ff6a5a', dur: 2.4 }); G.bus.emit('wave:start', { n: this.wave }); const q = L[0]; if (q) this.un = G.landmarks.mark({ id: 'raid' + this.wave, x: q.x, z: q.z, icon: 'skull', name: 'Quái kéo tới', kind: 'raid' }); setTimeout(this.un ?? (() => {}), 25000); } else if (this.wave >= this.waves && !this.left) this.finish(true); },
+  finish(win) { this.on = false; for (const e of this.mobs) if (e.alive) { e.opts.raid = false; if (G.time.isNight) continue; e.opts.noDrop = true; G.combat.status(e, 'burn', 9, 8); } this.mobs = []; G.bus.emit('raid:end', { win }); if (win && G.build.hearth) { this.won++; const h = G.build.hearth; G.ui.banner('Trăng Máu đã tàn', 'Lò Sưởi vẫn cháy', { color: '#ffc860' }); G.audio.play('win_jingle'); const q = G.nav.near?.(h.x, h.z, 2.5, 5, Math.random) ?? h; G.chests.add({ id: '~raid' + G.time.day, x: q.x, z: q.z, kind: G.time.day >= 15 ? 'gold' : 'iron', once: true, note: false, extra: [['ember', 2 + Math.floor(G.time.day / 10)]] }); G.xp(60 + G.time.day * 10); G.achieve?.('raid1'); } },
+  end() { this.on = false; this.mobs = []; },
+});
+export default R;
