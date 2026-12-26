@@ -242,5 +242,9 @@ kbd .g { font-size: 1rem; } kbd.bare { border: 0; background: none; padding: 0; 
 
 #ui.mouse .say, #ui.mouse .prm { pointer-events: none !important; } /* không chặn chuột đang ngắm */
 
+#ui:not(.touch) .ban { top: 29%; }
+
+#ui.nobuild .mb.build { display: none; }
+
 /* ==== 8. Giảm chuyển động ==== */
 @media (prefers-reduced-motion: reduce) { #ui *, #ui *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
