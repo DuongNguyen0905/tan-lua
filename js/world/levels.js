@@ -21,7 +21,7 @@ const levels = G.register({
   async enter(kind, params = {}) {
     if (this.busy) return; this.busy = true; const P = G.player, old = G.world; P.moveLock = true; await G.gfx.fade(0, .35);
     try {
-      let L = params.level ?? this.map.get(params.key ?? (kind === 'dungeon' ? null : kind)); if (!L) L = await this.make(kind, params);
+      let L = (typeof params.level === 'object' ? params.level : null) ?? this.map.get(params.key ?? (kind === 'dungeon' ? null : kind)); if (!L) L = await this.make(kind, params);
       if (old.kind === 'island') this.back = { x: P.x, z: P.z }; G.each('levelOut', old); G.bus.emit('level:leave', { level: old }); this.show(L); const at = params.at ?? L.spawn; P.x = at.x; P.z = at.z; P.y = L.height(at.x, at.z); if (at.yaw != null) P.yaw = at.yaw; P.level = L.id;
       G.each('levelIn', L); G.bus.emit('level:enter', { level: L }); if (old.kind === 'dungeon' && old !== L) this.drop(old); await G.gfx.warm();
     } finally { P.moveLock = false; this.busy = false; await G.gfx.fade(1, .45); }
