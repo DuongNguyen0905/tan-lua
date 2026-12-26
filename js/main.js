@@ -103,7 +103,7 @@ window.__game = G;
 (async () => {
   try {
     boot(.03, 'Đang nhóm lửa…'); G.gfx.setup($('view'), Q);
-    await G.assets.load((k, t) => boot(.05 + k * .8, t));
+    await G.assets.boot((k, t) => boot(.05 + k * .8, t));
     for (const s of G.systems) { try { await s.init?.(); } catch (e) { console.error(`[${s.id}.init]`, e); } }
     boot(.95, 'Sắp xong…'); G.state = 'title'; requestAnimationFrame(frame);
     window.claude?.hot?.snapshot?.(() => (G.state === 'play' ? { save: G.save?.pack?.() ?? null } : {}));

@@ -50,7 +50,7 @@ export class CharView {
   update(dt, visible = true) {
     this.t += dt; if (this.fl > 0 && (this.fl -= dt) <= 0) this.u.uFlash.value.w = 0; const a = this.a, b = this.b, up = this.up; this.step(a, dt); this.step(this.up, dt); if (!this.a) return; const A = this.a;
     A.w = Math.min(1, A.w + dt / A.fade); if (A.w >= 1) this.b = null; else if (this.b && !this.b.done) this.b.t = this.b.loop ? (this.b.t + dt * this.b.speed) % this.b.clip.dur : Math.min(this.b.clip.dur, this.b.t + dt * this.b.speed);
-    if (up) { this.upW = clamp(this.upW + (up.out ? -dt / up.fade : dt / up.fade)); if (up.out && this.upW <= 0) this.up = null; } this.sqv += (-this.sq * 260 - this.sqv * 16) * dt; this.sq += this.sqv * dt; if (!visible) return; void a; void b;
+    if (up) { this.upW = clamp(this.upW + (up.out ? -dt / up.fade : dt / up.fade)); if (up.out && this.upW <= 0) this.up = null; } for (let q = Math.min(.12, dt); q > 0; q -= .02) { const h = Math.min(q, .02); this.sqv += (-this.sq * 260 - this.sqv * 16) * h; this.sq += this.sqv * h; } if (!visible) return; void a; void b;
     const { rig } = this, tt = (x) => (x.proc && DUR[x.proc] ? (this.t % x.clip.dur) : x.t); if (this.b) { pose(rig, this.b.clip, tt(this.b), this.p, this.q, this.s, 1, null, this.touched); pose(rig, A.clip, tt(A), this.p, this.q, this.s, A.w * A.w * (3 - 2 * A.w), null, this.touched); } else pose(rig, A.clip, tt(A), this.p, this.q, this.s, 1, null, this.touched);
     if (this.up && this.upW > .01) pose(rig, this.up.clip, this.up.t, this.p, this.q, this.s, this.upW, rig.upper, null);
     this.procedural(A); worlds(rig, this.p, this.q, this.s, this.W); palette(rig, this.W, this.skel.boneMatrices); this.skel.boneTexture.needsUpdate = true;
