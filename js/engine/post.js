@@ -7,9 +7,9 @@ const pass = (fs, uniforms, o = {}) => new THREE.ShaderMaterial({ vertexShader: 
 const DOWN = `uniform sampler2D t; uniform vec2 px; uniform float first;
 vec3 k(vec2 o){ vec3 c = texture2D(t, v + o * px).rgb; if (first > .5) { c = min(c, vec3(24.)); c /= 1. + max(c.r, max(c.g, c.b)) * .12; } return c; }
 void main(){ vec3 c = k(vec2(0.)) * 4. + k(vec2(-1.)) + k(vec2(1.)) + k(vec2(1., -1.)) + k(vec2(-1., 1.)); gl_FragColor = vec4(c / 8., 1.); }`;
-const UP = `uniform sampler2D t, b; uniform vec2 px; uniform float w;
+const UP = `uniform sampler2D t, b; uniform vec2 px; uniform float w, bw;
 void main(){ vec3 c = texture2D(t, v + vec2(-2., 0.) * px).rgb + texture2D(t, v + vec2(2., 0.) * px).rgb + texture2D(t, v + vec2(0., -2.) * px).rgb + texture2D(t, v + vec2(0., 2.) * px).rgb;
-c += 2. * (texture2D(t, v + vec2(-1., 1.) * px).rgb + texture2D(t, v + vec2(1., 1.) * px).rgb + texture2D(t, v + vec2(1., -1.) * px).rgb + texture2D(t, v + vec2(-1., -1.) * px).rgb); gl_FragColor = vec4(c / 12. * w + texture2D(b, v).rgb, 1.); }`;
+c += 2. * (texture2D(t, v + vec2(-1., 1.) * px).rgb + texture2D(t, v + vec2(1., 1.) * px).rgb + texture2D(t, v + vec2(1., -1.) * px).rgb + texture2D(t, v + vec2(-1., -1.) * px).rgb); gl_FragColor = vec4(c / 12. * w + (bw > 0. ? texture2D(b, v).rgb : vec3(0.)), 1.); }`;
 const FINAL = `uniform sampler2D tS, tB, tD, tN; uniform vec4 uG, uV, uFl, uTi; uniform vec3 uLift, uGain; uniform float uFade, uT, uAsp, uHaze, uHurt, uDark, uFx; uniform vec2 uPx;
 vec3 gt(vec3 x){ const float P = 1., a = 1.04, m = .24, l = .42, c = 1.22, b = 0.; float l0 = ((P - m) * l) / a, S0 = m + l0, S1 = m + a * l0, C2 = (a * P) / (P - S1), CP = -C2 / P;
   vec3 w0 = 1. - smoothstep(0., m, x), w2 = step(m + l0, x), w1 = 1. - w0 - w2; vec3 T = m * pow(max(x, 0.) / m, vec3(c)) + b, S = P - (P - S1) * exp(CP * (x - S0)), L = m + a * (x - m); return T * w0 + L * w1 + S * w2; }
@@ -35,7 +35,7 @@ export class Post {
   constructor(gfx) {
     this.gfx = gfx; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new THREE.Mesh(new THREE.BufferGeometry(), null); this.quad.frustumCulled = false; const g = this.quad.geometry; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2));
     const r = gfx.renderer; this.type = r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float') ? THREE.HalfFloatType : THREE.UnsignedByteType;
-    this.down = pass(DOWN, { t: { value: null }, px: { value: new THREE.Vector2() }, first: { value: 0 } }); this.up = pass(UP, { t: { value: null }, b: { value: null }, px: { value: new THREE.Vector2() }, w: { value: 1 } });
+    this.down = pass(DOWN, { t: { value: null }, px: { value: new THREE.Vector2() }, first: { value: 0 } }); this.up = pass(UP, { t: { value: null }, b: { value: null }, px: { value: new THREE.Vector2() }, w: { value: 1 }, bw: { value: 1 } });
     this.fin = pass(FINAL, { tS: { value: null }, tB: { value: null }, tD: { value: null }, tN: U.tNoise, uG: { value: new THREE.Vector4() }, uV: { value: new THREE.Vector4() }, uFl: { value: new THREE.Vector4(1, 1, 1, 0) }, uTi: { value: new THREE.Vector4(.5, .16, .8, 0) }, uLift: { value: new THREE.Color(0, 0, 0) }, uGain: { value: new THREE.Color(1, 1, 1) }, uFade: { value: 1 }, uT: U.uTime, uAsp: { value: 1 }, uHaze: { value: 0 }, uHurt: { value: 0 }, uDark: { value: 0 }, uPx: { value: new THREE.Vector2() } });
     this.fl = { a: 0, dur: 1, t: 1 }; this.fade = 1; this.fadeT = null;
   }
@@ -43,7 +43,7 @@ export class Post {
   resize(w, h, q) {
     this.main?.dispose(); this.mips?.forEach((m) => m.dispose()); this.ups?.forEach((m) => m.dispose());
     this.main = this.rt(w, h, { depthBuffer: true, samples: q.msaa }); this.mips = []; this.ups = []; let a = w, b = h; for (let i = 0; i < q.bloom; i++) { a = Math.max(4, a >> 1); b = Math.max(4, b >> 1); this.mips.push(this.rt(a, b)); if (i < q.bloom - 1) this.ups.push(this.rt(a, b)); }
-    this.blur = null; this.fin.defines = q.msaa ? {} : { FXAA: '' }; this.fin.needsUpdate = true; this.tilt = q.tilt; this.fin.uniforms.uPx.value.set(1 / w, 1 / h); this.fin.uniforms.uAsp.value = w / h;
+    this.blur?.dispose(); this.blur = q.tilt ? this.rt(Math.max(4, w >> 1), Math.max(4, h >> 1)) : null; this.fin.defines = q.msaa ? {} : { FXAA: '' }; this.fin.needsUpdate = true; this.tilt = q.tilt; this.fin.uniforms.uPx.value.set(1 / w, 1 / h); this.fin.uniforms.uAsp.value = w / h;
   }
   flash(color, a, dur) { const c = new THREE.Color(color), f = this.fin.uniforms.uFl.value; f.set(c.r, c.g, c.b, a); this.fl = { a, dur, t: 0 }; }
   fadeTo(to, dur) { return new Promise((ok) => { this.fadeT?.ok(); this.fadeT = { from: this.fade, to, dur: Math.max(.01, dur), t: 0, ok }; }); }
@@ -56,6 +56,7 @@ export class Post {
     let src = this.main; for (let i = 0; i < M.length; i++) { this.down.uniforms.t.value = src.texture; this.down.uniforms.px.value.set(.5 / M[i].width * 1, .5 / M[i].height * 1); this.down.uniforms.first.value = i ? 0 : 1; this.draw(this.down, M[i]); src = M[i]; }
     for (let i = M.length - 2; i >= 0; i--) { this.up.uniforms.t.value = src.texture; this.up.uniforms.b.value = M[i].texture; this.up.uniforms.px.value.set(.5 / src.width, .5 / src.height); this.up.uniforms.w.value = i > 1 ? .92 : .8; this.draw(this.up, P[i]); src = P[i]; }
     const n = M.length; u.tS.value = this.main.texture; u.tB.value = P[0].texture; u.tD.value = M[Math.min(1, n - 1)].texture;
+    if (this.blur) { const q = M[Math.min(1, n - 1)], z = this.up.uniforms; z.t.value = q.texture; z.b.value = null; z.bw.value = 0; z.w.value = 1; z.px.value.set(.8 / q.width, .8 / q.height); this.draw(this.up, this.blur); z.bw.value = 1; u.tD.value = this.blur.texture; }
     let sum = 1, k = .8; for (let i = 1; i < n; i++) { sum += k; k *= .92; } u.uG.value.set(g.exposure, g.sat, g.contrast, g.bloom); u.uV.value.set(g.vig, 1 / sum, 0, 0); u.uGain.value.copy(g.gain); u.uLift.value.copy(g.lift); u.uFade.value = this.fade; u.uHaze.value = g.haze; u.uHurt.value = g.hurt; u.uDark.value = g.dark; u.uTi.value.set(G.cam?.focusV ?? .5, .19, this.tilt ? g.tilt : 0, 0);
     this.draw(this.fin, null); r.shadowMap.autoUpdate = auto;
   }
