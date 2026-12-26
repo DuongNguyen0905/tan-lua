@@ -244,7 +244,7 @@ kbd .g { font-size: 1rem; } kbd.bare { border: 0; background: none; padding: 0; 
 
 #ui:not(.touch) .ban { top: 29%; }
 
-#ui.nobuild .mb.build { display: none; }
+#ui.nobuild .mb.build { display: none !important; }
 
 /* ==== 8. Giảm chuyển động ==== */
 @media (prefers-reduced-motion: reduce) { #ui *, #ui *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
