@@ -132,3 +132,8 @@ kbd .g { font-size: 1rem; } kbd.bare { border: 0; background: none; padding: 0; 
 @keyframes winin { from { opacity: 0; transform: translateY(1.1rem) scale(.985); } }
 .sect { font-family: var(--display); font-size: 1.22rem; color: var(--ember-2); margin: 1.1rem 0 .2rem !important; line-height: 1.15; } .sect:first-child { margin-top: 0 !important; }
 
+#fxt{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4;contain:strict}
+#fxt div{position:absolute;left:0;top:0;visibility:hidden;font:800 19px/1 var(--f-num,system-ui);text-shadow:0 2px 0 rgba(8,14,12,.85),0 0 3px rgba(8,14,12,.9),1px 0 0 rgba(8,14,12,.8),-1px 0 0 rgba(8,14,12,.8);white-space:nowrap;will-change:transform,opacity}
+#fxt div.on{visibility:visible}
+#fxt div.crit{font-size:23px}
+#fxt .ico{vertical-align:middle;margin-right:3px}
