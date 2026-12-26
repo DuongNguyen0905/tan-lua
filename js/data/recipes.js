@@ -1,4 +1,5 @@
 // CÔNG THỨC. at: null (tay không) | workbench | forge | campfire | alchemy | altar. cost {id:n}. n: số lượng tạo ra. t: giây chế.
+import { ITEMS } from './items.js';
 export const STATION_NAME = { workbench: 'Bàn Chế Tác', forge: 'Lò Rèn', campfire: 'Lửa Trại', cookpot: 'Bếp Nồi', alchemy: 'Bàn Giả Kim', altar: 'Bàn Khắc Rune' };
 export const RECIPES = [];
 const R = (out, n, at, cost, t = .8) => RECIPES.push({ id: out + (RECIPES.some((r) => r.out === out) ? '_' + RECIPES.length : ''), out, n, at, cost, t });
@@ -10,6 +11,9 @@ R('plank', 2, 'workbench', { log: 1 }, .5); R('hoe', 1, 'workbench', { stick: 2,
 R('leather', 1, 'workbench', { hide: 2 }, .6); R('cloth', 1, 'workbench', { fiber: 4, wool: 1 }, .6); R('shield_wood', 1, 'workbench', { plank: 4, rope: 1 }); R('arrow', 8, 'workbench', { stick: 2, flint: 1, feather: 1 }); R('arrow', 6, 'workbench', { stick: 2, bone: 1 });
 R('arrow_fire', 5, 'workbench', { arrow: 5, resin: 1 }); R('crossbow', 1, 'workbench', { plank: 3, rope: 2, iron: 1 }); R('armor_leather', 1, 'workbench', { leather: 6, rope: 1 }); R('armor_fur', 1, 'workbench', { leather: 4, wool: 8 });
 R('hat_bear', 1, 'workbench', { leather: 3, wool: 4 }); R('hat_pumpkin', 1, 'workbench', { pumpkin: 2 }); R('staff', 1, 'workbench', { log: 2, resin: 2, bone: 2 }); R('bomb', 3, 'workbench', { resin: 2, coal: 2, fiber: 2 }); R('sapling', 1, 'workbench', { stick: 2, herb: 1 });
+// Lửa trại: nướng chín mọi đồ sống có ghi món nướng (cook) trong items.js
+for (const i of Object.values(ITEMS)) if (i.cook && ITEMS[i.cook]) R(i.cook, 1, 'campfire', { [i.id]: 1 }, .6);
+for (const r of RECIPES) if (r.at === 'campfire' && RECIPES.filter((q) => q.at === 'campfire' && q.out === r.out).length > 1) r.label = `${ITEMS[r.out].name} (${ITEMS[Object.keys(r.cost)[0]].name})`;
 // Lò rèn
 R('iron', 1, 'forge', { iron_ore: 2, coal: 1 }, 1.2); R('axe_iron', 1, 'forge', { iron: 3, plank: 2 }); R('pick_iron', 1, 'forge', { iron: 3, plank: 2 }); R('sword_iron', 1, 'forge', { iron: 4, leather: 1 }); R('dagger', 1, 'forge', { iron: 2, leather: 1 });
 R('battleaxe', 1, 'forge', { iron: 6, log: 2 }); R('shield_iron', 1, 'forge', { iron: 5, plank: 2 }); R('hat_iron', 1, 'forge', { iron: 4, leather: 1 }); R('armor_iron', 1, 'forge', { iron: 10, leather: 3 }); R('lantern', 1, 'forge', { iron: 2, resin: 3 });

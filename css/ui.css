@@ -254,3 +254,4 @@ kbd .g { font-size: 1rem; } kbd.bare { border: 0; background: none; padding: 0; 
 
 /* ==== 8. Giảm chuyển động ==== */
 @media (prefers-reduced-motion: reduce) { #ui *, #ui *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
+.fuelr { display: flex; align-items: center; gap: .55rem; margin-top: .45rem; font-size: .92rem; } .fuelr.low span { color: #ffb36b; } .fuelr .btn { margin-left: auto; }
