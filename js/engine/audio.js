@@ -1,4 +1,42 @@
-// ÂM THANH (bản tạm, im lặng). API đầy đủ trong docs/CONTRACT.md §3 và §10.
+// ÂM THANH: mọi tiếng đều tổng hợp bằng mã (js/engine/audio/*). Dựng dần lúc rảnh, chỉ phát sau cử chỉ đầu tiên của người chơi.
 import { G } from '../core/g.js';
-const H = { set() {}, vol() {}, stop() {} };
-G.register({ id: 'audio', play() {}, loop: () => H, music() {}, ambient() {}, unlock() {}, setVol() {} });
+import { clamp, damp } from '../core/util.js';
+import { Snd, hash } from './audio/dsp.js';
+import { LOOPS, SFX } from './audio/sfx.js';
+import { Music } from './audio/music.js';
+const SR = 32000, FIRST = 'ui_click ui_open ui_close pickup step_grass swing hit gather chop mine craft build hurt dodge eat quest levelup night_fall torch_on fire_start hit_heavy crit block monster_small slime skeleton step_sand step_stone wolf_bark tree_fall rock_break bow_shot fireball chest coin'.split(' ');
+const au = G.register({
+  id: 'audio', ctx: null, buf: new Map(), last: new Map(), loops: new Set(), beds: {}, mute: new URLSearchParams(location.search).has('mute'), q: null, moodF: null,
+  init() { G.bus.on('settings', ({ k }) => { if (['master', 'music', 'sfx'].includes(k)) this.setVol(); }); const go = () => { this.unlock(); if (this.ctx?.state === 'running') for (const e of EV) removeEventListener(e, go, true); }; const EV = ['pointerdown', 'keydown', 'touchend']; for (const e of EV) addEventListener(e, go, true); this.wire(); document.addEventListener('visibilitychange', () => { if (this.ctx) document.hidden ? this.ctx.suspend() : this.ctx.resume(); }); },
+  unlock() {
+    if (this.mute) return; if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } const A = window.AudioContext ?? window.webkitAudioContext; if (!A) return; const c = this.ctx = new A({ latencyHint: 'interactive' }), cp = this.out = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 3.4; cp.attack.value = .004; cp.release.value = .2; cp.connect(c.destination);
+    this.gM = c.createGain(); this.gM.connect(cp); this.gS = c.createGain(); this.gS.connect(this.gM); this.gU = c.createGain(); this.gU.connect(this.gM); this.gB = c.createGain(); this.gB.connect(this.gM); this.setVol(); this.mu = new Music(c, this.gU, SR); this.q = [...FIRST.map((n) => [n, 0]), ...Object.keys(SFX).filter((n) => !FIRST.includes(n)).map((n) => [n, 0])]; c.resume();
+  },
+  setVol() { if (!this.ctx) return; const s = G.settings; this.gM.gain.value = s.master ** 1.6; this.gS.gain.value = s.sfx ** 1.4 * 1.5; this.gB.gain.value = s.sfx ** 1.4 * 1.15; this.gU.gain.value = s.music ** 1.4 * .9; },
+  make(name, v, loop) { const key = (loop ? 'L:' : '') + name + ':' + v; let b = this.buf.get(key); if (b) return b; const d = (loop ? LOOPS : SFX)[name]; if (!d) return null; const s = new Snd(SR, d[0] + (loop ? d[2] : 0), hash(key), 1); d[3](s, d[0] + (loop ? d[2] : 0)); if (loop) s.seam(d[2]); s.finish(d[1], { loop }); b = this.ctx.createBuffer(1, s.n, SR); b.copyToChannel(s.L.subarray(0, s.n), 0); this.buf.set(key, b); return b; },
+  /** Âm lượng và hướng theo khoảng cách tới người chơi. */
+  spot(x, z) { const f = G.player ?? G.cam.focus, dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz), c = Math.cos(G.cam.yaw), s = Math.sin(G.cam.yaw); return [clamp(1 - (d - 5) / 32) ** 1.7, clamp((dx * c - dz * s) / 16, -.8, .8)]; },
+  play(name, o = {}) {
+    const c = this.ctx, d = SFX[name]; if (!c || !d || c.state !== 'running') return; const now = c.currentTime, l = this.last.get(name) ?? -1; if (now - l < (name.startsWith('step') ? .08 : .035)) return; this.last.set(name, now); let g = o.vol ?? 1, p = 0; if (o.x != null) { const [a, b] = this.spot(o.x, o.z); g *= a; p = b; if (g < .02) return; }
+    const n = d[2], v = n > 1 ? (Math.random() * n) | 0 : 0; let b = this.buf.get(name + ':' + v) ?? this.buf.get(name + ':0'); if (!b) b = this.make(name, 0); else if (n > 1 && !this.buf.has(name + ':' + v)) this.q?.push([name, v]); const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = (o.rate ?? 1) * (n > 1 ? .96 + Math.random() * .08 : 1); const a = c.createGain(); a.gain.value = g; let e = s.connect(a); if (p) { const q = c.createStereoPanner(); q.pan.value = p; e = e.connect(q); } e.connect(this.gS); s.start();
+  },
+  loop(name, o = {}) { const h = { name, x: o.x, z: o.z, v: o.vol ?? 1, r: o.r ?? 14, set: (x, z) => { h.x = x; h.z = z; }, vol: (v) => { h.v = v; }, stop: () => { h.dead = true; } }; this.loops.add(h); return h; },
+  music(m) { this.moodF = m; }, ambient() {},
+  bed(name, v) { if (!this.ctx) return; let b = this.beds[name]; if (!b) { if (v < .02) return; const buf = this.make(name, 0, true); if (!buf) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0; s.connect(g).connect(this.gB); s.start(0, Math.random() * buf.duration); b = this.beds[name] = { s, g, v: 0 }; } b.t = v; },
+  wire() {
+    const P = (e, f) => G.bus.on(e, f), p = (n, o) => this.play(n, o); P('time:night', () => { if (G.world?.kind !== 'dungeon') p('night_fall'); }); P('time:dawn', () => { if (G.world?.kind !== 'dungeon' && !G.rules?.endless) p('dawn'); }); P('player:level', () => p('levelup')); P('quest:done', () => p('quest')); P('achieve', () => p('achieve')); P('ui:open', ({ panel }) => panel !== 'title' && p('ui_open')); P('ui:close', () => p('ui_close')); P('raid:start', () => p('raid_horn')); P('wave:start', () => p('raid_horn', { vol: .8 })); P('beacon:lit', () => p('beacon')); P('player:dodge', () => p('dodge')); P('player:parry', () => p('parry')); P('player:death', () => { p('die'); setTimeout(() => p('death_jingle'), 700); });
+    P('entity:damage', ({ e, crit, n }) => { if (e === G.player) p('hurt'); else p(crit ? 'crit' : n > 40 ? 'hit_heavy' : 'hit', { x: e.x, z: e.z }); }); P('craft', () => p('craft')); P('build:place', ({ p: b }) => p('build', { x: b.x, z: b.z }));
+  },
+  mood() { const p = G.player; if (this.moodF) return this.moodF; if (G.state === 'title' || !p) return 'title'; if (G.state === 'win') return 'win'; if (G.bosses?.cur) return 'boss'; if (G.raids?.on || (G.siege?.on && G.siege.phase === 'night')) return 'danger'; if (this.fight > 0 && (this.fightN ?? 0) > 2) return 'danger'; if (G.world?.kind === 'dungeon' || G.world?.kind === 'abyss') return 'dungeon'; const h = G.build?.hearth; if (h && h.level === G.world?.id && Math.hypot(h.x - p.x, h.z - p.z) < 16) return 'safe'; return G.time.isNight ? 'night' : 'day'; },
+  frame(rdt) {
+    const c = this.ctx; if (!c || c.state !== 'running') return; if (this.q?.length && (this.qt = (this.qt ?? 0) - rdt) <= 0) { const [n, v] = this.q.shift(); this.make(n, v); this.qt = G.state === 'title' ? .03 : .12; } if ((this.t = (this.t ?? 0) - rdt) > 0) { this.mu.tick(); return; } this.t = .25;
+    let n = 0; if (G.player) for (const e of G.ents.list) if (e.team === 'monster' && e.alive && e.ai?.target === G.player && Math.hypot(e.x - G.player.x, e.z - G.player.z) < 16) n += e.elite ? 2 : 1; this.fightN = n; this.fight = n > 2 ? 4 : (this.fight ?? 0) - .25; this.mu.set(this.mood()); this.mu.tick();
+    const W = G.world, p = G.player ?? G.cam.focus, on = G.state !== 'title' && W && !W.indoor && W.kind !== 'abyss', w = G.weather?.cur, b = on ? W.biomeAt(p.x, p.z) : '', nt = G.time.isNight, B = { rain: 0, storm: 0, wind: 0, waves: 0, cave: 0, swamp: 0, birds: 0, crickets: 0, lava: 0, fire: 0, portal: 0 };
+    if (on) { B.rain = w === 'rain' ? 1 : 0; B.storm = w === 'storm' ? 1 : 0; B.wind = w === 'blizzard' || w === 'sand' ? 1.6 : ['snow', 'ash', 'dunes', 'grave'].includes(b) ? .8 : .3; const e = W.size / 2 - Math.max(Math.abs(p.x), Math.abs(p.z)); let s = 0; for (const [dx, dz] of [[14, 0], [-14, 0], [0, 14], [0, -14]]) if (W.biomeAt(p.x + dx, p.z + dz) === 'sea') s++; B.waves = s * .3 + (e < 30 ? .2 : 0) + (b === 'beach' ? .25 : 0); if (!nt && !B.rain && !B.storm && ['forest', 'meadow', 'autumn', 'swamp'].includes(b)) B.birds = .9; if (nt && ['forest', 'meadow', 'autumn', 'swamp', 'beach'].includes(b)) B.crickets = .8; B.swamp = b === 'swamp' ? .9 : 0; if (b === 'ash') for (const [dx, dz] of [[5, 0], [-5, 0], [0, 5], [0, -5]]) if (W.lava(p.x + dx, p.z + dz)) B.lava = .9; }
+    else if (W?.indoor) B.cave = 1; else if (W?.kind === 'abyss') { B.lava = .8; B.portal = .7; } for (const l of G.lights?.list ?? []) if ((l.kind === 'fire' || l.kind === 'hearth') && l.on !== false) { const d = Math.hypot(l.x - p.x, l.z - p.z); B.fire = Math.max(B.fire, clamp(1 - d / 10)); }
+    for (const h of this.loops) { if (h.dead) { this.loops.delete(h); continue; } const d = h.x == null ? 0 : Math.hypot(h.x - p.x, h.z - p.z); B[h.name] = Math.max(B[h.name] ?? 0, h.v * clamp(1 - d / h.r)); } for (const k in B) this.bed(k, G.state === 'title' && k === 'fire' ? .7 : B[k]);
+    for (const k in this.beds) { const q = this.beds[k]; q.v = damp(q.v, (q.t ?? 0) * (G.paused ? .4 : 1), 2.2, .25); q.g.gain.setTargetAtTime(q.v, c.currentTime, .15); }
+  },
+  end() { this.loops.clear(); this.moodF = null; },
+});
+export default au;
