@@ -39,7 +39,7 @@ export async function draw(L, { scale = 2, crop, props, grid } = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const A = { kind: 'island', scale: '2' }, pos = []; for (let i = 2; i < process.argv.length; i++) { const k = process.argv[i]; if (k.startsWith('--')) { const v = process.argv[i + 1]; A[k.slice(2)] = v === undefined || v.startsWith('--') ? '1' : (i++, v); } else pos.push(k); }
   const [seed = '7', out = 'map.png'] = pos, mk = { island: ['world/island.js', 'makeIsland'], arena: ['world/arena.js', 'makeArena'], abyss: ['world/abyss.js', 'makeAbyss'] }[A.kind], t0 = performance.now(), L = await (await load(mk[0]))[mk[1]]({ seedNum: +seed, mode: 'journey' }, {}, () => {}), t1 = performance.now(); let props;
-  if (A.props) props = (await load('world/gen/scatter.js')).scatter(L, +seed); const I = await draw(L, { scale: +A.scale, crop: A.crop?.split(',').map(Number), props, grid: !!A.grid }); I.save(out);
+  if (A.props) props = L.placed ?? []; const I = await draw(L, { scale: +A.scale, crop: A.crop?.split(',').map(Number), props, grid: !!A.grid }); I.save(out);
   const area = {}; for (let k = 0; k < L.h.length; k++) if (L.h[k] > 0) area[L.bio[k]] = (area[L.bio[k]] ?? 0) + 1; const { BIOME_LIST } = await load('data/biomes.js');
   console.log(`seed ${seed}: sinh ${(t1 - t0).toFixed(0)} ms`, props ? `${props.length} vật` : '', JSON.stringify(Object.fromEntries(Object.entries(area).map(([k, v]) => [BIOME_LIST[k], v])))); if (L.stats) console.log(JSON.stringify(L.stats)); if (A.list) for (const l of L.landmarks) console.log(l.id.padEnd(16), l.type.padEnd(9), `${l.x.toFixed(0)},${l.z.toFixed(0)}`.padEnd(10), l.name, JSON.stringify(l.data ?? {}));
 }
