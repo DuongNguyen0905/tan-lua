@@ -1,0 +1,67 @@
+# Mỗi lần đẩy lên nhánh main:
+#  1. Đóng gói ứng dụng Android, đưa lên trang Releases (link tải cố định .../releases/download/apk/tan-lua.apk).
+#  2. Nếu kho có bí mật FIREBASE_CONFIG: dựng trang game kèm cấu hình tài khoản và đưa lên GitHub Pages
+#     (cần chọn Settings → Pages → Source: GitHub Actions).
+name: Dựng game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    name: Ứng dụng Android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lấy khoá ký ứng dụng của lần dựng trước
+        uses: actions/cache@v4
+        with:
+          path: android/build/tanlua.keystore
+          key: tanlua-keystore-v1
+      - name: Đóng gói APK
+        run: |
+          export GAME_URL="https://$(echo '${{ github.repository_owner }}' | tr 'A-Z' 'a-z').github.io/${{ github.event.repository.name }}/"
+          export VERSION_CODE=${{ github.run_number }}
+          bash android/build.sh
+      - name: Đưa APK lên trang tải
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "Tàn Lửa cho Android" --latest \
+            --notes "Mở link này trên điện thoại Android để tải và cài: https://github.com/${{ github.repository }}/releases/download/apk/tan-lua.apk — bản mới nhất luôn ở cùng link. Lần đầu cài, điện thoại sẽ hỏi cho phép cài ứng dụng từ trình duyệt: chọn Cho phép."
+          gh release upload apk android/build/tan-lua.apk --clobber
+          echo "### APK đã sẵn sàng" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${{ github.repository }}/releases/download/apk/tan-lua.apk" >> "$GITHUB_STEP_SUMMARY"
+  pages:
+    name: Trang game có tài khoản
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đọc cấu hình Firebase
+        id: cfg
+        env:
+          FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
+        run: |
+          if [ -z "$FIREBASE_CONFIG" ]; then echo "ok=false" >> "$GITHUB_OUTPUT"; echo "Chưa có bí mật FIREBASE_CONFIG nên bỏ qua bước này."; exit 0; fi
+          mkdir -p _site && cp -r index.html css js assets vendor _site/ && node tools/cloud-config.mjs _site/cloud-config.json
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - if: steps.cfg.outputs.ok == 'true'
+        uses: actions/configure-pages@v5
+      - if: steps.cfg.outputs.ok == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - if: steps.cfg.outputs.ok == 'true'
+        id: deploy
+        uses: actions/deploy-pages@v4

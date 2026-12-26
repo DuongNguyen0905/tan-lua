@@ -39,6 +39,7 @@ import './entities/spirit.js';
 import './systems/merchant.js';
 import './systems/settlers.js';
 import './systems/save.js';
+import './systems/cloud.js';
 import './engine/lights.js';
 import './engine/fx.js';
 import './engine/audio.js';
@@ -108,6 +109,7 @@ G.debug = {
   level(n) { for (let i = 0; i < n; i++) G.xp?.(1e4); }, quest: (id) => G.quests?.debugStart?.(id), lm: (id) => { const l = G.world.landmark?.(id) ?? G.world.landmarks.find((x) => x.type === id); if (l) G.debug.tp(l.x, l.z + 4); return l; },
 };
 window.__game = G;
+window.tanluaBack = () => { if (G.state === 'title' && document.querySelector('.ttl.v-home') && G.ui.panel === 'title') return false; for (const t of ['keydown', 'keyup']) dispatchEvent(new KeyboardEvent(t, { code: 'Escape', key: 'Escape' })); return true; };
 
 (async () => {
   try {

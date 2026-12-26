@@ -6,7 +6,12 @@ Game sinh tồn 3D chạy ngay trong trình duyệt, máy tính lẫn điện th
 https://duongnguyen0905.github.io/tan-lua/ (cần bật GitHub Pages cho kho này: Settings, Pages, nhánh `main`, thư mục `/ (root)`).
 
 ## Lượt chơi lưu ở đâu
-Trong trình duyệt đang dùng (3 ô, tự lưu mỗi 90 giây và mỗi sáng). Muốn chơi tiếp ở máy hoặc trình duyệt khác: màn hình chính, Lượt đã lưu, bấm nút tải về cạnh lượt chơi; sang máy kia mở game, Lượt đã lưu, Nhập file lưu.
+Trong máy (3 ô, tự lưu mỗi 90 giây và mỗi sáng). Khi đã đăng nhập (nút tài khoản ở màn hình chính), lượt chơi tự lưu lên tài khoản: máy tính hay điện thoại, đăng nhập cùng email là chơi tiếp. Vẫn có thể tải file lưu về và nhập ở máy khác (màn Lượt đã lưu).
+
+Tài khoản dùng Firebase (gói Spark miễn phí): Authentication bằng email và mật khẩu, Firestore lưu `players/{uid}` và `players/{uid}/slots/s0..s2`. Luật bảo mật ở `firestore.rules`. Trang game chỉ bật tài khoản khi có `cloud-config.json` hợp lệ; file trong kho để trống `{}`, bản dựng trên GitHub tạo file này từ bí mật `FIREBASE_CONFIG` (`tools/cloud-config.mjs`).
+
+## Ứng dụng Android
+`android/` là vỏ WebView mở trang game toàn màn hình, đóng gói bằng `android/build.sh` (không cần Gradle). GitHub Actions (`.github/workflows/build.yml`) dựng APK mỗi lần đẩy lên `main` và đưa lên Releases: https://github.com/DuongNguyen0905/tan-lua/releases/download/apk/tan-lua.apk. Khoá ký được giữ trong bộ nhớ đệm của Actions; nếu bộ nhớ đệm bị xoá, khoá mới sẽ khác và phải gỡ ứng dụng cũ trước khi cài bản mới (lượt chơi trên tài khoản không mất).
 
 ## Chạy trên máy
 ```

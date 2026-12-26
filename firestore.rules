@@ -1,0 +1,19 @@
+rules_version = '2';
+// Luật Firestore cho Tàn Lửa: mỗi người chỉ đọc và ghi được dữ liệu của chính mình.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /players/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ach', 'best', 'at']);
+      match /slots/{slot} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if request.auth != null && request.auth.uid == uid
+          && slot in ['s0', 's1', 's2']
+          && request.resource.data.keys().hasOnly(['at', 'data', 'dev', 'v'])
+          && request.resource.data.at is number
+          && (request.resource.data.data == null || request.resource.data.data is string);
+      }
+    }
+  }
+}

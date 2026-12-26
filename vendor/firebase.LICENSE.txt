@@ -1,0 +1,5 @@
+vendor/firebase.min.js: Firebase JavaScript SDK 12.19.0 (firebase/app, firebase/auth, firebase/firestore/lite),
+gộp bằng esbuild từ tools/firebase-entry.js:
+  npx esbuild tools/firebase-entry.js --bundle --format=esm --minify --legal-comments=eof --target=es2020 --outfile=vendor/firebase.min.js
+Copyright Google LLC. Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Các giấy phép của mã bên trong được giữ ở cuối file firebase.min.js.
