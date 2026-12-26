@@ -2,7 +2,10 @@
 
 Game sinh tồn 3D chạy ngay trong trình duyệt, máy tính lẫn điện thoại. Giữ lửa qua đêm, hái lượm, chế tác, xây trại, trồng trọt, nấu ăn, câu cá, thuần thú, xuống hầm mộ và thắp lại bốn Đài Lửa.
 
-## Chạy thử
+## Chơi ngay
+https://duongnguyen0905.github.io/tan-lua/ (cần bật GitHub Pages cho kho này: Settings, Pages, nhánh `main`, thư mục `/ (root)`).
+
+## Chạy trên máy
 ```
 node tools/server.mjs 8080
 ```
