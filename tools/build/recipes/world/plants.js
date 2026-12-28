@@ -23,14 +23,21 @@ const pump = (r) => { const g = new Geo(); g.add(ball([r, r * .74, r], { w: 14, 
 const melon = (r) => { const g = ball([r * 1.2, r * .95, r], { w: 14, h: 7, col: (t, p) => (Math.sin(Math.atan2(p[2], p[1] || 1e-3) * 9) > .1 ? C2[0] : C2[1]) }); return G([g].map((x) => { const o = new Geo(); o.add(x, { at: [0, r * .9, 0] }); return o; })); };
 const C2 = [mix(0x2f7a34, 0x2f7a34, 0), mix(0x8fca55, 0x8fca55, 0)];
 const carrotTop = (h) => tuft(7, 5, { len: h, w: .09, a0: [55, 82], bend: [20, 50], shape: LEAF.lance, col: GR });
+// Màu mầm riêng cho từng loại, để phân biệt được cây vừa gieo trước khi lớn tới dáng đặc trưng.
+const SPROUT_COL = {
+  carrot: [0x6a7a2a, 0xa8c84a, 0xd9ec7a], tomato: [0x4a7a2a, 0x7fae3a, 0xb8d85a],
+  corn: [0x7a8a2a, 0xbfc24a, 0xe8e478], pumpkin: [0x5a7a24, 0x9ab23a, 0xc8d85a],
+  wheat: [0x8a8a2a, 0xc7bf4a, 0xeedc7a], rice: [0x2a7a5a, 0x4ab08a, 0x7fe0c0],
+  melon: [0x2a6a7a, 0x4a9fae, 0x7fd0e0],
+};
 const crops = {
-  carrot: [quad(() => sprout()), quad(() => carrotTop(.26)), quad(() => carrotTop(.4)), quad(() => G(carrotTop(.48), (() => { const g = new Geo(); g.add(ball([.1, .1, .1], { w: 8, h: 4, col: [0xd9641e, 0xff9440] }), { at: [0, .03, 0] }); return g; })()))],
-  tomato: [quad(() => sprout()), quad(() => stake(.42, 5, 0)), quad(() => stake(.8, 9, 0)), quad(() => stake(.95, 10, 6))],
-  corn: [quad(() => sprout()), quad(() => cornP(.55, 4)), quad(() => cornP(1.1, 6)), quad(() => cornP(1.55, 7, true))],
-  pumpkin: [sprout(), vine(.42, 4), G(vine(.62, 5), pump(.16)), (() => { const g = new Geo(); g.add(vine(.75, 6)); g.add(pump(.4), { at: [.12, 0, .1] }); return g; })()],
-  wheat: [quad(() => sprout()), grain(.35, 40, GR, null, 3), grain(.62, 44, [0x6f8a3a, 0xa9b04c, 0xd9cc6a], null, 4), grain(.78, 46, [0xa87a2c, 0xd9ab48, 0xf4d47a], [0xc78a2c, 0xf2c45a], 5)],
-  rice: [quad(() => sprout()), grain(.32, 44, [0x3f8a3c, 0x74bd50, 0xb6e274], null, 6), grain(.58, 48, [0x3f8a3c, 0x74bd50, 0xb6e274], null, 7), grain(.7, 48, [0x7a9a3a, 0xb7bf52, 0xe6d884], [0xe0bf62, 0xfbe9a8], 8)],
-  melon: [sprout(), vine(.42, 14), G(vine(.62, 15), melon(.13)), (() => { const g = new Geo(); g.add(vine(.75, 16)); g.add(melon(.34), { at: [.1, 0, .12] }); return g; })()],
+  carrot: [quad(() => sprout(SPROUT_COL.carrot)), quad(() => carrotTop(.26)), quad(() => carrotTop(.4)), quad(() => G(carrotTop(.48), (() => { const g = new Geo(); g.add(ball([.1, .1, .1], { w: 8, h: 4, col: [0xd9641e, 0xff9440] }), { at: [0, .03, 0] }); return g; })()))],
+  tomato: [quad(() => sprout(SPROUT_COL.tomato)), quad(() => stake(.42, 5, 0)), quad(() => stake(.8, 9, 0)), quad(() => stake(.95, 10, 6))],
+  corn: [quad(() => sprout(SPROUT_COL.corn)), quad(() => cornP(.55, 4)), quad(() => cornP(1.1, 6)), quad(() => cornP(1.55, 7, true))],
+  pumpkin: [sprout(SPROUT_COL.pumpkin), vine(.42, 4), G(vine(.62, 5), pump(.16)), (() => { const g = new Geo(); g.add(vine(.75, 6)); g.add(pump(.4), { at: [.12, 0, .1] }); return g; })()],
+  wheat: [quad(() => sprout(SPROUT_COL.wheat)), grain(.35, 40, GR, null, 3), grain(.62, 44, [0x6f8a3a, 0xa9b04c, 0xd9cc6a], null, 4), grain(.78, 46, [0xa87a2c, 0xd9ab48, 0xf4d47a], [0xc78a2c, 0xf2c45a], 5)],
+  rice: [quad(() => sprout(SPROUT_COL.rice)), grain(.32, 44, [0x3f8a3c, 0x74bd50, 0xb6e274], null, 6), grain(.58, 48, [0x3f8a3c, 0x74bd50, 0xb6e274], null, 7), grain(.7, 48, [0x7a9a3a, 0xb7bf52, 0xe6d884], [0xe0bf62, 0xfbe9a8], 8)],
+  melon: [sprout(SPROUT_COL.melon), vine(.42, 14), G(vine(.62, 15), melon(.13)), (() => { const g = new Geo(); g.add(vine(.75, 16)); g.add(melon(.34), { at: [.1, 0, .12] }); return g; })()],
 };
 const stumpG = G(trunk([[0, -.05, 0], [0, .42, 0]], [.4, .33], { rs: 10, seg: 2, star: .07 }), roots(.36, 6, 4, { L: .3 }), rings(.33, .42));
 const fallen = (L, r, seed) => { const g = new Geo(); g.add(tube([[-L / 2, r * .8, 0], [0, r * .86, .05], [L / 2, r * .78, 0]], [r, r * .94, r * .86], { rs: 10, seg: 4, col: BARK, capCol: CUT, cap: [1, 1], star: .06 })); g.add(canopy(puff([.2, r * 1.62, 0], r * .62, 5, seed, { sq: .3, low: 1 }), { cell: .2, tint: 0, cols: [0x3f6a30, 0x6f9a44, 0x9cc45a] })); g.add(tube([[L * .2, r, 0], [L * .28, r * 1.9, .3]], [r * .28, r * .18], { rs: 6, seg: 1, col: BARK, capCol: CUT })); return g; };

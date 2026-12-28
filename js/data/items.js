@@ -34,6 +34,7 @@ I('feather', 'Lông Vũ', 'res', 'i_feather', 'Gắn đuôi tên thì bay thẳn
 I('antler', 'Gạc Hươu', 'res', 'i_antler', 'Cứng và đẹp, thương nhân rất thích.', { tier: 1, value: 12 });
 I('gel', 'Chất Nhầy', 'res', 'i_gel', 'Rung rinh. Đừng nếm thử.', { value: 2, fuel: 20 });
 I('venom', 'Nọc Độc', 'res', 'i_venom', 'Một giọt là đủ. Dùng tẩm vũ khí và chế thuốc.', { tier: 1, value: 6 });
+I('sau', 'Sâu Hại', 'res', 'i_gel', 'Bắt được khi nhổ sâu khỏi cây trồng. Gà rất thích ăn.', { value: 1 });
 I('shadow', 'Tinh Chất Bóng Tối', 'res', 'i_shadow', 'Khói đen đặc lại. Nó trốn ánh sáng.', { tier: 2, value: 16 });
 I('ember', 'Tàn Lửa', 'res', 'i_ember', 'Mảnh nhỏ của mặt trời cũ. Dùng để thắp Đài Lửa và nâng cấp Lò Sưởi Tổ.', { tier: 2, value: 20, fuel: 600, stack: 99 });
 I('heartwood', 'Lõi Cổ Thụ', 'res', 'i_heartwood', 'Trái tim gỗ của Thụ Vương, vẫn đập khẽ.', { tier: 4, value: 150, stack: 9 });

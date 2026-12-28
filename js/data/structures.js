@@ -31,7 +31,7 @@ S('ballista', 'Tháp Nỏ', 'defense', 'turret', 'ballista_base', [1.8, 1.8], 2.
 S('fire_totem', 'Trụ Lửa', 'defense', 'turret', 'fire_totem', [1.4, 1.4], 2.8, 320, { stone: 10, fire_crystal: 2, iron: 2 }, 'Phun cầu lửa gây cháy lan.', { light: { r: 7, color: 0xff6a2a, y: 2.4 }, turret: { dmg: 26, cd: 2.2, range: 12, proj: 'fireball' } });
 S('frost_totem', 'Trụ Băng', 'defense', 'aura', 'frost_totem', [1.4, 1.4], 2.8, 320, { stone: 10, ice_crystal: 3 }, 'Làm chậm mọi kẻ địch ở gần.', { light: { r: 6, color: 0x7fd0ff, y: 2.4 }, aura: { r: 7, slow: .45, dmg: 2 } });
 S('plot', 'Luống Đất', 'farm', 'farm', 'plot_dirt', [2, 2], .15, 60, { stick: 2, fiber: 2 }, 'Gieo hạt vào đây. Dùng cuốc đất thì không tốn nguyên liệu.', { blocks: false, use: 'Chăm luống' });
-S('scarecrow', 'Bù Nhìn', 'farm', 'aura', 'scarecrow', [.8, .8], 2.4, 90, { stick: 4, fiber: 8, pumpkin: 1 }, 'Cây trồng quanh đây lớn nhanh hơn 20% và không bị phá.', { aura: { r: 9, growth: .2 } });
+S('scarecrow', 'Bù Nhìn', 'farm', 'aura', 'scarecrow', [.8, .8], 2.4, 90, { stick: 4, fiber: 8, pumpkin: 1 }, 'Cây trồng quanh đây lớn nhanh hơn 20% và ít bị sâu phá hơn.', { aura: { r: 9, growth: .2 } });
 S('well', 'Giếng Nước', 'farm', 'well', 'well', [2.2, 2.2], 2.6, 300, { stone: 14, plank: 4, rope: 2 }, 'Nước sạch mọi lúc. Tự tưới luống đất trong 7 mét mỗi sáng.', { aura: { r: 7 }, use: 'Uống nước' });
 S('beehive', 'Tổ Ong Gỗ', 'farm', 'hive', 'beehive', [1.2, 1.2], 1.5, 90, { plank: 5, honey: 1, resin: 2 }, 'Mỗi ngày cho mật ong, càng nhiều hoa gần đó càng nhiều mật.', { use: 'Lấy mật' });
 S('pet_house', 'Nhà Thú', 'farm', 'pet', 'pet_house', [2.4, 2.4], 1.9, 160, { log: 6, plank: 4, fiber: 6 }, 'Thú cưng nghỉ ở đây hồi máu nhanh. Tăng 1 chỗ cho bạn đồng hành.', { use: 'Thú cưng' });
