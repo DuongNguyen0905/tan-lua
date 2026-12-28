@@ -35,6 +35,7 @@ import './systems/siege.js';
 import './systems/depths.js';
 import './systems/quests.js';
 import './systems/achievements.js';
+import './systems/guide.js';
 import './entities/spirit.js';
 import './systems/merchant.js';
 import './systems/settlers.js';
