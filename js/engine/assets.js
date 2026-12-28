@@ -5,7 +5,7 @@ import { b64ToBytes, decodeModel, fetchJson } from './pack.js';
 import { createChar, loadChars } from './char.js';
 import { ITEMS } from '../data/items.js';
 import { STRUCTS } from '../data/structures.js';
-export const PACKS = ['world', 'build', 'dungeon', 'items']; // assets/m_<tên>.json
+export const PACKS = ['world', 'build', 'dungeon', 'items', 'house']; // assets/m_<tên>.json
 const base = new URL('../../assets/', import.meta.url).href;
 const assets = G.register({
   id: 'assets', meta: new Map(), geos: new Map(), miss: new Set(), ic: null,

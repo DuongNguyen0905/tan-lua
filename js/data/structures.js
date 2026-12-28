@@ -45,4 +45,8 @@ S('banner', 'Cờ Hiệu', 'deco', 'deco', 'banner_post', [.6, .6], 3, 60, { sti
 S('flowerpot', 'Chậu Hoa', 'deco', 'deco', 'pot_flower', [.7, .7], .9, 30, { stone: 2, fiber: 2 }, 'Ong rất thích.', { flower: 2 });
 S('statue', 'Tượng Đá Cổ', 'deco', 'deco', 'statue_head', [2.4, 2], 3.4, 500, { stone: 24 }, 'Nó hơi giống ngươi.', {});
 S('jack', 'Đèn Bí Ngô', 'deco', 'light', 'pumpkin_jack', [1.2, 1.2], 1, 40, { pumpkin: 1, resin: 1 }, 'Cười suốt đêm. Quái nhỏ sợ không dám lại gần.', { light: { r: 6, color: 0xffa030, y: .8 } });
+S('wall_plank', 'Vách Ván', 'home', 'wall', 'plank_wall', [2, .3], 2.5, 300, { plank: 4 }, 'Vách nhà bằng ván, đặt trên mép sàn.', { snap: true, post: 'plank_post', house: true, wood: true, slope: .6, pack: 'house' });
+S('wall_plank_window', 'Vách Cửa Sổ', 'home', 'wall', 'plank_wall_window', [2, .3], 2.5, 240, { plank: 4, stick: 2 }, 'Vách có ô cửa sổ.', { snap: true, post: 'plank_post', house: true, wood: true, slope: .6, pack: 'house' });
+S('door_plank', 'Cửa Ván', 'home', 'gate', 'plank_door', [2, .3], 2.5, 260, { plank: 5, rope: 1 }, 'Cửa đôi tự mở khi người nhà lại gần, quái phải phá mới vào được.', { snap: true, post: 'plank_post', house: true, wood: true, slope: .6, pack: 'house' });
+S('roof_plank', 'Mái Ván', 'home', 'roof', 'roof_plank', [2, 2], .6, 160, { plank: 3, fiber: 2 }, 'Che mưa che gió. Phải tựa lên vách hoặc mái bên cạnh.', { blocks: false, snap: true, wood: true, pack: 'house' });
 export const struct = (id) => STRUCTS[id];

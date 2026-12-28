@@ -42,7 +42,7 @@ export class Terrain {
       if (h < .55 && e !== snow && e !== ash && e !== beach) { const t = clamp((.55 - h) / .6) * .75, s = e === 5 ? [84, 82, 56] : [214, 190, 138]; for (let q = 0; q < 3; q++) col[i + q] += (s[q] - col[i + q]) * t; }
       const sl = x > 0 && z > 0 && x < n - 1 && z < n - 1 ? Math.hypot(L.h[k + 1] - L.h[k - 1], L.h[k + n] - L.h[k - n]) / 2 : 0; mix[i] = L.roads[k]; mix[i + 1] = 255; mix[i + 2] = 255 * clamp(d * m * (h > .28 ? 1 : h > .05 ? .35 : 0) * (1 - clamp(sl * 1.6 - .5)) * (1 - L.roads[k] / 200)); mix[i + 3] = 0;
     }
-    this.tCol = this.tex(col, n, { srgb: true }); this.tMix = this.tex(mix, n);
+    this.tCol = this.tex(col, n, { srgb: true }); this.tMix = this.tex(mix, n); this.den = new Uint8Array(n * n); this.cutN = new Uint8Array(n * n); for (let k = 0; k < n * n; k++) this.den[k] = mix[k * 4 + 2];
     const M = 96, f = n / M, low = (pickCol, alpha) => { const d = new Uint8Array(M * M * 4); for (let z = 0; z < M; z++) for (let x = 0; x < M; x++) { const e = at((x + .5) * f, (z + .5) * f), c = hex(pickCol(B[e], BIOME_LIST[e])), i = (z * M + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = alpha ? alpha(BIOME_LIST[e]) : 255; } return this.tex(d, M, { srgb: !alpha }); };
     this.tCliff = low((b) => b.col.cliff); this.tPath = low((b) => b.col.path); this.tTip = low((b) => b.grass?.tip ?? b.col.a);
     this.tWat = low((b, id) => ({ swamp: 0x3c4a2c, snow: 0x3f7f9f, ash: 0xff5a14, grave: 0x34505a, autumn: 0x2f6f74, dunes: 0x2a93a0, beach: 0x1f9fb0, sea: 0x1583a6 }[id] ?? 0x2a86a0), (id) => (id === 'ash' ? 255 : 0));
@@ -60,9 +60,12 @@ export class Terrain {
   /** Tô lớp phủ: dirt/burn cộng dồn 0..1, ao 0..1 (1 = tối nhất), grass: false để dọn cỏ. */
   paint(x, z, r, o) {
     const L = this.level, n = L.n, d = this.mix, x0 = Math.max(0, Math.floor(x - L.x0 - r)), x1 = Math.min(n - 1, Math.ceil(x - L.x0 + r)), z0 = Math.max(0, Math.floor(z - L.z0 - r)), z1 = Math.min(n - 1, Math.ceil(z - L.z0 + r));
-    for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) { const q = Math.hypot(i + L.x0 - x, j + L.z0 - z) / r; if (q > 1) continue; const f = 1 - q * q, k = (j * n + i) * 4; if (o.dirt) d[k] = Math.max(d[k], 255 * o.dirt * f); if (o.ao) d[k + 1] = Math.min(d[k + 1], 255 * (1 - o.ao * f)); if (o.grass === false) d[k + 2] = Math.min(d[k + 2], 255 * q * q); if (o.burn != null) d[k + 3] = clamp(o.burn > 0 ? Math.max(d[k + 3], 255 * o.burn * f) : d[k + 3] * (1 - f), 0, 255); }
+    for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) { const q = Math.hypot(i + L.x0 - x, j + L.z0 - z) / r; if (q > 1) continue; const f = 1 - q * q, k = (j * n + i) * 4; if (o.dirt) d[k] = Math.max(d[k], 255 * o.dirt * f); if (o.ao) d[k + 1] = Math.min(d[k + 1], 255 * (1 - o.ao * f)); if (o.grass === false) { const kk = k >> 2; this.den[kk] = Math.min(this.den[kk], 255 * q * q); d[k + 2] = this.cutN[kk] ? 0 : this.den[kk]; } if (o.burn != null) d[k + 3] = clamp(o.burn > 0 ? Math.max(d[k + 3], 255 * o.burn * f) : d[k + 3] * (1 - f), 0, 255); }
     this.dirty = true;
   }
+  /** Dọn cỏ dưới công trình (hình chữ nhật xoay, nửa cạnh hx hz); on=false trả cỏ lại. */
+  cut(x, z, hx, hz, yaw, on) { const L = this.level, n = L.n, d = this.mix, c = Math.cos(yaw), s = Math.sin(yaw), R = Math.hypot(hx, hz) + .1, i0 = Math.max(0, Math.floor(x - R - L.x0)), i1 = Math.min(n - 1, Math.ceil(x + R - L.x0)), j0 = Math.max(0, Math.floor(z - R - L.z0)), j1 = Math.min(n - 1, Math.ceil(z + R - L.z0)); let m = 0;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const dx = i + L.x0 - x, dz = j + L.z0 - z, a = dx * c - dz * s, b = dx * s + dz * c; if (Math.abs(a) > hx + .05 || Math.abs(b) > hz + .05) continue; const k = j * n + i; this.cutN[k] = on ? Math.min(255, this.cutN[k] + 1) : Math.max(0, this.cutN[k] - 1); d[k * 4 + 2] = this.cutN[k] ? 0 : this.den[k]; m++; } if (m) this.dirty = true; return m; }
   update() { if (this.dirty) { this.dirty = false; this.tMix.needsUpdate = true; } }
   dispose() { this.group.traverse((o) => o.geometry?.dispose()); this.mat.dispose(); for (const t of [this.tCol, this.tMix, this.tCliff, this.tPath, this.tTip, this.tWat, this.tH]) t.dispose(); this.group.removeFromParent(); }
 }
