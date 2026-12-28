@@ -1,0 +1,24 @@
+# Giữ khoá ký ứng dụng Android trong bộ nhớ đệm của GitHub Actions.
+# GitHub xoá mục đệm không dùng quá 7 ngày. Mất khoá thì bản APK sau ký bằng khoá khác, không cài đè lên bản cũ được nữa.
+# Việc này chỉ mở khoá ra (không dựng, không đăng gì), mỗi ngày một lần: lỡ một lượt chạy (GitHub có lúc nghẽn) vẫn còn xa mốc 7 ngày.
+# Mỗi lần đẩy mã lên main cũng mở khoá ra nên cũng tính; build.yml còn tự chặn không cho dựng APK khoá mới nếu khoá đã mất.
+name: Giữ khoá ký ứng dụng
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  keep:
+    name: Mở khoá ký để GitHub giữ lại
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy khoá ký trong bộ nhớ đệm
+        uses: actions/cache/restore@v4
+        with:
+          path: android/build/tanlua.keystore
+          key: tanlua-keystore-v1
+          fail-on-cache-miss: true
+      - name: Khoá ký vẫn còn
+        run: echo "Khoá ký vẫn còn."

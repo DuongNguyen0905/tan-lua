@@ -19,6 +19,18 @@ Firebase gói Spark không cần thẻ thanh toán. Vượt hạn mức thì ch�
 1. Mở trên điện thoại: https://github.com/DuongNguyen0905/tan-lua/releases/download/apk/tan-lua.apk
 2. Mở file vừa tải. Nếu máy hỏi có cho trình duyệt cài ứng dụng không: **Cài đặt → bật Cho phép từ nguồn này**, quay lại bấm **Cài đặt**.
    Nếu Play Protect cảnh báo ứng dụng lạ: **Thông tin chi tiết → Vẫn cài đặt**.
-3. Mở **Tàn Lửa**, bấm **Đăng nhập**, dùng cùng email và mật khẩu như trên máy tính.
+3. Mở **Tàn Lửa**. Ứng dụng luôn mở ngang. Bấm **Đăng nhập** ở màn hình chính (cầm ngang thì nút nằm ở góc trên bên phải).
+   - Đã có tài khoản Tàn Lửa (tạo trên máy tính hay máy khác): thẻ **Đăng nhập**, gõ đúng email và mật khẩu đó.
+   - Chưa có: chọn thẻ **Tạo tài khoản mới**, gõ email của mình và **tự đặt một mật khẩu riêng cho game** (ít nhất 6 ký tự, không phải mật khẩu Gmail), gõ lại lần nữa rồi bấm **Tạo tài khoản**. Chỉ tạo một lần, sau đó máy nào cũng chỉ cần Đăng nhập.
+   - Bấm hình con mắt để xem mình đã gõ đúng mật khẩu chưa. Nên tắt bộ gõ tiếng Việt (Unikey, Telex) khi đặt mật khẩu, kẻo chữ bị đổi thành chữ có dấu và máy khác gõ lại không khớp.
+   - Quên mật khẩu: gõ email rồi bấm **Quên mật khẩu?**, mở thư (xem cả mục Thư rác/Spam) để đặt mật khẩu mới.
 
-Bản mới luôn ở cùng link, tải về cài đè lên là được. iPhone không cài được APK: mở https://duongnguyen0905.github.io/tan-lua/ bằng Safari.
+**Cập nhật ứng dụng:** bản mới luôn ở cùng link trên. Tải về rồi cài đè lên bản đang có, **không cần gỡ** (gỡ ra sẽ mất lượt chơi chưa đồng bộ trong máy). Ứng dụng bản cũ sẽ tự hiện lời mời tải bản mới ở màn hình chính.
+
+iPhone không cài được APK: mở https://duongnguyen0905.github.io/tan-lua/ bằng Safari rồi xoay ngang máy. Trên trình duyệt Android, lúc vào game, trang tự bật toàn màn hình và xoay ngang.
+
+## C. Khoá ký ứng dụng
+Mỗi bản APK được ký bằng cùng một khoá thì mới cài đè lên nhau được. Khoá này chỉ nằm trong bộ nhớ đệm của GitHub Actions (không có trong mã nguồn).
+GitHub xoá mục đệm không dùng quá 7 ngày, nên việc **Giữ khoá ký ứng dụng** (`.github/workflows/keep-key.yml`) tự mở khoá ra mỗi 5 ngày.
+Kho không có hoạt động 60 ngày thì GitHub tạm tắt lịch chạy này: vào tab **Actions → Giữ khoá ký ứng dụng → Enable workflow** để bật lại.
+Nếu khoá đã mất, bản APK sau sẽ ký bằng khoá mới: phải đăng nhập và đồng bộ lượt chơi trước, rồi gỡ ứng dụng cũ và cài bản mới.

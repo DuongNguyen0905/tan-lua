@@ -7,6 +7,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      new_key:
+        description: 'Chấp nhận khoá ký mới (ai cài ứng dụng cũ sẽ phải gỡ ra cài lại)'
+        type: boolean
+        default: false
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -19,10 +24,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Lấy khoá ký ứng dụng của lần dựng trước
+        id: ks
         uses: actions/cache@v4
         with:
           path: android/build/tanlua.keystore
           key: tanlua-keystore-v1
+      - name: Dừng nếu mất khoá ký
+        if: steps.ks.outputs.cache-hit != 'true' && github.event.inputs.new_key != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view apk >/dev/null 2>&1; then
+            echo "::error::Không thấy khoá ký trong bộ nhớ đệm (tanlua-keystore-v1). Dựng tiếp sẽ ra APK ký bằng khoá mới, ai đang cài bản cũ sẽ phải gỡ ra cài lại thay vì cài đè. Chạy tay workflow này với new_key=true nếu chấp nhận điều đó."
+            exit 1
+          fi
       - name: Đóng gói APK
         run: |
           export GAME_URL="https://$(echo '${{ github.repository_owner }}' | tr 'A-Z' 'a-z').github.io/${{ github.event.repository.name }}/"

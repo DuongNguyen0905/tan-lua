@@ -4,44 +4,55 @@
 import { G } from '../core/g.js';
 import { storeDel, storeGet, storePut } from './save.js';
 
-const OWNER = 'tanlua.owner', DEV = 'tanlua.dev', N = 3;
+const OWNER = 'tanlua.owner', DEV = 'tanlua.dev', EM = 'tanlua.email', SEEN = 'tanlua.cloud', N = 3;
 const AUTH_ERR = {
   'auth/invalid-credential': 'Sai email hoặc mật khẩu.', 'auth/wrong-password': 'Sai email hoặc mật khẩu.', 'auth/user-not-found': 'Sai email hoặc mật khẩu.',
-  'auth/invalid-email': 'Email chưa đúng.', 'auth/missing-email': 'Nhập email.', 'auth/missing-password': 'Nhập mật khẩu.', 'auth/weak-password': 'Mật khẩu cần ít nhất 6 ký tự.',
-  'auth/email-already-in-use': 'Email này đã có tài khoản. Hãy bấm Đăng nhập.', 'auth/network-request-failed': 'Không có mạng. Kiểm tra kết nối rồi thử lại.',
-  'auth/too-many-requests': 'Thử sai nhiều lần quá. Đợi vài phút rồi thử lại.', 'auth/operation-not-allowed': 'Máy chủ chưa bật đăng nhập bằng email.',
-  'auth/user-disabled': 'Tài khoản này đã bị khoá.',
+  'auth/invalid-email': 'Email chưa đúng, ví dụ: ten@gmail.com', 'auth/missing-email': 'Nhập email.', 'auth/missing-password': 'Nhập mật khẩu.', 'auth/weak-password': 'Mật khẩu cần ít nhất 6 ký tự.',
+  'auth/email-already-in-use': 'Email này đã có tài khoản Tàn Lửa. Nhập mật khẩu của tài khoản đó rồi bấm Đăng nhập. Quên thì bấm Quên mật khẩu?', 'auth/network-request-failed': 'Không nối được máy chủ tài khoản. Kiểm tra mạng (Wi-Fi hoặc 4G) rồi thử lại.',
+  'auth/too-many-requests': 'Thử sai nhiều lần quá nên máy chủ tạm chặn. Đợi vài phút, hoặc bấm Quên mật khẩu? để đặt lại.', 'auth/operation-not-allowed': 'Máy chủ chưa bật đăng nhập bằng email.',
+  'auth/user-disabled': 'Tài khoản này đã bị khoá.', 'auth/password-does-not-meet-requirements': 'Mật khẩu chưa đủ mạnh theo yêu cầu của máy chủ.',
 };
 let F = null;
 const run = (s) => `${s.opts?.mode}|${s.opts?.seed}|${s.opts?.name}|${s.opts?.cls}`;
 const parse = (t) => { try { return JSON.parse(t); } catch { return null; } };
 
 const C = G.register({
-  id: 'cloud', on: false, user: null, state: 'off', last: 0, err: '', busy: false, seenAt: {}, wait: {},
-  init() { this.dev = storeGet(DEV) ?? Math.random().toString(36).slice(2, 10); storePut(DEV, this.dev); this.boot(); },
+  id: 'cloud', on: false, user: null, state: 'off', last: 0, err: '', busy: false, seenAt: {}, wait: {}, booting: false, want: false, why: '', seen: false,
+  init() {
+    this.dev = storeGet(DEV) ?? Math.random().toString(36).slice(2, 10); storePut(DEV, this.dev); this.seen = storeGet(SEEN) === '1';
+    addEventListener('online', () => (this.on ? this.pull() : this.boot())); document.addEventListener('visibilitychange', () => { if (!document.hidden && !this.on && this.why) this.boot(); }); this.boot();
+  },
+  /**
+   * Nối máy chủ tài khoản. Không nối được (mất mạng, không tải được bộ Firebase) thì ghi lý do vào why: màn hình chính hiện nút thử lại,
+   * có mạng lại hoặc quay lại game thì tự thử lần nữa. want: trang có cấu hình tài khoản; seen: máy này từng nối được.
+   */
   async boot() {
-    let cfg = null; try { const r = await fetch(new URL('../../cloud-config.json', import.meta.url), { cache: 'no-store' }); if (r.ok) cfg = await r.json(); } catch { /* không có file: chơi trong máy */ }
-    if (!cfg?.apiKey || !cfg?.projectId) return;
-    try { F = await import('../../vendor/firebase.min.js'); } catch (e) { console.warn('[cloud] không tải được bộ Firebase', e); return; }
+    if (this.on || this.booting) return; this.booting = true; this.why = ''; this.emit();
     try {
-      const app = F.initializeApp({ apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, appId: cfg.appId });
-      this.auth = F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence] }); this.db = F.getFirestore(app);
-      if (cfg.emulator) { F.connectAuthEmulator(this.auth, cfg.emulator.auth, { disableWarnings: true }); F.connectFirestoreEmulator(this.db, cfg.emulator.host, cfg.emulator.port); }
-    } catch (e) { console.warn('[cloud]', e); return; }
-    this.on = true; this.state = 'out'; this.emit();
-    F.onAuthStateChanged(this.auth, (u) => { const was = this.user?.uid; this.user = u ? { uid: u.uid, email: u.email } : null; this.state = u ? 'ok' : 'out'; this.emit(); if (u && u.uid !== was) this.pull(true); });
-    G.bus.on('saved', ({ ok, slot }) => { if (ok && slot >= 0) this.queue(slot); }); G.bus.on('save:erase', ({ slot }) => this.queue(slot, 300));
-    G.bus.on('title', () => this.pull()); addEventListener('online', () => this.pull());
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.flush(); else if (G.state === 'title') this.pull(); else if (G.state === 'play') this.check(); });
+      let cfg = null; try { const r = await fetch(new URL('../../cloud-config.json', import.meta.url), { cache: 'no-store' }); if (r.ok) cfg = await r.json(); else if (r.status !== 404) throw new Error('HTTP ' + r.status); } catch (e) { console.warn('[cloud]', e); this.why = navigator.onLine === false ? 'Máy đang mất mạng.' : 'Không tải được cấu hình tài khoản.'; this.want = true; return; } // chưa biết bản dựng có tài khoản hay không: cứ hiện nút thử lại, đừng im lặng mất nút
+      this.want = !!(cfg?.apiKey && cfg?.projectId); if (!this.want) return; // bản dựng không có tài khoản: chỉ lưu trong máy
+      try { F ??= await import('../../vendor/firebase.min.js'); } catch (e) { console.warn('[cloud] không tải được bộ Firebase', e); this.why = 'Không tải được bộ đăng nhập (mạng chập chờn hoặc trình duyệt quá cũ).'; return; }
+      try {
+        this.app ??= F.initializeApp({ apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, appId: cfg.appId });
+        if (!this.auth) { const a = F.initializeAuth(this.app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence] }); if (cfg.emulator) F.connectAuthEmulator(a, cfg.emulator.auth, { disableWarnings: true }); this.auth = a; }
+        if (!this.db) { const d = F.getFirestore(this.app); if (cfg.emulator) F.connectFirestoreEmulator(d, cfg.emulator.host, cfg.emulator.port); this.db = d; }
+      } catch (e) { console.warn('[cloud]', e); this.why = 'Không khởi động được tài khoản (' + (e?.code ?? e?.message ?? e) + ').'; return; }
+      this.on = true; this.state = 'out'; this.seen = true; storePut(SEEN, '1');
+      F.onAuthStateChanged(this.auth, (u) => { const was = this.user?.uid; this.user = u ? { uid: u.uid, email: u.email } : null; this.state = u ? 'ok' : 'out'; this.emit(); if (u && u.uid !== was) this.pull(true); });
+      G.bus.on('saved', ({ ok, slot }) => { if (ok && slot >= 0) this.queue(slot); }); G.bus.on('save:erase', ({ slot }) => this.queue(slot, 300)); G.bus.on('title', () => this.pull());
+      document.addEventListener('visibilitychange', () => { if (document.hidden) this.flush(); else if (G.state === 'title') this.pull(); else if (G.state === 'play') this.check(); });
+    } finally { this.booting = false; this.emit(); }
   },
   emit() { G.bus.emit('cloud', { state: this.state }); },
   fail(e) { this.state = 'err'; this.err = e?.code === 'permission-denied' ? 'Máy chủ từ chối (kiểm tra luật Firestore).' : e?.code === 'unavailable' || !navigator.onLine ? 'Chưa đồng bộ được vì mất mạng. Game vẫn lưu trong máy.' : 'Chưa đồng bộ được: ' + (e?.code ?? e?.message ?? e); console.warn('[cloud]', e); this.emit(); },
   ref(i) { return F.doc(this.db, 'players', this.user.uid, 'slots', 's' + i); },
   // ---------- tài khoản ----------
-  async signIn(email, pw, create) { if (!this.on) return { why: 'Bản này chưa nối máy chủ tài khoản.' }; try { await (create ? F.createUserWithEmailAndPassword : F.signInWithEmailAndPassword)(this.auth, email.trim(), pw); return { ok: true }; } catch (e) { return { why: AUTH_ERR[e?.code] ?? 'Không đăng nhập được (' + (e?.code ?? e?.message) + ').' }; } },
+  async signIn(email, pw, create) { if (!this.on) return { why: this.why || 'Chưa nối được máy chủ tài khoản. Thử lại sau.' }; const em = String(email ?? '').trim(); try { await (create ? F.createUserWithEmailAndPassword : F.signInWithEmailAndPassword)(this.auth, em, pw); storePut(EM, em); return { ok: true }; } catch (e) { return { why: AUTH_ERR[e?.code] ?? 'Không đăng nhập được (' + (e?.code ?? e?.message) + ').', code: e?.code }; } },
+  /** Email đăng nhập lần trước trên máy này (đăng xuất thì quên). */
+  email() { return storeGet(EM) ?? ''; },
   async reset(email) { if (!email?.trim()) return { why: 'Nhập email trước, rồi bấm Quên mật khẩu.' }; try { await F.sendPasswordResetEmail(this.auth, email.trim()); return { ok: true }; } catch (e) { return { why: AUTH_ERR[e?.code] ?? 'Không gửi được thư (' + (e?.code ?? e?.message) + ').' }; } },
   /** Đăng xuất: đẩy nốt lên tài khoản rồi gỡ lượt chơi khỏi máy này, để người sau dùng máy không thấy. */
-  async signOut() { if (!this.user) return; await this.flush(); await this.pull(); if (this.state === 'err') return { why: this.err + ' Lượt chơi chưa lên tài khoản nên chưa đăng xuất.' }; G.save.wipe(); storeDel(OWNER); await F.signOut(this.auth); return { ok: true }; },
+  async signOut() { if (!this.user) return; await this.flush(); await this.pull(); if (this.state === 'err') return { why: this.err + ' Lượt chơi chưa lên tài khoản nên chưa đăng xuất.' }; G.save.wipe(); storeDel(OWNER); storeDel(EM); await F.signOut(this.auth); return { ok: true }; },
   // ---------- đồng bộ ----------
   /** Lấy bản trên tài khoản về và gộp với máy này: ô nào mới hơn thì thắng. Lần đầu đăng nhập trên máy, lượt chơi khác nhau được dời sang ô trống thay vì đè. */
   async pull(first) {

@@ -252,6 +252,29 @@ kbd .g { font-size: 1rem; } kbd.bare { border: 0; background: none; padding: 0; 
 
 #ui.nobuild .mb.build { display: none !important; }
 
+/* ---- 6b. Tài khoản: hai thẻ, nút hiện mật khẩu; màn thấp (cầm ngang) và lúc bàn phím điện thoại mở (lớp kb) ---- */
+.atabs { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; padding: .3rem; border-radius: 1rem .8rem 1.05rem .75rem; background: #0a14108f; box-shadow: inset 0 0 0 1.5px #f4ecd81c; }
+.atab { display: flex !important; align-items: center; justify-content: center; gap: .45rem; min-height: 2.6rem; padding: 0 .6rem !important; border-radius: .75rem .6rem .8rem .55rem; font-weight: 800 !important; color: var(--dim) !important; text-align: center !important; line-height: 1.15; } .atab .gi { flex: none; font-size: 1.15rem; }
+.atab.on { color: #2a1306 !important; background: linear-gradient(180deg, #ffc56b, #ff9a3d) !important; } .atab:not(.on):hover { color: var(--bone) !important; }
+.ahelp { font-size: .95rem; line-height: 1.4; } .afl { display: grid; gap: .7rem; } .pwi { display: flex; gap: .4rem; } .pwi input { width: 100%; }
+.eye { flex: none; width: 2.9rem; height: 2.9rem; display: grid !important; place-items: center; border-radius: .7rem .54rem .78rem .48rem; background: #0a1310cc !important; box-shadow: inset 0 0 0 1.5px #f4ecd82e; color: var(--mute) !important; font-size: 1.3rem; } .eye.on { color: var(--ember) !important; box-shadow: inset 0 0 0 2px var(--ember); }
+.v-acct .ft { align-items: center; } .v-acct .ft .lnk { margin-right: auto; } .v-acct .ft .btn.main { min-width: 11rem; }
+.upd { display: flex; align-items: flex-start; gap: .55rem; padding: .55rem .75rem; border-radius: .85rem .7rem .9rem .65rem; background: #3a1d0a99; box-shadow: inset 0 0 0 1.5px #ff9a3d66; color: #ffd28a; line-height: 1.35; text-decoration: none; pointer-events: auto; } .upd span { display: grid; } .upd b { font-weight: 800; } .upd small { color: #f0dcc0; font-weight: 600; } .upd .gi { flex: none; font-size: 1.25rem; margin-top: .1rem; }
+.acct.wt { cursor: pointer; } .acct.wt .gi { color: var(--mute); } .acct.wt small { color: #ffc9a6; }
+.acct.chip { position: absolute; top: var(--st); right: var(--sr); margin: 0; max-width: min(21rem, 42vw); min-height: 2.6rem; padding: .35rem .8rem; } .acct.chip small { font-size: .82rem; }
+#ui.short .home { top: var(--st); bottom: var(--sb); transform: none; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; scrollbar-width: none; } #ui.short .home::-webkit-scrollbar { display: none; }
+#ui.short .home > :first-child { margin-top: auto; } #ui.short .home > :last-child { margin-bottom: auto; } #ui.short .upd small { display: none; }
+@media (max-height: 340px) { #ui.short .logo { font-size: 3.7rem; } #ui.short .tag { display: none; } }
+#ui.short .afl { grid-template-columns: 1fr 1fr; gap: .5rem .7rem; } #ui.short .afl.c3 > :first-child { grid-column: 1 / -1; } #ui.short .ahelp { font-size: .88rem; line-height: 1.35; } #ui.short .v-acct .acf { gap: .55rem; } #ui.short .atab { min-height: 2.3rem; }
+#ui.short.mini-h .ahelp { display: none; } #ui.short.mini-h .win .bd { padding-block: .55rem .3rem; } #ui.short.mini-h .v-acct .acf { gap: .4rem; }
+#ui.short .v-acct .ft { padding-block: .3rem .6rem; }
+#ui.kb .ttl .pg { top: calc(var(--kbt, 0px) + .25rem); bottom: auto; height: calc(var(--kbh, 100%) - .5rem); transform: none; }
+#ui.kb.tall .v-new.s1 .pg { height: calc(var(--kbh, 100%) - .5rem); }
+#ui.kb .v-acct .hd, #ui.kb .v-new .hd, #ui.kb .atabs, #ui.kb .ahelp, #ui.kb .upd, #ui.kb .afl .fld > span, #ui.kb .v-acct .ft .lnk { display: none; }
+#ui.kb .v-acct .win .bd, #ui.kb .v-new .win .bd { padding-block: .45rem .2rem; } #ui.kb .v-acct .acf { gap: .45rem; } #ui.kb .v-acct .ft { padding-block: .2rem .4rem; } #ui.kb .v-acct .ft .btn { min-height: 2.5rem; font-size: 1.25rem !important; }
+#ui.kb .v-new .win .ft { padding-block: .2rem .4rem; } #ui.kb .v-new .win .ft .btn { min-height: 2.5rem; }
+#ui.kb:not(.tall) .afl { grid-template-columns: 1fr 1fr; gap: .45rem; } #ui.kb:not(.tall) .afl.c3 > :first-child { grid-column: 1 / -1; } #ui.kb.tall .afl { gap: .45rem; }
+
 /* ==== 8. Giảm chuyển động ==== */
 @media (prefers-reduced-motion: reduce) { #ui *, #ui *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 .fuelr { display: flex; align-items: center; gap: .55rem; margin-top: .45rem; font-size: .92rem; } .fuelr.low span { color: #ffb36b; } .fuelr .btn { margin-left: auto; }

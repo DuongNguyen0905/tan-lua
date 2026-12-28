@@ -2,11 +2,14 @@ package vn.tanlua.app;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.ValueCallback;
@@ -14,13 +17,18 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
-/** Tàn Lửa trên Android: mở trang game toàn màn hình. Lượt chơi lưu theo tài khoản nên máy nào đăng nhập cũng chơi tiếp. */
+/**
+ * Tàn Lửa trên Android: mở trang game toàn màn hình, cầm ngang. Lượt chơi lưu theo tài khoản nên máy nào đăng nhập cũng chơi tiếp.
+ * Số sau TanLuaApp/ trong User-Agent là phiên bản vỏ này: trang game dựa vào đó để mời người dùng bản cũ tải bản mới.
+ */
 public class MainActivity extends Activity {
     private static final int PICK = 7;
     private WebView web;
     private String home;
     private ValueCallback<Uri[]> pick;
+    private boolean offline;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -35,7 +43,8 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setUserAgentString(s.getUserAgentString() + " TanLuaApp/1");
+        s.setTextZoom(100); // giao diện game có cài đặt cỡ chữ riêng; không để cỡ chữ hệ thống phóng to làm tràn màn hình
+        s.setUserAgentString(s.getUserAgentString() + " TanLuaApp/2");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
@@ -47,6 +56,10 @@ public class MainActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView v, int code, String desc, String url) {
+                // Có mạng nhưng tải lỗi (Wi-Fi công cộng chặn, mạng chập chờn): thử bản đã lưu trong máy một lần trước khi báo mất mạng.
+                WebSettings ws = v.getSettings();
+                if (ws.getCacheMode() == WebSettings.LOAD_DEFAULT) { ws.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK); v.loadUrl(home); return; }
+                offline = true;
                 v.loadDataWithBaseURL(null, OFFLINE, "text/html", "utf-8", null);
             }
         });
@@ -62,13 +75,52 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        setContentView(web);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF101A17);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        fitKeyboard(root);
         if (state != null) web.restoreState(state);
         else open();
     }
 
+    /**
+     * Cửa sổ toàn màn hình làm Android bỏ qua adjustResize: bàn phím đè lên ô nhập (nhất là khi cầm ngang).
+     * Tự thu WebView lại vừa phần màn hình phía trên bàn phím; trang game sẽ đưa ô đang nhập vào chỗ thấy được.
+     */
+    private void fitKeyboard(final FrameLayout root) {
+        root.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            private final Rect r = new Rect();
+            private final int[] at = new int[2];
+            private int last = Integer.MIN_VALUE;
+
+            @Override
+            public void onGlobalLayout() {
+                int full = root.getHeight();
+                if (full <= 0) return;
+                root.getWindowVisibleDisplayFrame(r);
+                root.getLocationOnScreen(at);
+                int seen = Math.min(full, r.bottom - at[1]);
+                boolean kb = full - seen > full * 0.18f;
+                int h = kb ? Math.max(seen, 1) : ViewGroup.LayoutParams.MATCH_PARENT;
+                if (h == last) return;
+                last = h;
+                ViewGroup.LayoutParams lp = web.getLayoutParams();
+                lp.height = h;
+                web.setLayoutParams(lp);
+                if (!kb) hideBars();
+            }
+        });
+    }
+
+    private void hideBars() {
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+    }
+
     /** Có mạng thì tải bản mới nhất, mất mạng thì dùng bản đã lưu trong máy. */
     private void open() {
+        offline = false;
         web.getSettings().setCacheMode(online() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
         web.loadUrl(home);
     }
@@ -96,8 +148,7 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
-        if (focus) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
-            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        if (focus) hideBars();
     }
 
     @Override
@@ -111,6 +162,10 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        if (!online()) return;
+        // Mở app lúc mất mạng thì đang dùng bản lưu trong máy: có mạng lại thì về tải bình thường (trang game tự nối lại tài khoản).
+        web.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+        if (offline) open();
     }
 
     @Override
@@ -121,6 +176,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        ViewGroup parent = (ViewGroup) web.getParent();
+        if (parent != null) parent.removeView(web); // destroy() khi còn gắn vào cây view có thể để lại view chết
         web.destroy();
         super.onDestroy();
     }
