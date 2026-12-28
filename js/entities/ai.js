@@ -48,12 +48,31 @@ function hitWall(e, dmg) { const b = e.ai.breach ?? (e.ai.target?.sid ? e.ai.tar
 /** Trồi lên từ đất. */
 export function rise(e) { if (!e) return e; const human = e.view.human; e.anim = true; e.ai.wake = human ? 1.1 : .5; e.view.play(human ? 'Spawn_Ground' : 'jump', { loop: false, speed: 1.4 }); G.fx.emit(e.kind === 'shadow' ? 'shadow' : 'dig', e.x, e.y + .2, e.z, { n: 14 }); return e; }
 // ---------- khung chung ----------
+// Lãnh địa & mất dấu: quái/cướp thôi đuổi khi khuất tầm mắt quá lâu hoặc đi quá xa tổ, rồi về tổ hồi máu một lúc.
+const LOSE_T = 5, SEE_DT = .25, CALM_T = 5, RET_T = 14, REGEN = .05;
+const leashR = (e) => clamp(e.def.sight * 2.2 + 4, 16, 40);
 function brain(e, dt, body) {
   const a = e.ai; if (a.wake > 0) { a.wake -= dt; e.halt(dt); if (a.wake <= 0) e.anim = false; return; } if (a.act) { acting(e, a.act.tgt, dt); return; } if (a.scare > 0 && e.team !== 'wild') a.scare -= dt; let t = a.target;
-  if (!t || (t.team && (!t.alive || t.level !== e.level || t.gone)) || (t.sid && t.hp <= 0) || (!e.opts.raid && e.distTo(t) > e.def.sight * 2.6)) { const lost = t; t = a.target = null; if ((a.look = (a.look ?? rand(0, .3)) - dt) <= 0) { a.look = .3; t = a.target = seek(e, e.opts.raid ? 9 : e.def.sight); if (t && !a.aggro) { a.aggro = true; G.fx.text(e.x, e.y + e.h + .7, e.z, '!', { color: '#ffd24a', size: 1.3 }); say(e); } } if (!t && lost) a.aggro = false; } else if (e.opts.raid && t.sid && (a.look = (a.look ?? 0) - dt) <= 0) { a.look = .5; const n = seek(e, 7); if (n) a.target = t = n; }
-  if (!t && e.opts.raid) { const h = G.build.hearth; if (h && h.level === e.level) { t = a.target = h; a.aggro = true; } } if (!t) { if (!e.opts.raid && hyp(e.x - e.home.x, e.z - e.home.z) > 26) move(e, e.home.x - e.x, e.home.z - e.z, e.spd[1] * .7, dt); else wander(e, dt); return; }
+  const leashed = !e.opts.raid && !e.boss && e.room == null; // trùm, quái Trăng Máu, quái trong hầm ngục giữ nguyên lối cũ (đuổi tới cùng)
+  if (!t || (t.team && (!t.alive || t.level !== e.level || t.gone)) || (t.sid && t.hp <= 0) || (!e.opts.raid && e.distTo(t) > e.def.sight * 2.6)) {
+    const lost = t; t = a.target = null;
+    if ((a.look = (a.look ?? rand(0, .3)) - dt) <= 0) { a.look = .3; if (!(a.calm > G.now)) { t = a.target = e.def.provoke ? null : seek(e, e.opts.raid ? 9 : e.def.sight); if (t) { a.seen = G.now; a.vis = true; a.lx = t.x; a.lz = t.z; if (!a.aggro) { a.aggro = true; G.fx.text(e.x, e.y + e.h + .7, e.z, '!', { color: '#ffd24a', size: 1.3 }); say(e); } } } }
+    if (!t && lost) { a.aggro = false; if (leashed) { a.ret = G.now + RET_T; a.calm = G.now + CALM_T; } }
+  } else if (e.opts.raid && t.sid && (a.look = (a.look ?? 0) - dt) <= 0) { a.look = .5; const n = seek(e, 7); if (n) a.target = t = n; }
+  else if (leashed && t.team && (a.lookL = (a.lookL ?? 0) - dt) <= 0) {
+    a.lookL = SEE_DT; const d = e.distTo(t); a.vis = d < e.r + (t.r ?? .5) + .6 || (d < e.def.sight * 1.6 && G.col.los(e.x, e.z, t.x, t.z));
+    if (a.vis) { a.seen = G.now; a.lx = t.x; a.lz = t.z; }
+    if (Math.hypot(e.x - e.home.x, e.z - e.home.z) > leashR(e) || G.now - (a.seen ?? G.now) > LOSE_T) { t = a.target = null; a.aggro = false; a.vis = false; a.ret = G.now + RET_T; a.calm = G.now + CALM_T; G.fx.text(e.x, e.y + e.h + .7, e.z, '?', { color: '#c8d0da', size: 1.1 }); }
+  }
+  if (!t && e.opts.raid) { const h = G.build.hearth; if (h && h.level === e.level) { t = a.target = h; a.aggro = true; } }
+  if (!t) {
+    if (leashed && a.ret > G.now) { const gx = e.home.x - e.x, gz = e.home.z - e.z; if (Math.hypot(gx, gz) > 1.5) move(e, gx, gz, e.spd[1] * .75, dt); else e.halt(dt); if (e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * REGEN * dt); return; }
+    if (!e.opts.raid && hyp(e.x - e.home.x, e.z - e.home.z) > 26) move(e, e.home.x - e.x, e.home.z - e.z, e.spd[1] * .7, dt); else wander(e, dt); return;
+  }
   if (a.breach) { const b = a.breach; if (!(b.hp > 0) || hyp(b.x - e.x, b.z - e.z) > 5 + e.r || (t.team && e.distTo(t) < 2.6)) a.breach = null; else { e.face(b.x, b.z, dt); if ((a.cd.wall ?? 0) < G.now) { a.cd.wall = G.now + 1.3; start(e, b, { id: 'wall', type: 'bite', range: 3, wind: .4, dmg: 1, clip: e.def.atk[0]?.clip }); } else e.halt(dt); return; } }
-  if (t.sid) { if (!attack(e, t, dt)) chase(e, t, dt); return; } if (e.def.fearFire && scared(e, t, dt)) return; body(e, t, dt);
+  if (t.sid) { if (!attack(e, t, dt)) chase(e, t, dt); return; } if (e.def.fearFire && scared(e, t, dt)) return;
+  if (leashed && a.vis === false && a.lx != null) { if (G.nav?.dir({ x: a.lx, z: a.lz }, e.x, e.z, v)) move(e, v.x, v.z, e.spd[1] * .85, dt); else move(e, a.lx - e.x, a.lz - e.z, e.spd[1] * .85, dt); return; }
+  body(e, t, dt);
 }
 const scared = (e, t, dt) => { if (t !== G.player || !t.torch || e.opts.raid || e.elite) return false; const d = e.distTo(t); if (d > 5.6) { orbit(e, t, 6.2, dt, e.spd[1] * .6); return true; } if (d < 4.6 && !e.ai.act) { e.go(e.x - t.x, e.z - t.z, e.spd[1], dt); return true; } orbit(e, t, 5.4, dt, e.spd[1] * .6); return true; };
 const melee = (e, t, dt) => { if (!attack(e, t, dt)) { const d = e.distTo(t) - e.r - t.r; if (d < .7) { e.halt(dt); e.face(t.x, t.z, dt); } else if (tokens.n >= 3 && t === G.player && d < 3.4 && !e.elite) orbit(e, t, 3.6 + e.r, dt, e.spd[0] * 1.3); else chase(e, t, dt); } };
@@ -79,4 +98,4 @@ export function hooks(e) {
   if (e.def.blocks) e.hurt = (q) => { const x = q.x ?? q.by?.x, z = q.z ?? q.by?.z; if (x == null || e.ai.act || !e.canAct || q.heavy || q.kind === 'burn' || Math.abs(angleDelta(e.yaw, Math.atan2(x - e.x, z - e.z))) > 1 || Math.random() > e.def.blocks) return; e.view.play('Block_Hit', { layer: 'upper', loop: false }); G.audio.play('block', { x: e.x, z: e.z }); G.fx.text(e.x, e.y + e.h + .5, e.z, 'Đỡ!', { color: '#b9c3cf', size: .8 }); return q.dmg * .2; };
 }
 G.bus.on('entity:death', ({ e, by }) => { if (e === G.player) return; done(e); if (e.def.split && !e.opts.noSplit) for (let i = 0; i < e.def.split[1]; i++) { const m = G.ents.spawn(e.def.split[0], e.x + rand(-1, 1), e.z + rand(-1, 1), { lvl: e.lvl, raid: e.opts.raid, team: e.team }); m.ai.aggro = true; m.ai.target = by?.alive ? by : null; m.kx = rand(-6, 6); m.kz = rand(-6, 6); } if (e.type === 'shroom') G.combat.zone(e.x, e.z, 2.2, { el: 'poison', dps: 7, dur: 3.5 }); G.fx.emit({ undead: 'bone', shadow: 'shadow' }[e.kind] ?? (e.type.startsWith('slime') ? 'gel' : e.type === 'treant' ? 'leaf' : e.type === 'chicken' || e.type === 'penguin' ? 'feather' : 'blood_star'), e.x, e.y + e.h * .5, e.z, { n: 10, color: e.type.startsWith('slime') ? e.def.tint : undefined }); });
-G.bus.on('entity:damage', ({ e, by }) => { if (!e.ai || !by || e.team === 'pet') return; for (const o of G.ents.near(e.x, e.z, 9, [], (o) => o !== e && o.team === e.team && o.team === 'monster' && (o.type === e.type || o.kind === e.kind) && !o.ai.target)) if (G.combat.hostile(o, by)) { o.ai.target = by; o.ai.aggro = true; } if (e.team === 'wild' && e.def.ai === 'neutral') { e.ai.aggro = true; e.ai.target = by; } });
+G.bus.on('entity:damage', ({ e, by }) => { if (!e.ai || !by || e.team === 'pet') return; for (const o of G.ents.near(e.x, e.z, 9, [], (o) => o !== e && o.team === e.team && o.team === 'monster' && (o.type === e.type || o.kind === e.kind) && !o.ai.target)) if (G.combat.hostile(o, by)) { o.ai.target = by; o.ai.aggro = true; o.ai.seen = G.now; } if (e.team === 'wild' && e.def.ai === 'neutral') { e.ai.aggro = true; e.ai.target = by; } if (e.def.provoke) { e.ai.target = by; e.ai.aggro = true; e.ai.seen = G.now; e.ai.calm = 0; } });

@@ -66,7 +66,7 @@ const props = G.register({
   /** Nhặt bằng tay (một lần bấm). */
   gather(p, by) {
     if (!p?.alive || p.def.deco) return false; const d = p.def; this.dead(p); G.audio.play(d.snd === 'crystal' ? 'crystal_break' : 'gather', { x: p.x, z: p.z, rate: rand(.92, 1.1) }); G.fx.emit(BURST[d.snd] ?? 'leaf', p.x, p.y + .35, p.z, { n: 8 }); this.drops(p, by);
-    G.bus.emit('harvest', { p, by, tool: 'hand' }); if (by === G.player) G.xp?.(1, p.x, p.y + .6, p.z); if (d.guard && by === G.player) for (let i = 0; i < d.guard[1]; i++) { const e = G.ents.spawn(d.guard[0], p.x + rand(-1, 1), p.z + rand(-1, 1), {}); if (e?.ai) { e.ai.target = by; e.ai.state = 'chase'; e.anger = 20; } } this.S.show(p); return true;
+    G.bus.emit('harvest', { p, by, tool: 'hand' }); if (by === G.player) G.xp?.(1, p.x, p.y + .6, p.z); if (d.guard && by === G.player) for (let i = 0; i < d.guard[1]; i++) { const e = G.ents.spawn(d.guard[0], p.x + rand(-1, 1), p.z + rand(-1, 1), {}); if (e?.ai) { e.ai.target = by; e.ai.aggro = true; e.ai.seen = G.now; } } this.S.show(p); return true;
   },
   /** Đào gốc cây lên: mất hẳn gốc (cây không mọc lại), ra chút gỗ, có khi được cây non, đất trống để xây. */
   dig(p, by) {

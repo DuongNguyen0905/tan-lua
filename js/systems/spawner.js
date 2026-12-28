@@ -1,6 +1,6 @@
 // SINH VẬT QUANH NGƯỜI CHƠI: thả theo vùng đất, ngày đêm và ánh sáng; dọn khi đã đi xa.
 import { G } from '../core/g.js';
-import { rand, randInt, weighted } from '../core/util.js';
+import { clamp, rand, randInt, weighted } from '../core/util.js';
 import { BIOMES } from '../data/biomes.js';
 import { CREATURES } from '../data/creatures.js';
 import { rise } from '../entities/ai.js';
@@ -19,13 +19,25 @@ const sp = G.register({
     const b = BIOMES[W.biomeAt(p.x, p.z)]; if (!b?.cap) return; const T0 = night ? b.night : b.day, aw = T0.reduce((s, e) => s + (CREATURES[e[0]].kind === 'animal' ? e[1] : 0), 0), share = aw / (T0.reduce((s, e) => s + e[1], 0) || 1);
     const aCap = share ? Math.round(b.cap * share * .8 + 1.5) : 0, mCap = b.cap * G.rules.spawn * (night ? 1.1 : 1) * (1 - share * .85) * Math.min(1, G.rules.hostile + .25);
     if (na < aCap) this.roll(true, 17, 32, night); if (n < mCap) this.roll(false, 27, 44, night);
+    this.camp();
+  },
+  /** Ban đêm, quái bu lại thành vòng quanh trại (ngoài vùng sáng an toàn) thay vì tránh hẳn như ban ngày. */
+  camp() {
+    if (!G.time.isNight || G.lights.ambient >= .3) { this.ct = 0; return; }
+    const p = G.player; let anchor = G.build.hearth && G.build.hearth.level === G.world.id && Math.hypot(G.build.hearth.x - p.x, G.build.hearth.z - p.z) < 24 ? G.build.hearth : null;
+    if (!anchor) anchor = G.build.near(p.x, p.z, 24, (q) => q.li)[0] ?? null; if (!anchor) { this.ct = 0; return; }
+    if ((this.ct = (this.ct ?? 0) - 1) > 0) return; this.ct = 7;
+    const lr = anchor.li?.r ?? 10, r0 = Math.max(13, lr * .8 + 3), r1 = r0 + 10, cap = clamp(Math.round((2 + Math.min(4, G.time.day / 4)) * G.rules.spawn * Math.min(1, G.rules.hostile + .25)), 1, 7);
+    if (G.ents.count((e) => e.prowl === anchor && e.alive) >= cap) return;
+    const B = BIOMES[G.world.biomeAt(anchor.x, anchor.z)], T = B?.night?.filter((e) => CREATURES[e[0]].kind !== 'animal' && CREATURES[e[0]].ai !== 'ambush'); if (!T?.length) return;
+    for (let k = 0; k < 8; k++) { const a = Math.random() * 6.283, d = rand(r0, r1), x = anchor.x + Math.sin(a) * d, z = anchor.z + Math.cos(a) * d; if (!this.ok(x, z) || G.lights.levelAt(x, z) > .22 || G.build.near(x, z, 4).length) continue; const q = weighted(T, (e) => e[1]); if (!q) continue; const e = this.group(q[0], x, z, 1)[0]; if (e) e.prowl = anchor; return; }
   },
   /** Điểm (x, z) có đang nằm trong khung hình không, để thú không hiện ra ngay trước mắt. */
   seen(x, z) { const c = G.gfx.camera; V.set(x, G.world.height(x, z) + .6, z).project(c); return V.z < 1 && Math.abs(V.x) < 1.15 && Math.abs(V.y) < 1.2; },
   /** Thả một bầy thú (animal = true) hoặc một nhóm quái quanh người chơi. */
   roll(animal, r0, r1, night) {
     const W = G.world, p = G.player;
-    for (let i = 0; i < 8; i++) { const a = Math.random() * 6.283, d = rand(r0, r1), x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (Math.abs(x) > W.size / 2 - 6 || Math.abs(z) > W.size / 2 - 6) continue; const B = BIOMES[W.biomeAt(x, z)], T = (B && (night ? B.night : B.day))?.filter((e) => (CREATURES[e[0]].kind === 'animal') === animal); if (!T?.length) continue; let q = weighted(T, (e) => e[1]); if (!q) continue;
+    for (let i = 0; i < 8; i++) { const a = Math.random() * 6.283, d = rand(r0, r1), x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (Math.abs(x) > W.size / 2 - 6 || Math.abs(z) > W.size / 2 - 6) continue; const B = BIOMES[W.biomeAt(x, z)], T = (B && (night ? B.night : B.day))?.filter((e) => (CREATURES[e[0]].kind === 'animal') === animal && (night || animal || CREATURES[e[0]].kind === 'human' || CREATURES[e[0]].diurnal)); if (!T?.length) continue; let q = weighted(T, (e) => e[1]); if (!q) continue;
       if (animal) { if (!this.ok(x, z) || this.seen(x, z)) continue; } else if (!this.ok(x, z, true) || (G.time.day === 1 && G.time.t < .2 && Math.hypot(x - W.spawn.x, z - W.spawn.z) < 70)) continue;
       if (q[0] === 'horse' && Math.random() < .035 && !G.ents.count((e) => e.type === 'white_horse')) q = ['white_horse', 1, [1, 1]]; this.group(q[0], x, z, randInt(q[2][0], q[2][1]) + (animal && q[2][1] > 1 && Math.random() < .4 ? 1 : 0)); return true; }
     return false;
