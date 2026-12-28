@@ -15,7 +15,7 @@ vec4 mvPosition = viewMatrix * wPos; gl_Position = projectionMatrix * mvPosition
 `;
 export class Grass {
   constructor(level, terrain) {
-    this.level = level; this.u = { ...terrain.u, uArea: { value: 46 } }; this.mat = patch(new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), { key: 'grass', wrap: .5, uniforms: this.u, vertPars: PARS, vertProj: PROJ, vertNormal: 'vec3 objectNormal = vec3(0., 1., 0.);',
+    this.level = level; this.u = { ...terrain.u, uArea: { value: 46 } }; this.mat = patch(new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.FrontSide }), { key: 'grass', wrap: .5, uniforms: this.u, vertPars: PARS, vertProj: PROJ, vertNormal: 'vec3 objectNormal = vec3(0., 1., 0.);',
       fragPars: 'varying vec3 vWPos, vG, vTip; varying float vT, vR, vH;\n', fragColor: 'vec3 gc = mix(vG * mix(.94, .64 + .1 * vR, vH), mix(vG * 1.12, vTip, .62) * (.86 + .3 * vR), vT * vT * .6 + vT * .4); diffuseColor.rgb = gc;', fragNormal: 'normal = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); diffuseColor.rgb *= 1. - uWet * .18;',
       fragOut: '{ vec3 vd = normalize(cameraPosition - vWPos); float tr = pow(saturate(dot(-vd, uSunW) * .5 + .5), 3.) * vT; float cs = cloudSh(vWPos); outgoingLight = reflectedLight.directDiffuse * cs * (.80 + .35 * vT) + reflectedLight.indirectDiffuse * (.55 + .5 * vT) + diffuseColor.rgb * uSunC * tr * .22 * cs; outgoingLight = fogApply(outgoingLight, vWPos); }\n#include <opaque_fragment>' });
     this.build(); this.off = G.bus.on('quality', () => this.build());

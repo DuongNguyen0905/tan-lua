@@ -13,7 +13,7 @@ const levels = G.register({
   id: 'levels', map: new Map(), busy: false, back: null,
   /** Dựng phần nhìn cho màn có địa hình. */
   dress(L) { if (!(L instanceof HeightLevel)) return; L.terrain = new Terrain(L); L.water = new Water(L, L.terrain); L.grass = new Grass(L, L.terrain); },
-  async make(kind, params = {}, prog = () => {}) { const L = await MAKE[kind](G.opts, params, prog); this.dress(L); G.gfx.scene.add(L.group); L.group.visible = false; this.map.set(L.id, L); return L; },
+  async make(kind, params = {}, prog = () => {}) { const L = await MAKE[kind](G.opts, params, prog); L.nav?.labels(); this.dress(L); G.gfx.scene.add(L.group); L.group.visible = false; this.map.set(L.id, L); return L; },
   async first(opts, prog) { const kind = { siege: 'arena', depths: 'dungeon' }[opts.mode] ?? 'island'; const L = await this.make(kind, kind === 'dungeon' ? { id: 'depths', floor: opts.data?.depths?.floor ?? 1, theme: 'crypt', endless: true } : {}, prog); this.show(L); },
   group(id) { return this.map.get(id)?.group ?? null; },
   show(L) { if (G.world) G.world.group.visible = false; G.world = L; L.group.visible = true; G.terrain = L.terrain ?? null; },

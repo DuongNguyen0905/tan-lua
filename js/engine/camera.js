@@ -13,7 +13,7 @@ const cam = G.register({
   rotate(d) { this.yawT += d * Math.PI / 4; }, zoom(d) { this.zoomK = clamp(this.zoomK * (1 + d * .1), .55, 1.35); },
   /** Cảnh phim: bay tới điểm, dừng, rồi trả về người chơi. */
   cine(o) { return new Promise((ok) => { this.cineS = { ...o, t: 0, dur: o.dur ?? 1.2, hold: o.hold ?? 1.5, back: o.back ?? 1, from: this.focus.clone(), d0: this.dist, ok }; G.input.cineLock = true; }); },
-  base() { const a = G.gfx.camera.aspect, need = 6.8 / (Math.tan(G.gfx.camera.fov * Math.PI / 360) * a); return Math.max(G.world?.indoor ? 24 : 27, Math.min(need, 44)) * this.zoomK; },
+  base() { const a = G.gfx.camera.aspect, need = 6.8 / (Math.tan(G.gfx.camera.fov * Math.PI / 360) * a); return Math.max(G.world?.indoor ? 24 : 27, Math.min(need, G.gfx.q.dist ?? 44)) * this.zoomK; },
   frame(rdt) {
     const c = G.gfx.camera, t = this.target; this.yaw = dampAngle(this.yaw, this.yawT, 7, rdt); let pitch = .87, dist = this.base();
     if (this.cineS) {

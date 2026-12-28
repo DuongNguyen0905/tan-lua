@@ -54,6 +54,7 @@ export class Nav {
   }
   /** Báo vùng này vừa đổi (xây, phá, cây đổ). ColSpace tự gọi khi thêm hoặc bớt vật cản. */
   dirty(x, z, r = 1) {
+    this.comp = null;
     const q = r + BODY + 1, cl = (v, m) => (v < 0 ? 0 : v > m ? m : v), i0 = cl(Math.floor((x - q - this.x0) / TILE), this.tw - 1), i1 = cl(Math.floor((x + q - this.x0) / TILE), this.tw - 1), j0 = cl(Math.floor((z - q - this.z0) / TILE), this.td - 1), j1 = cl(Math.floor((z + q - this.z0) / TILE), this.td - 1);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) this.built[j * this.tw + i] = 0;
     for (const f of [this.P, this.H]) if (f && Math.abs(x - this.x0 - f.cx - f.R) < f.R + q && Math.abs(z - this.z0 - f.cz - f.R) < f.R + q) f.stale = true;

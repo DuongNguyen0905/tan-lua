@@ -159,5 +159,8 @@ const mat = {
     const u = { ...singleU(), uFlash: { value: V4(1, 1, 1, 0) }, uTintC: { value: V4(1, 1, 1, 0) }, uEmit: { value: V4(0, 0, 0, 0) }, uDissolve: { value: 0 }, uLook: { value: 0 }, uFade: { value: 1 }, uBright: { value: o.bright ?? 1 } };
     const m = patch(new THREE.MeshLambertMaterial({ color: 0xffffff }), { key: o.atlas ? 'charA' : 'char', uniforms: u, wrap: .3 }); m.defines = o.atlas ? { CHAR: '', ATLAS: '' } : { CHAR: '' }; if (o.atlas) u.tAtlas = { value: o.atlas }; m.userData.u = u; return m;
   },
+  /** Bản DÙNG CHUNG cho nhân vật chưa có hiệu ứng riêng (flash/tint/glow/dissolve/look) — giảm số vật liệu khi có nhiều nhân vật giống nhau. Không được sửa trực tiếp uniform của bản này. */
+  charPool: new Map(),
+  charShared(o = {}) { const k = (o.atlas ? 'A' : 'B') + ':' + (o.bright ?? 1); let m = this.charPool.get(k); if (!m) this.charPool.set(k, m = this.char(o)); return m; },
 };
 G.mat = mat; export default mat;

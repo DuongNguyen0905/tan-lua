@@ -24,11 +24,11 @@ export class CharView {
   constructor(m, o) {
     this.human = typeof m !== 'string'; const id = this.human ? 'human' : m; this.rig = rigOf(id); const n = this.rig.n, bx = this.rig.m.box; this.o = o; this.p = this.rig.rp.slice(); this.q = this.rig.rq.slice(); this.s = new Float32Array(n * 3).fill(1); this.p2 = this.rig.rp.slice(); this.q2 = this.rig.rq.slice(); this.s2 = new Float32Array(n * 3).fill(1); this.W = new Float32Array(n * 12); this.touched = new Uint8Array(n);
     this.root = new THREE.Group(); this.inner = new THREE.Group(); this.root.add(this.inner); this.skel = new Skel(n); this.h = bx[1][1]; this.r = Math.min(.6, (bx[1][0] - bx[0][0]) / 2); this.ball = new THREE.Sphere(new THREE.Vector3(0, this.h * .5, 0), Math.hypot(bx[1][0] - bx[0][0], bx[1][1], bx[1][2] - bx[0][2]) * .8); this.meshes = {}; this.slots = {}; this.u = null;
-    this.anims = new Set(this.human ? [...Object.keys(HUMAN), ...Object.keys(this.rig.m.c)] : Object.keys(this.rig.m.c)); this.a = null; this.b = null; this.up = null; this.upW = 0; this.cur = { full: null, upper: null }; this.t = Math.random() * 9; this.sq = 0; this.sqv = 0; this.proc = null; this.fl = 0; this.skip = 0; this.mat = G.mat.char({ bright: o.bright, atlas: !this.human && D.parts[id]?.uv ? atlas : null }); this.u = this.mat.userData.u; this.top = 0;
+    this.anims = new Set(this.human ? [...Object.keys(HUMAN), ...Object.keys(this.rig.m.c)] : Object.keys(this.rig.m.c)); this.a = null; this.b = null; this.up = null; this.upW = 0; this.cur = { full: null, upper: null }; this.t = Math.random() * 9; this.sq = 0; this.sqv = 0; this.proc = null; this.fl = 0; this.skip = 0; this.matOpts = { bright: o.bright, atlas: !this.human && D.parts[id]?.uv ? atlas : null }; this.mat = G.mat.charShared(this.matOpts); this.u = this.mat.userData.u; this.personal = false; this.shadowOk = o.shadow !== false; this.top = 0;
     if (this.human) this.setOutfit(m); else this.part('body', id); this.play('idle'); this.update(0, true);
   }
   part(slot, id) {
-    const old = this.meshes[slot]; if (old) { old.removeFromParent(); delete this.meshes[slot]; } const g = id ? geoOf(id) : null; if (!g) return; const k = new THREE.SkinnedMesh(g, this.mat); k.bindMode = 'detached'; k.bindMatrix = ID; k.bindMatrixInverse = ID; k.skeleton = this.skel; k.castShadow = k.receiveShadow = true; k.boundingSphere = this.ball; this.inner.add(k); this.meshes[slot] = k;
+    const old = this.meshes[slot]; if (old) { old.removeFromParent(); delete this.meshes[slot]; } const g = id ? geoOf(id) : null; if (!g) return; const k = new THREE.SkinnedMesh(g, this.mat); k.bindMode = 'detached'; k.bindMatrix = ID; k.bindMatrixInverse = ID; k.skeleton = this.skel; k.castShadow = this.shadowOk; k.receiveShadow = true; k.boundingSphere = this.ball; this.inner.add(k); this.meshes[slot] = k;
   }
   setOutfit(m) { if (!this.human) return; this.outfit = { ...this.outfit, ...m }; const f = this.outfit; for (const k of ['body', 'head', 'hat', 'cape']) this.part(k, f[k] ? `${k}:${f[k]}` : null); if ('wr' in m) this.attach('r', m.wr); if ('wl' in m) this.attach('l', m.wl); if (m.tint != null) this.tint(m.tint, .32); if (m.headModel !== undefined) this.attach('head', m.headModel); }
   /** Gắn đồ vào tay ('r' | 'l') hoặc đầu ('head'). */
@@ -62,20 +62,22 @@ export class CharView {
       const u = clamp(A.t / A.dur); if (k === 'walk' || k === 'run') { const s = A.t * (k === 'run' ? 15 : 10); y = Math.abs(Math.sin(s)) * h * (k === 'run' ? .2 : .12); rz = Math.sin(s) * .13; rx = .06; sy = 1 + Math.cos(s * 2) * .05; } else if (/attack|cast/.test(k)) { const w = u < .45 ? -(u / .45) * .22 : Math.sin(clamp((u - .45) / .55) * Math.PI) * .55; z = w * h * .7; rx = w * .8; sy = u < .45 ? 1 - u * .25 : 1.08; } else if (k === 'death') { rz = Math.min(1, u * 1.6) ** 2 * 1.5; y = Math.sin(rz) * this.r * .5; } else if (k === 'jump') { y = Math.sin(u * Math.PI) * h * .6; } else if (k === 'hit') { rx = -Math.sin(u * Math.PI) * .3; } else if (k === 'spawn') sy = Math.max(.02, u * (2 - u)); else if (k === 'sleep') { sy = .86 + Math.sin(this.t * 1.6) * .03; rz = .1; } else if (k === 'eat') rx = .3 + Math.sin(this.t * 9) * .12; else if (k === 'dance') { y = Math.abs(Math.sin(this.t * 7)) * h * .25; rz = Math.sin(this.t * 7) * .25; }
     } sy *= 1 + clamp(this.sq, -.6, .6); I.position.set(0, y, z); I.rotation.set(rx, 0, rz); const q = 1 / Math.sqrt(Math.max(.2, sy)); I.scale.set(q, sy, q);
   }
-  flash(c = 0xffffff, d = .12) { col.set(c); this.u.uFlash.value.set(col.r, col.g, col.b, .9); this.fl = d; }
-  tint(c, k = .7) { col.set(c ?? 0xffffff); this.u.uTintC.value.set(col.r, col.g, col.b, c == null ? 0 : k); }
-  look(l) { this.u.uLook.value = G.mat.LOOKS[l] ?? 0; }
-  glow(c, k = 0) { col.set(c ?? 0); this.u.uEmit.value.set(col.r, col.g, col.b, c == null ? 0 : k); }
-  dissolve(k) { this.u.uDissolve.value = k; for (const s in this.slots) this.slots[s].g.visible = k < .4; }
-  fade(k) { this.u.uDissolve.value = 1 - k; this.root.visible = k > .02; }
+  /** Lần đầu cần hiệu ứng riêng (flash/tint/glow/dissolve/look/fade): tách khỏi vật liệu dùng chung. */
+  own() { if (this.personal) return; this.personal = true; this.mat = G.mat.char(this.matOpts); this.u = this.mat.userData.u; for (const k in this.meshes) this.meshes[k].material = this.mat; }
+  flash(c = 0xffffff, d = .12) { this.own(); col.set(c); this.u.uFlash.value.set(col.r, col.g, col.b, .9); this.fl = d; }
+  tint(c, k = .7) { this.own(); col.set(c ?? 0xffffff); this.u.uTintC.value.set(col.r, col.g, col.b, c == null ? 0 : k); }
+  look(l) { this.own(); this.u.uLook.value = G.mat.LOOKS[l] ?? 0; }
+  glow(c, k = 0) { this.own(); col.set(c ?? 0); this.u.uEmit.value.set(col.r, col.g, col.b, c == null ? 0 : k); }
+  dissolve(k) { this.own(); this.u.uDissolve.value = k; for (const s in this.slots) this.slots[s].g.visible = k < .4; }
+  fade(k) { this.own(); this.u.uDissolve.value = 1 - k; this.root.visible = k > .02; }
   squash(k = .3) { this.sqv -= k * 9; }
-  ghost(v) { for (const k in this.meshes) this.meshes[k].castShadow = !v; }
+  ghost(v) { for (const k in this.meshes) this.meshes[k].castShadow = !v && this.shadowOk; }
   /** Vị trí thế giới của một điểm gắn. */
   socket(s, out = V) {
     this.root.updateWorldMatrix(true, false); const I = this.inner; I.updateMatrix(); M.multiplyMatrices(this.root.matrixWorld, I.matrix); const j = s === 'chest' ? this.rig.idx('chest') : s === 'head' ? this.rig.idx('head') : this.rig.idx('handslot' + s);
     if (j >= 0) { const o = j * 12 + 9; out.set(this.W[o], this.W[o + 1] + (s === 'head' ? .5 : 0), this.W[o + 2]); } else out.set(0, this.h * (s === 'head' ? .95 : .6), this.r * (s === 'chest' ? .2 : .7)); return out.applyMatrix4(M);
   }
-  dispose() { this.skel.dispose(); this.mat.dispose(); this.root.removeFromParent(); }
+  dispose() { this.skel.dispose(); if (this.personal) this.mat.dispose(); this.root.removeFromParent(); }
 }
 void damp;
 export function createChar(m, o = {}) {

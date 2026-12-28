@@ -11,12 +11,12 @@ export function viewRect() {
   return rect;
 }
 class Model {
-  constructor(id, group) {
-    this.id = id; this.cap = 0; this.n = 0; this.group = group; const g = G.assets.geo(id), h = this.g = new THREE.BufferGeometry(); h.index = g.index; for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.boundingSphere = g.boundingSphere; h.boundingBox = g.boundingBox; this.grow(8);
+  constructor(id, group, it) {
+    this.id = id; this.cap = 0; this.n = 0; this.group = group; this.noShadow = !!(it?.def?.noShadow ?? it?.noShadow); const g = G.assets.geo(id), h = this.g = new THREE.BufferGeometry(); h.index = g.index; for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.boundingSphere = g.boundingSphere; h.boundingBox = g.boundingBox; this.grow(8);
   }
   grow(n) {
     const c = Math.max(n, this.cap * 2), t = new Float32Array(c * 3), d = new Float32Array(c * 4), old = this.im, im = new THREE.InstancedMesh(this.g, G.mat.prop, c); if (this.t) { t.set(this.t); d.set(this.d); im.instanceMatrix.array.set(old.instanceMatrix.array); } this.t = t; this.d = d; this.cap = c;
-    this.at = new THREE.InstancedBufferAttribute(t, 3); this.ad = new THREE.InstancedBufferAttribute(d, 4); for (const a of [this.at, this.ad, im.instanceMatrix]) a.setUsage(THREE.DynamicDrawUsage); this.g.setAttribute('iTint', this.at); this.g.setAttribute('iData', this.ad); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.matrixAutoUpdate = false; im.name = this.id; im.count = this.n; if (old) { old.removeFromParent(); old.dispose(); } this.im = im; this.mx = im.instanceMatrix; this.group.add(im);
+    this.at = new THREE.InstancedBufferAttribute(t, 3); this.ad = new THREE.InstancedBufferAttribute(d, 4); for (const a of [this.at, this.ad, im.instanceMatrix]) a.setUsage(THREE.DynamicDrawUsage); this.g.setAttribute('iTint', this.at); this.g.setAttribute('iData', this.ad); im.castShadow = !this.noShadow; im.receiveShadow = true; im.frustumCulled = false; im.matrixAutoUpdate = false; im.name = this.id; im.count = this.n; if (old) { old.removeFromParent(); old.dispose(); } this.im = im; this.mx = im.instanceMatrix; this.group.add(im);
   }
   write(k, it) {
     const a = this.mx.array, o = k * 16, s = it.s * (it.g ?? 1), sy = s * (it.sy ?? 1); if (it.q) { M4.compose(P.set(it.x, it.y, it.z), it.q, S.set(s, sy, s)); M4.toArray(a, o); } else { const c = Math.cos(it.yaw) * s, n = Math.sin(it.yaw) * s; a[o] = c; a[o + 1] = 0; a[o + 2] = -n; a[o + 3] = 0; a[o + 4] = 0; a[o + 5] = sy; a[o + 6] = 0; a[o + 7] = 0; a[o + 8] = n; a[o + 9] = 0; a[o + 10] = c; a[o + 11] = 0; a[o + 12] = it.x; a[o + 13] = it.y; a[o + 14] = it.z; a[o + 15] = 1; }
@@ -34,7 +34,7 @@ export class Batch {
     const r = viewRect(), m = 6, i0 = Math.floor((r.x0 - m) / CELL), i1 = Math.floor((r.x1 + m) / CELL), j0 = Math.floor((r.z0 - m) / CELL), j1 = Math.floor((r.z1 + m + 2) / CELL), key = i0 + ',' + i1 + ',' + j0 + ',' + j1;
     if (key !== this.key || this.dirty) {
       this.key = key; this.dirty = false; for (const b of this.models.values()) b.n = 0; this.shown.clear();
-      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = (i + 512) * 1024 + j + 512, c = this.cells.get(k); if (!c) continue; this.shown.add(k); for (const it of c) { if (it.hide) { it.b = null; continue; } let b = this.models.get(it.m); if (!b) this.models.set(it.m, b = new Model(it.m, this.group)); if (b.n >= b.cap) b.grow(b.n + 1); it.b = b; it.k = b.n; b.write(b.n++, it); } }
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = (i + 512) * 1024 + j + 512, c = this.cells.get(k); if (!c) continue; this.shown.add(k); for (const it of c) { if (it.hide) { it.b = null; continue; } let b = this.models.get(it.m); if (!b) this.models.set(it.m, b = new Model(it.m, this.group, it)); if (b.n >= b.cap) b.grow(b.n + 1); it.b = b; it.k = b.n; b.write(b.n++, it); } }
       for (const b of this.models.values()) { b.im.count = b.n; b.im.visible = b.n > 0; if (b.n) b.hot = true; } this.changed = true;
     } else this.changed = false;
     for (const b of this.models.values()) if (b.hot) { b.hot = false; for (const [a, z] of [[b.mx, 16], [b.at, 3], [b.ad, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, b.n * z); a.needsUpdate = true; } }
