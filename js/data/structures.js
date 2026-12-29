@@ -30,6 +30,7 @@ S('bear_trap', 'Bẫy Kẹp', 'defense', 'trap', 'beartrap_open', [1.2, 1.2], .4
 S('ballista', 'Tháp Nỏ', 'defense', 'turret', 'ballista_base', [1.8, 1.8], 2.6, 300, { log: 6, iron: 3, rope: 2 }, 'Tự bắn quái trong 15 mét.', { turret: { dmg: 20, cd: 1.3, range: 15, proj: 'arrow', head: 'ballista_head' } });
 S('fire_totem', 'Trụ Lửa', 'defense', 'turret', 'fire_totem', [1.4, 1.4], 2.8, 320, { stone: 10, fire_crystal: 2, iron: 2 }, 'Phun cầu lửa gây cháy lan.', { light: { r: 7, color: 0xff6a2a, y: 2.4 }, turret: { dmg: 26, cd: 2.2, range: 12, proj: 'fireball' } });
 S('frost_totem', 'Trụ Băng', 'defense', 'aura', 'frost_totem', [1.4, 1.4], 2.8, 320, { stone: 10, ice_crystal: 3 }, 'Làm chậm mọi kẻ địch ở gần.', { light: { r: 6, color: 0x7fd0ff, y: 2.4 }, aura: { r: 7, slow: .45, dmg: 2 } });
+S('zap_totem', 'Trụ Sét', 'defense', 'turret', 'zap_totem', [1.4, 1.4], 2.8, 320, { stone: 10, iron: 3, feather: 6 }, 'Phóng tia sét nhảy qua nhiều kẻ địch, mạnh hẳn lên khi trời giông bão.', { light: { r: 6, color: 0xd8e8ff, y: 2.4 }, turret: { dmg: 18, cd: 1.8, range: 13, proj: 'bolt' } });
 S('plot', 'Luống Đất', 'farm', 'farm', 'plot_dirt', [2, 2], .15, 60, { stick: 2, fiber: 2 }, 'Gieo hạt vào đây. Dùng cuốc đất thì không tốn nguyên liệu.', { blocks: false, use: 'Chăm luống' });
 S('scarecrow', 'Bù Nhìn', 'farm', 'aura', 'scarecrow', [.8, .8], 2.4, 90, { stick: 4, fiber: 8, pumpkin: 1 }, 'Cây trồng quanh đây lớn nhanh hơn 20% và ít bị sâu phá hơn.', { aura: { r: 9, growth: .2 } });
 S('well', 'Giếng Nước', 'farm', 'well', 'well', [2.2, 2.2], 2.6, 300, { stone: 14, plank: 4, rope: 2 }, 'Nước sạch mọi lúc. Tự tưới luống đất trong 7 mét mỗi sáng.', { aura: { r: 7 }, use: 'Uống nước' });
@@ -43,8 +44,8 @@ S('rug', 'Thảm', 'deco', 'floor', 'rug_a', [3, 2], .08, 40, { cloth: 2 }, 'Ấ
 S('shelf', 'Kệ Sách', 'deco', 'deco', 'shelf_books', [2, .7], 1.8, 80, { plank: 5 }, 'Vài cuốn sách cũ. Tăng 5% kinh nghiệm khi ở gần căn cứ.', { aura: { r: 12, xp: .05 } });
 S('banner', 'Cờ Hiệu', 'deco', 'deco', 'banner_post', [.6, .6], 3, 60, { stick: 3, cloth: 1 }, 'Đánh dấu lãnh địa, hiện trên bản đồ.', { mapIcon: true });
 S('flowerpot', 'Chậu Hoa', 'deco', 'deco', 'pot_flower', [.7, .7], .9, 30, { stone: 2, fiber: 2 }, 'Ong rất thích.', { flower: 2 });
-S('statue', 'Tượng Đá Cổ', 'deco', 'deco', 'statue_head', [2.4, 2], 3.4, 500, { stone: 24 }, 'Nó hơi giống ngươi.', {});
-S('jack', 'Đèn Bí Ngô', 'deco', 'light', 'pumpkin_jack', [1.2, 1.2], 1, 40, { pumpkin: 1, resin: 1 }, 'Cười suốt đêm. Quái nhỏ sợ không dám lại gần.', { light: { r: 6, color: 0xffa030, y: .8 } });
+S('statue', 'Tượng Đá Cổ', 'deco', 'deco', 'statue_head', [2.4, 2], 3.4, 150, { stone: 10 }, 'Nó hơi giống ngươi.', {});
+S('jack', 'Đèn Bí Ngô', 'deco', 'light', 'pumpkin_jack', [1.2, 1.2], 1, 40, { pumpkin: 1, resin: 1 }, 'Cười suốt đêm, sáng ấm một góc nhỏ.', { light: { r: 6, color: 0xffa030, y: .8 } });
 S('wall_plank', 'Vách Ván', 'home', 'wall', 'plank_wall', [2, .3], 2.5, 300, { plank: 4 }, 'Vách nhà bằng ván, đặt trên mép sàn.', { snap: true, post: 'plank_post', house: true, wood: true, slope: .6, pack: 'house' });
 S('wall_plank_window', 'Vách Cửa Sổ', 'home', 'wall', 'plank_wall_window', [2, .3], 2.5, 240, { plank: 4, stick: 2 }, 'Vách có ô cửa sổ.', { snap: true, post: 'plank_post', house: true, wood: true, slope: .6, pack: 'house' });
 S('door_plank', 'Cửa Ván', 'home', 'gate', 'plank_door', [2, .3], 2.5, 260, { plank: 5, rope: 1 }, 'Cửa đôi tự mở khi người nhà lại gần, quái phải phá mới vào được.', { snap: true, post: 'plank_post', house: true, wood: true, slope: .6, pack: 'house' });

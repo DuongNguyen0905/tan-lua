@@ -80,10 +80,15 @@ const props = G.register({
   pick(p, by) { if (!this.canPick(p)) return false; p.fruit = G.time.day + 2; this.shake(p, .8); G.audio.play('gather', { x: p.x, z: p.z }); G.fx.emit('leaf', p.x, p.y + 2.4, p.z, { n: 10, spread: 1.2 }); for (const [id, a, b] of p.def.pick) G.drops.spawn(id, randInt(a, b), p.x + (by.x - p.x) * .7, p.z + (by.z - p.z) * .7); return true; },
   add(id, x, z, o = {}) { if (!this.S || !PROPS[id]) return null; const p = this.S.make(id, x, z, { ...o, dyn: true }); if (this.S.L.terrain && p.r) this.S.foot(this.S.L.terrain, p); return p; },
   remove(p) { p.alive = false; p.back = -1; if (p.dyn) p.gone = true; if (p.stump) { this.remove(p.stump); p.stump = null; } this.S.show(p); },
-  /** Dọn cỏ hoa, gốc cây quanh chỗ dựng nhà. */
-  clearArea(x, z, r) { for (const p of this.near(x, z, r, []).filter((p) => p.def.tool === 'hand' || p.id === 'stump')) { if (p.of) { p.of.back = -1; p.of.stump = null; } this.remove(p); } },
+  /** Dọn cỏ hoa, gốc cây quanh chỗ dựng nhà; truyền hx/hz (nửa cạnh, theo yaw) để dọn đúng hình chữ nhật thay vì vòng tròn r (hụt góc). */
+  clearArea(x, z, r, hx, hz, yaw = 0) {
+    const list = this.near(x, z, r, []).filter((p) => p.def.tool === 'hand' || p.id === 'stump');
+    if (hx == null) { for (const p of list) { if (p.of) { p.of.back = -1; p.of.stump = null; } this.remove(p); } return; }
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    for (const p of list) { const dx = p.x - x, dz = p.z - z, a = dx * c - dz * s, b = dx * s + dz * c; if (Math.abs(a) > hx + .5 || Math.abs(b) > hz + .5) continue; if (p.of) { p.of.back = -1; p.of.stump = null; } this.remove(p); }
+  },
   highlight(p) { this.hi = p; },
-  regrow() { const S = this.S; if (!S) return; const day = G.time.day; for (const p of S.list) { if (p.gd) S.age(p); if (p.alive || p.gone || p.back <= 0 || p.back > day || p.fall) continue; if (p.r > 0 && (G.build?.near?.(p.x, p.z, p.r + 1.2)?.length || S.L.col.query(p.x, p.z, p.r, []) > (p.stump ? 1 : 0))) { p.back = day + 1; continue; } if (p.stump) { p.stump.gone = true; p.stump.alive = false; S.show(p.stump); p.stump = null; } p.alive = true; p.hp = p.def.hp; p.q = null; p.dis = 0; p.g = .15; p.up = 1; S.anim.add(p); S.show(p); } },
+  regrow() { const S = this.S; if (!S) return; const day = G.time.day; for (const p of S.list) { if (p.gd) S.age(p); if (p.alive || p.gone || p.back <= 0 || p.back > day || p.fall) continue; if (p.r > 0 ? (G.build?.near?.(p.x, p.z, p.r + 1.2)?.length || S.L.col.query(p.x, p.z, p.r, []) > (p.stump ? 1 : 0)) : G.build?.covers?.(p.x, p.z)) { p.back = day + 1; continue; } if (p.stump) { p.stump.gone = true; p.stump.alive = false; S.show(p.stump); p.stump = null; } p.alive = true; p.hp = p.def.hp; p.q = null; p.dis = 0; p.g = .15; p.up = 1; S.anim.add(p); S.show(p); } },
   nightly(on) { const S = this.S; if (!S || S.night === on) return; S.night = on; for (const p of S.list) if (p.def.nightOnly) S.show(p); },
   update(dt) {
     const S = this.S; if (!S) return; if ((this.t = (this.t ?? 0) - dt) <= 0) { this.t = 6; this.nightly(G.time.isNight); for (const p of S.list) if (p.gd) S.age(p); }

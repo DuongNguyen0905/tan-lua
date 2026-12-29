@@ -7,7 +7,9 @@ const PARS = 'attribute vec4 iOff; attribute float aT; uniform sampler2D tH, tMi
 const PROJ = /* glsl */`
 vec2 q = uFocus.xz + mod(iOff.xy * uArea - uFocus.xz + uArea * .5, uArea) - uArea * .5; vec2 uv = (q - uMap.xy + .5) * uMap.z; vec4 mx = texture2D(tMix, uv); float den = mx.b;
 float patchN = texture2D(tNoise, q * .024).g; den *= .45 + 1.1 * smoothstep(.34, .60, patchN); float e = distance(q, uFocus.xz) / (uArea * .5), keep = step(iOff.z, den) * smoothstep(1., .86, e) * step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.);
-float hS = keep * (.55 + .75 * iOff.w) * (.75 + .55 * patchN) * mix(.65, 1., smoothstep(.1, .8, mx.b)); float a = iOff.w * 43.7; mat2 rt = mat2(cos(a), sin(a), -sin(a), cos(a));
+float hS = keep * (.55 + .75 * iOff.w) * (.75 + .55 * patchN) * mix(.65, 1., smoothstep(.1, .8, mx.b));
+// xoay bụi cỏ lệch theo hướng máy quay (±1.4 rad ngẫu nhiên) thay vì góc ngẫu nhiên thuần, để FrontSide không bị ẩn nửa số bụi khi xoay camera
+float camA = atan(cameraPosition.x - q.x, cameraPosition.z - q.y), a = camA + (iOff.w - .5) * 2.8; mat2 rt = mat2(cos(a), sin(a), -sin(a), cos(a));
 vec3 b = transformed; b.xz = rt * b.xz * (.6 + .4 * hS) * step(.01, hS); b.y *= hS; float gy = texture2D(tH, uv).r; vec4 wPos = vec4(q.x + b.x, gy + b.y, q.y + b.z, 1.);
 vec3 w = windAt(vec3(q.x, gy, q.y), iOff.w) * aT * aT * hS * 1.15; vec2 ps = vec2(0.); for (int i = 0; i < 4; i++) { vec2 d = q - uPush[i].xz; float l = length(d), r = uPush[i].w; if (r > 0. && l < r) ps += d / max(l, .05) * (1. - l / r) * .75; }
 w.xz += ps * aT * hS; w.y -= dot(w.xz, w.xz) * .55 * aT; wPos.xyz += w; vWPos = wPos.xyz; vT = aT; vR = iOff.w; vH = smoothstep(.35, 1.05, hS); vG = texture2D(tCol, uv).rgb; vTip = texture2D(tTip, (q - uMap.xy) / uMap.w).rgb;
