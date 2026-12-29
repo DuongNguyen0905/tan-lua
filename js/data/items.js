@@ -42,7 +42,6 @@ I('deep_eye', 'Mắt Đầm Sâu', 'res', 'i_deep_eye', 'Nó vẫn nhìn theo ng
 I('frost_heart', 'Tim Băng', 'res', 'i_frost_heart', 'Trái tim của Yeti Cổ Đại, lạnh đến rát tay.', { tier: 4, value: 150, stack: 9 });
 I('dragon_scale', 'Vảy Hoả Long', 'res', 'i_dragon_scale', 'Lửa không để lại vết xước nào trên nó.', { tier: 4, value: 150, stack: 9 });
 I('coin', 'Xu Cổ', 'misc', 'i_coin', 'Tiền của một vương quốc đã quên tên. Thương nhân vẫn nhận.', { stack: 999 });
-I('bone_key', 'Chìa Khoá Xương', 'misc', 'i_key', 'Mở cửa phòng khoá trong hầm ngục.', { tier: 1, stack: 9 });
 I('map_scrap', 'Mảnh Bản Đồ', 'misc', 'i_map', 'Dùng để hé lộ một địa điểm chưa biết.', { tier: 1, value: 15, stack: 20, use: 'reveal' });
 
 // ---------- Thức ăn thô ----------

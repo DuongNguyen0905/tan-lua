@@ -35,7 +35,7 @@ const inv = G.register({
   takeAt(r, n = 1) { const s = this.at(r); if (!s) return false; if ((s.n -= n) <= 0) this.put(r, null); this.changed(typeof r === 'string'); return true; },
   select(i) { i = ((i % HOT) + HOT) % HOT; if (i === this.active) return; this.active = i; G.bus.emit('inv:select', { i }); G.bus.emit('inv:change', {}); },
   /** Dùng một ô: ăn uống, mặc vào, hoặc cầm lên tay. */
-  use(r) { const s = this.at(r), d = s && ITEMS[s.id]; if (!d) return false; if (typeof r === 'string') return this.unequip(r); if (d.food || d.cat === 'potion' || d.cat === 'dish' || d.charges) return G.survival?.eat?.(r) ?? false; if (EQ[d.cat]) return this.equipItem(r); if (d.use) { G.bus.emit('item:use', { id: s.id, ref: r }); return true; } if (typeof r === 'number') { if (r < HOT) this.select(r); else this.move(r, this.active); return true; } return false; },
+  use(r) { const s = this.at(r), d = s && ITEMS[s.id]; if (!d) return false; if (typeof r === 'string') return this.unequip(r); if (d.food || d.cat === 'potion' || d.cat === 'dish' || d.charges) return G.survival?.eat?.(r) ?? false; if (EQ[d.cat]) return this.equipItem(r); if (d.use || d.crop || d.plant) { G.bus.emit('item:use', { id: s.id, ref: r }); return true; } if (typeof r === 'number') { if (r < HOT) this.select(r); else this.move(r, this.active); return true; } return false; },
   /** Chuyển đồ giữa hai ô bất kỳ (gộp nếu cùng loại, không thì tráo). n: chỉ chuyển một phần. */
   move(a, b, n) {
     const A = this.at(a), B = this.at(b); if (!A || (typeof a === typeof b && typeof a !== 'object' && a === b)) return false; if (!this.fits(b, A)) return false; const eq = typeof a === 'string' || typeof b === 'string';

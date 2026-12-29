@@ -40,8 +40,9 @@ const EXTRA = [
   ['log', 'gather', 'Đào gốc cây', 'Giữ E vào gốc cây sau khi đốn', '1'], ['stick', 'gather', 'Đào gốc cây', 'Giữ E vào gốc cây sau khi đốn', '1–2'], ['resin', 'gather', 'Đào gốc cây', 'Giữ E vào gốc cây sau khi đốn', '1', { p: .3 }], ['sapling', 'gather', 'Đào gốc cây', 'Giữ E vào gốc cây sau khi đốn', '1', { p: .4 }], // js/world/props.js:72
   ['egg', 'pet', 'Gà Rừng đã thuần', 'Mỗi sáng đẻ trứng', '1'], ['milk', 'pet', 'Bò Sữa đã thuần', 'Mỗi sáng cho sữa', '1'], ['wool', 'pet', 'Alpaca đã thuần', 'Mỗi sáng cho lông', '1'], ['fish', 'pet', 'Cánh Cụt đã thuần', 'Mỗi sáng bắt cá', '1'], // js/entities/pets.js:15
   ['honey', 'build', 'Tổ Ong Gỗ', 'Mỗi sáng 1–4 mật, nhiều hoa quanh tổ thì nhiều hơn', '1–4'], // js/systems/build.js:18
+  ['sau', 'gather', 'Bắt sâu hại', 'Nhổ sâu khỏi cây trồng đang bị sâu bệnh', '1–2'], // js/systems/farm.js:26
   ['map_scrap', 'fish', 'Vớt được khi câu', 'Mọi chỗ câu, Bến Câu Cũ và Xác Tàu dễ hơn', '1', { p: .02 }], ['coin', 'fish', 'Vớt được khi câu', 'Mọi chỗ câu', '1', { p: .02 }], ['charm_luck', 'fish', 'Vớt được khi câu', 'Mọi chỗ câu', '1', { p: .02 }], ['bomb', 'fish', 'Vớt được khi câu', 'Mọi chỗ câu', '1', { p: .002 }], // js/systems/fishing.js:17
-  ['star_ore', 'event', 'Sao băng rơi', 'Ban đêm, đập Tảng Sao Băng bằng Cuốc Chim Sắt', '2–4', { ease: 1 }], ['antler', 'event', 'Hươu Vàng', 'Ban ngày từ ngày 2, đuổi kịp và hạ nó', '2', { ease: 1 }], // js/systems/events.js:9,17
+  ['antler', 'event', 'Hươu Vàng', 'Ban ngày từ ngày 2, đuổi kịp và hạ nó', '2', { ease: 1 }], // js/systems/events.js:17
   ['ember', 'event', 'Hồn Trẻ Lạc', 'Ban đêm từ ngày 2, dẫn về chỗ có lửa', '2', { ease: 1 }], ['ember', 'event', 'Trăng Máu', 'Giữ Lò Sưởi qua đêm Trăng Máu', '2+', { ease: 1, raid: 1 }], ['ember', 'chest', 'Rương trùm hầm', 'Hạ trùm ở tầng cuối mỗi hầm', '3', { ease: 2 }], ['star_ore', 'chest', 'Rương trùm hầm', 'Hạ trùm ở tầng cuối mỗi hầm', '2', { ease: 2 }], // events.js:15, raids.js:18, depths.js:39
   ['fire_crystal', 'chest', 'Rương Tổ Rồng Con', 'Đất Tro', '2', { once: 1 }], ['coin', 'event', 'Sao Chổi', 'Ban đêm từ ngày 6, ước được giàu', '35', { ease: 1 }], ['coin', 'quest', 'Bảng treo thưởng', 'Làng Bỏ Hoang, mỗi sáng 3 việc', '', { ease: 2 }], ['coin', 'shop', 'Bán đồ cho thương nhân', 'Lấy 40% giá trị món', '', { ease: 3 }], // landmarks.js:49, events.js:23, merchant.js
   ['arrow', 'event', 'Thiên phú Nhặt Tên', 'Mũi tên trúng đích có thể rơi lại', '1', { p: .6, ease: 2 }], // player.js:106
@@ -63,7 +64,7 @@ function build() {
   const inDg = {}; for (const T of Object.values(THEMES)) for (const p of T.props) (inDg[p] ??= []).push(T.name);
   for (const P of Object.values(PROPS)) {
     if (P.deco) continue; const W = (at[P.id] ?? []).sort((a, b) => b[1] - a[1]), dens = W.reduce((s, w) => s + w[1], 0) + (inDg[P.id]?.length ?? 0) * .5;
-    const w = [list(W.map((q) => BN(q[0]))), inDg[P.id] && 'trong hầm', P.id === 'stump' && 'gốc cây sau khi đốn', P.id === 'ore_star' && 'chỗ sao băng rơi'].filter(Boolean).join(', ');
+    const w = [list(W.map((q) => BN(q[0]))), inDg[P.id] && 'hầm: ' + list(inDg[P.id], 2), P.id === 'stump' && 'gốc cây sau khi đốn', P.id === 'ore_star' && 'chỗ sao băng rơi, ban đêm'].filter(Boolean).join(', ');
     const note = [P.nightOnly && 'chỉ hiện ban đêm', P.tool === 'pick' && P.tier >= 2 && 'cần Cuốc Chim Sắt', P.tool === 'pick' && P.tier === 1 && 'cần cuốc chim', P.guard && 'có ong canh'].filter(Boolean).join(', ');
     for (const [id, a, b, c] of P.drops) { const y = c * (a + b) / 2 * dens; add(id, { k: 'gather', ic: TOOL[P.tool] ?? 'gather', t: `${VERB[P.tool] ?? 'Khai thác'} ${P.name}`, w, x: note, n: rng(a, b), p: c, night: P.nightOnly, e: P.id === 'ore_star' ? 1 : y >= 2 ? (P.nightOnly ? 2 : 3) : y >= .3 ? 2 : 1 }); }
     for (const [id, a, b] of P.pick ?? []) add(id, { k: 'gather', ic: 'hand', t: `Hái ${P.name}`, w, x: 'không cần đốn, quả mọc lại sau 2 ngày', n: rng(a, b), e: 3 });

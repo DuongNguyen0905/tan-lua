@@ -64,7 +64,7 @@ export class Terrain {
     this.dirty = true;
   }
   /** Dọn cỏ dưới công trình (hình chữ nhật xoay, nửa cạnh hx hz); on=false trả cỏ lại. */
-  cut(x, z, hx, hz, yaw, on) { const L = this.level, n = L.n, d = this.mix, c = Math.cos(yaw), s = Math.sin(yaw), mA = Math.abs(c) * .5 + Math.abs(s) * .5, R = Math.hypot(hx, hz) + mA + .1, i0 = Math.max(0, Math.floor(x - R - L.x0)), i1 = Math.min(n - 1, Math.ceil(x + R - L.x0)), j0 = Math.max(0, Math.floor(z - R - L.z0)), j1 = Math.min(n - 1, Math.ceil(z + R - L.z0)); let m = 0;
+  cut(x, z, hx, hz, yaw, on) { const L = this.level, n = L.n, d = this.mix, c = Math.cos(yaw), s = Math.sin(yaw), mA = Math.abs(c * s) * .65 + .05, R = Math.hypot(hx, hz) + mA + .1, i0 = Math.max(0, Math.floor(x - R - L.x0)), i1 = Math.min(n - 1, Math.ceil(x + R - L.x0)), j0 = Math.max(0, Math.floor(z - R - L.z0)), j1 = Math.min(n - 1, Math.ceil(z + R - L.z0)); let m = 0;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const dx = i + L.x0 - x, dz = j + L.z0 - z, a = dx * c - dz * s, b = dx * s + dz * c; if (Math.abs(a) > hx + mA || Math.abs(b) > hz + mA) continue; const k = j * n + i; this.cutN[k] = on ? Math.min(255, this.cutN[k] + 1) : Math.max(0, this.cutN[k] - 1); d[k * 4 + 2] = this.cutN[k] ? 0 : this.den[k]; m++; } if (m) this.dirty = true; return m; }
   update() { if (this.dirty) { this.dirty = false; this.tMix.needsUpdate = true; } }
   dispose() { this.group.traverse((o) => o.geometry?.dispose()); this.mat.dispose(); for (const t of [this.tCol, this.tMix, this.tCliff, this.tPath, this.tTip, this.tWat, this.tH]) t.dispose(); this.group.removeFromParent(); }
