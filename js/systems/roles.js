@@ -37,8 +37,8 @@ const R = G.register({
     this.role = id; this.clear(); this.apply(); const d = ROLES[id];
     G.fx.emit('levelup', p.x, p.y + 1.6, p.z, { n: 40 }); G.fx.ring(p.x, p.z, 4); G.audio.play('perk'); G.ui.banner(d.name, d.trait, { color: d.color }); G.bus.emit('role', { id }); return true;
   },
-  /** Lần đầu: dùng Tinh Hoa. */
-  promote(id) { return !this.role && this.change(id, 'essence'); },
+  /** Lần đầu: dùng Tinh Hoa, không có thì dùng Sớ Biến Hoá. */
+  promote(id) { return !this.role && this.change(id, G.inv.has('essence') ? 'essence' : 'scroll_morph'); },
   /** Đã có vai trò: dùng Sớ Biến Hoá để sang vai trò khác cùng dòng. */
   swap(id) { return !!this.role && this.change(id, 'scroll_morph'); },
 

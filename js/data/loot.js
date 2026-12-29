@@ -9,7 +9,7 @@ export const LOOT = {
 };
 // Thương nhân: [vật phẩm, giá, số lượng tối đa, từ ngày]. Bán cho thương nhân được 40% value (ít nhất 1 xu mỗi 2 món).
 export const TRADES = [
-  ['scroll_morph', 600, 1, 10],
+  ['scroll_morph', 450, 1, 10],
   ['seed_rice', 4, 10, 1], ['seed_tomato', 4, 10, 1], ['seed_corn', 4, 10, 1], ['seed_pumpkin', 5, 8, 1], ['seed_melon', 5, 8, 1], ['sapling', 5, 6, 1], ['torch', 4, 6, 1], ['bandage', 7, 6, 1], ['arrow', 1, 60, 1], ['rope', 5, 8, 1], ['resin', 4, 12, 1], ['wool', 7, 8, 1], ['egg', 4, 8, 1], ['honey', 9, 5, 2],
   ['iron', 16, 8, 2], ['leather', 13, 6, 2], ['potion_heal', 34, 3, 2], ['potion_mana', 24, 3, 2], ['potion_warm', 18, 3, 2], ['potion_cool', 18, 3, 3], ['antidote', 16, 4, 2], ['bomb', 14, 6, 2], ['map_scrap', 22, 3, 2], ['lantern', 45, 1, 2], ['crossbow', 60, 1, 2], ['hat_nonla', 14, 1, 1], ['hat_pumpkin', 40, 1, 3],
   ['ember', 48, 2, 4], ['star_ore', 36, 4, 5], ['phoenix', 190, 1, 4], ['charm_wind', 130, 1, 5], ['charm_life', 130, 1, 6], ['rune_ice', 110, 1, 4], ['rune_root', 110, 1, 5], ['rune_zap', 130, 1, 6], ['greatsword', 160, 1, 6],

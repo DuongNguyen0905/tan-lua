@@ -1,15 +1,9 @@
 // Dựng trọn gói nhân vật: khung người + mảnh ghép, thú, quái, ảnh vẽ chung. Trả về {json, atlas, report}.
 import * as THREE from 'three';
 import { Bytes, D2R, FPS, MON, M4, R4, Rig, Src, V3, bakeAO, bytesToB64, encodeMesh, gap, gather, loadImg, mapData, pickJoints, putClip, putRig, sample, skinBox, smooth, soup, urlOf } from './bake.js';
-import { BEASTS, HUMAN, PAINT, PARTS } from './defs.js';
+import { BEASTS, HUMAN, PARTS } from './defs.js';
 const srgb = (c) => c.convertLinearToSRGB();
 function texel(t, u, v) { u -= Math.floor(u); v -= Math.floor(v); if (t.flip) v = 1 - v; const x = Math.min(t.w - 1, u * t.w | 0), y = Math.min(t.h - 1, v * t.h | 0), k = (y * t.w + x) * 4; return [t.d[k] / 255, t.d[k + 1] / 255, t.d[k + 2] / 255]; }
-const HSL = new THREE.Color(), H = {};
-/** Đổi màu một điểm theo nhóm ô của bảng màu KayKit (xem PAINT trong defs.js). */
-function paint(P, c) {
-  HSL.setRGB(c.r, c.g, c.b).getHSL(H); const h = H.h * 360, skin = h > 14 && h < 40 && H.s > .45 && H.l > .56, g = skin ? P.skin : H.s < .2 ? P.steel : h > 14 && h < 40 ? P.leather : P.cloth;
-  if (g) { HSL.setHSL(g[0] / 360, g[1], Math.min(.94, g[2] + H.l * g[3])); c.r = HSL.r; c.g = HSL.g; c.b = HSL.b; } return c;
-}
 const similarity = (k, ry, dx = 0, dy = 0, dz = 0) => M4().makeTranslation(dx, dy, dz).multiply(M4().makeRotationY(ry * D2R)).multiply(M4().makeScale(k, k, k));
 export async function bakeAll(only) {
   const w = new Bytes(4 << 20), out = { v: 1, rigs: {}, parts: {} }, rep = { log: [], size: {} }, want = (id) => !only || new RegExp(only).test(id);
@@ -23,7 +17,7 @@ async function human(w, out, rep) {
   for (const n of HUMAN.clips) { const C = sample(src, rig, n), e = putClip(w, rig, C, R); meta.c[n] = [+C.dur.toFixed(4), C.n, e.at, e.m, gap(C.F) < .12 ? 1 : 0]; } rep.size.human_clips = w.p - p0;
   src.start('Idle'); src.at(0); const idle = rig.local(src), pal = rig.palette(idle), box = new THREE.Box3(); out.rigs.human = meta; const p1 = w.p;
   const cols = (mt, u, c) => { if (mt.name === 'Glow') return { r: 1, g: .93, b: .35, glow: 1 }; const t = texel(mapData(mt.map), u[0], u[1]); return { r: t[0], g: t[1], b: t[2] }; };
-  for (const [slot, L] of Object.entries(PARTS)) for (const [id, d] of Object.entries(L)) { const s = await Src.load(d.src), re = new RegExp(d.re), JJ = { list: J.list, idx: J.idx }, rg = new Rig(s, JJ, M4()), o = gather(s, rg, soup(), (m) => re.test(m.name), d.paint ? (...a) => { const c = cols(...a); return c.glow ? c : paint(PAINT[d.paint], c); } : cols), occ = gather(s, rg, soup(), (m) => m.isSkinnedMesh && !re.test(m.name), cols); bakeAO(o, .75, [occ]); if (slot === 'body') skinBox(o, pal, box); out.parts[slot + ':' + id] = encodeMesh(w, o); }
+  for (const [slot, L] of Object.entries(PARTS)) for (const [id, d] of Object.entries(L)) { const s = await Src.load(d.src), re = new RegExp(d.re), JJ = { list: J.list, idx: J.idx }, rg = new Rig(s, JJ, M4()), o = gather(s, rg, soup(), (m) => re.test(m.name), cols), occ = gather(s, rg, soup(), (m) => m.isSkinnedMesh && !re.test(m.name), cols); bakeAO(o, .75, [occ]); if (slot === 'body') skinBox(o, pal, box); out.parts[slot + ':' + id] = encodeMesh(w, o); }
   meta.box = [R4(box.min.toArray()), R4(box.max.toArray())]; rep.size.human_parts = w.p - p1;
 }
 const ATLAS = { W: 2048, H: 1024 };

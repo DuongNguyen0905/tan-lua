@@ -1,5 +1,11 @@
-// BẢNG MÀU GIÁP đổi ngay lúc chạy: mỗi nhóm [sắc độ, độ đậm, sáng gốc, hệ số sáng]. Mảnh 'knight~pd' là mảnh knight tô theo bảng pd.
+// BẢNG MÀU GIÁP đổi ngay lúc chạy: mỗi nhóm [sắc độ, độ đậm, sáng gốc, hệ số sáng]. Mảnh 'knight~pd' là mảnh knight tô theo bảng pd; mọi bộ giáp ngoài lớp gốc đều tô lúc chạy, không nướng riêng.
 export const PAINTS = {
+  ks: { steel: [205, .24, .10, .80], cloth: [188, .70, .06, .80], leather: [212, .28, .05, .70] },
+  hk: { steel: [266, .14, .03, .34], cloth: [352, .86, .05, .76], leather: [280, .14, .03, .36] },
+  tk: { steel: [44, .34, .56, .58], cloth: [43, .92, .14, .92], leather: [36, .56, .22, .80] },
+  th: { steel: [172, .26, .10, .72], cloth: [162, .58, .06, .74], leather: [190, .28, .06, .66] },
+  tl: { steel: [112, .72, .08, .56], cloth: [278, .46, .04, .40], leather: [112, .66, .05, .50], skin: [88, .14, .30, .68] },
+  tq: { steel: [48, .30, .62, .52], cloth: [212, .70, .24, .84], leather: [42, .66, .28, .80] },
   bk: { steel: [0, .10, .05, .45], cloth: [8, .85, .06, .70], leather: [10, .50, .05, .50] },
   wk: { steel: [45, .55, .35, .70], cloth: [35, .75, .20, .80], leather: [30, .45, .15, .70] },
   dg: { steel: [270, .20, .02, .30], cloth: [265, .75, .06, .60], leather: [260, .20, .03, .30] },
