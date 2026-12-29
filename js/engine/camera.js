@@ -3,14 +3,16 @@ import * as THREE from 'three';
 import { G } from '../core/g.js';
 import { clamp, damp, dampAngle, easeInOut, lerp } from '../core/util.js';
 const v = new THREE.Vector3(), v2 = new THREE.Vector3(), R = new THREE.Raycaster();
+const ZL = [.6, .8, 1, 1.22, 1.45], PEEK = 17;
 const cam = G.register({
-  id: 'cam', yaw: 0, yawT: 0, pitch: .87, dist: 27, distT: 27, zoomK: 1, focus: new THREE.Vector3(), look: new THREE.Vector3(), focusV: .5, target: null, sh: 0, shD: 1, kx: 0, kz: 0, cineS: null,
+  id: 'cam', yaw: 0, yawT: 0, pitch: .87, dist: 27, distT: 27, zoomK: 1, pk: { x: 0, z: 0 }, focus: new THREE.Vector3(), look: new THREE.Vector3(), focusV: .5, target: null, sh: 0, shD: 1, kx: 0, kz: 0, cineS: null,
   get forwardYaw() { return this.yaw + Math.PI; },
   init() { G.bus.on('resize', () => {}); },
-  newGame() { this.yaw = this.yawT = 0; this.zoomK = 1; this.cineS = null; this.sh = 0; }, start() { this.target = G.player; this.snap(); }, levelIn() { this.snap(); },
+  newGame() { this.yaw = this.yawT = 0; this.zoomK = ZL[this.lv()]; this.pk.x = this.pk.z = 0; this.cineS = null; this.sh = 0; }, start() { this.target = G.player; this.snap(); }, levelIn() { this.snap(); },
   follow(o) { this.target = o; }, snap() { const t = this.target ?? G.player; if (t) { this.focus.set(t.x, t.y ?? 0, t.z); this.look.set(0, 0, 0); } },
   shake(a = .3, dur = .3) { if (!G.settings.shake) return; if (a >= this.sh) { this.sh = a; this.shD = dur; } }, kick(x, z) { this.kx += x; this.kz += z; },
-  rotate(d) { this.yawT += d * Math.PI / 4; }, zoom(d) { this.zoomK = clamp(this.zoomK * (1 + d * .1), .55, 1.35); },
+  rotate(d) { this.yawT += d * Math.PI / 4; }, /** 5 mức góc nhìn: 1 gần nhất, 3 là mức cũ, 5 xa và cao nhất. */
+  lv() { return clamp(Math.round(G.settings.zoomLv ?? 3), 1, 5) - 1; }, zoom(d, abs) { const n = abs ? clamp(abs, 1, 5) : clamp(this.lv() + 1 + Math.sign(d), 1, 5); G.setSetting('zoomLv', n); this.zoomK = ZL[n - 1]; G.ui?.toast?.(`Góc nhìn ${n}/5`, { icon: 'camera' }); },
   /** Cảnh phim: bay tới điểm, dừng, rồi trả về người chơi. */
   cine(o) { return new Promise((ok) => { this.cineS = { ...o, t: 0, dur: o.dur ?? 1.2, hold: o.hold ?? 1.5, back: o.back ?? 1, from: this.focus.clone(), d0: this.dist, ok }; G.input.cineLock = true; }); },
   base() { const a = G.gfx.camera.aspect, need = 6.8 / (Math.tan(G.gfx.camera.fov * Math.PI / 360) * a); return Math.max(G.world?.indoor ? 24 : 27, Math.min(need, G.gfx.q.dist ?? 44)) * this.zoomK; },
@@ -22,7 +24,8 @@ const cam = G.register({
       if (s.t >= s.dur + s.hold + s.back) { this.cineS = null; G.input.cineLock = false; s.ok(); }
     } else if (t) {
       const aim = G.input.aim, mv = Math.hypot(t.vx ?? 0, t.vz ?? 0); let lx = (t.vx ?? 0) * .22, lz = (t.vz ?? 0) * .22; if (aim.on && G.input.device === 'mouse' && G.state === 'play') { lx += clamp((aim.x - t.x) * .13, -2.4, 2.4); lz += clamp((aim.z - t.z) * .13, -2.4, 2.4); }
-      this.look.x = damp(this.look.x, lx, 2.6, rdt); this.look.z = damp(this.look.z, lz, 2.6, rdt); this.focus.x = damp(this.focus.x, t.x + this.look.x, 9, rdt); this.focus.z = damp(this.focus.z, t.z + this.look.z, 9, rdt); this.focus.y = damp(this.focus.y, t.y ?? 0, 5, rdt); this.dist = damp(this.dist, dist + mv * .12, 3.5, rdt);
+      this.look.x = damp(this.look.x, lx, 2.6, rdt); this.look.z = damp(this.look.z, lz, 2.6, rdt); const pk = G.input.peek; let qx = 0, qz = 0; if (pk && G.state === 'play' && !G.paused) { const S = Math.min(G.gfx.size.w, G.gfx.size.h) * .38, l = Math.hypot(pk.x, pk.y), m = Math.min(1, l / S) * PEEK * Math.max(.7, this.zoomK); if (l > 4) { const sx = pk.x / l, sy = -pk.y / l, a = this.yaw; qx = (Math.cos(a) * sx - Math.sin(a) * sy) * m; qz = (-Math.sin(a) * sx - Math.cos(a) * sy) * m; } } this.pk.x = damp(this.pk.x, qx, qx || qz ? 7 : 4, rdt); this.pk.z = damp(this.pk.z, qz, qx || qz ? 7 : 4, rdt);
+      this.focus.x = damp(this.focus.x, t.x + this.look.x + this.pk.x, 9, rdt); this.focus.z = damp(this.focus.z, t.z + this.look.z + this.pk.z, 9, rdt); this.focus.y = damp(this.focus.y, t.y ?? 0, 5, rdt); this.dist = damp(this.dist, dist + mv * .12, 3.5, rdt);
     } else this.dist = damp(this.dist, dist, 3, rdt);
     if (this.over) this.over(this, rdt); // màn hình chính tự lái máy quay
     this.pitch = this.over ? this.pitch : pitch; this.sh = Math.max(0, this.sh - rdt * this.sh / Math.max(.05, this.shD) * 1.6 - rdt * .02); this.kx = damp(this.kx, 0, 12, rdt); this.kz = damp(this.kz, 0, 12, rdt); const s = this.sh, n = G.real * 34, cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);

@@ -41,7 +41,7 @@ const EXTRA = [
   ['egg', 'pet', 'Gà Rừng đã thuần', 'Mỗi sáng đẻ trứng', '1'], ['milk', 'pet', 'Bò Sữa đã thuần', 'Mỗi sáng cho sữa', '1'], ['wool', 'pet', 'Alpaca đã thuần', 'Mỗi sáng cho lông', '1'], ['fish', 'pet', 'Cánh Cụt đã thuần', 'Mỗi sáng bắt cá', '1'], // js/entities/pets.js:15
   ['honey', 'build', 'Tổ Ong Gỗ', 'Mỗi sáng 1–4 mật, nhiều hoa quanh tổ thì nhiều hơn', '1–4'], // js/systems/build.js:18
   ['sau', 'gather', 'Bắt sâu hại', 'Nhổ sâu khỏi cây trồng đang bị sâu bệnh', '1–2'], // js/systems/farm.js:26
-  ['scroll_morph', 'chest', 'Rương trùm Cổng Ẩn', 'Ba cổng chỉ thức ban đêm, ở Rừng Thu, Núi Tuyết và Đất Tro. Lần nào phá cũng có', '1', { ease: 1 }], // js/systems/portals.js
+  ['scroll_morph', 'chest', 'Rương trùm Cổng Ẩn', 'Cổng rất hiếm, thỉnh thoảng hé ra ở chỗ bất kỳ trong hầm mộ thường. Lần nào phá cũng có', '1', { ease: 1 }], // js/systems/portals.js
   ['bone_key', 'hunt', 'Quái mang ánh vàng trong hầm', 'Mỗi tầng hầm có phòng khoá sẽ có đúng 1 quái mang hào quang vàng, hạ nó để lấy chìa', '1', { ease: 2 }], // js/systems/depths.js:14,23
   ['map_scrap', 'fish', 'Vớt được khi câu', 'Mọi chỗ câu, Bến Câu Cũ và Xác Tàu dễ hơn', '1', { p: .02 }], ['coin', 'fish', 'Vớt được khi câu', 'Mọi chỗ câu', '1', { p: .02 }], ['charm_luck', 'fish', 'Vớt được khi câu', 'Mọi chỗ câu', '1', { p: .02 }], ['bomb', 'fish', 'Vớt được khi câu', 'Mọi chỗ câu', '1', { p: .002 }], // js/systems/fishing.js:17
   ['antler', 'event', 'Hươu Vàng', 'Ban ngày từ ngày 2, đuổi kịp và hạ nó', '2', { ease: 1 }], // js/systems/events.js:17
