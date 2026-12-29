@@ -5,8 +5,8 @@ import { clamp, damp } from '../core/util.js';
 import mat from './materials.js';
 import { Post } from './post.js';
 export const QUALITY = [
-  { name: 'Thấp', dpr: 1, msaa: 0, shadow: 1024, shadowType: THREE.BasicShadowMap, lights: 3, grass: .22, bloom: 4, tilt: 0, dist: 34 }, { name: 'Vừa', dpr: 1.9, msaa: 0, shadow: 1024, shadowType: THREE.BasicShadowMap, lights: 4, grass: .5, bloom: 4, tilt: 1, dist: 38 },
-  { name: 'Cao', dpr: 2.1, msaa: 4, shadow: 2048, shadowType: THREE.PCFShadowMap, lights: 6, grass: .85, bloom: 6, tilt: 1, dist: 42 }, { name: 'Rất cao', dpr: 2.4, msaa: 4, shadow: 3072, shadowType: THREE.PCFShadowMap, lights: 8, grass: 1.25, bloom: 6, tilt: 1, dist: 46 },
+  { name: 'Thấp', dpr: 1, msaa: 0, shadow: 1024, shadowType: THREE.BasicShadowMap, lights: 3, grass: .22, bloom: 4, tilt: 0, dist: 34 }, { name: 'Vừa', dpr: 1.35, msaa: 0, shadow: 1024, shadowType: THREE.BasicShadowMap, lights: 4, grass: .5, bloom: 4, tilt: 1, dist: 38 },
+  { name: 'Cao', dpr: 1.7, msaa: 4, shadow: 2048, shadowType: THREE.PCFShadowMap, lights: 6, grass: .85, bloom: 6, tilt: 1, dist: 42 }, { name: 'Rất cao', dpr: 2, msaa: 4, shadow: 3072, shadowType: THREE.PCFShadowMap, lights: 8, grass: 1.25, bloom: 6, tilt: 1, dist: 46 },
 ];
 const gfx = G.register({
   id: 'gfx', quality: 2, q: QUALITY[2], res: 1, size: { w: 1, h: 1, dpr: 1 }, stats: { calls: 0, tris: 0 },
@@ -35,9 +35,9 @@ const gfx = G.register({
   fade(to, dur = .4) { return this.post.fadeTo(to, dur); },
   /** Biên dịch shader trước khi vào màn để không giật. */
   async warm() { try { await Promise.race([this.renderer.compileAsync(this.scene, this.camera), new Promise((r) => setTimeout(r, 6000))]); } catch { /* bỏ qua */ } },
-  adapt(rdt) { // tự chỉnh theo FPS thật
-    if (this.fixed || G.state !== 'play') return; this.tA = (this.tA ?? 0) + rdt; if (this.tA < 1.3) return; this.tA = 0; const f = G.fps;
-    if (f < 42) { if (this.res > .72) { this.res = Math.max(.7, this.res - .1); this.resize(); } else if (this.auto && this.quality > 0 && f < 40) this.setQuality(this.quality - 1); }
+  adapt(rdt) { // tự chỉnh theo FPS thật: máy yếu hạ độ phân giải trước (đỡ nóng, đỡ giật), hạ mức chất lượng chỉ khi đã hạ hết cỡ mà vẫn chậm
+    if (this.fixed || G.state !== 'play') return; this.tA = (this.tA ?? 0) + rdt; if (this.tA < 1.1) return; this.tA = 0; const f = G.fps;
+    if (f < 42) { if (this.res > .6) { this.res = Math.max(.58, this.res - .1); this.resize(); } else if (this.auto && this.quality > 0 && f < 40) this.setQuality(this.quality - 1); }
     else if (f > 57 && this.res < 1) { this.good = (this.good ?? 0) + 1; if (this.good > 3) { this.good = 0; this.res = Math.min(1, this.res + .1); this.resize(); } } else this.good = 0;
   },
   render(rdt) {
