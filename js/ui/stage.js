@@ -9,7 +9,7 @@ import { Batch } from '../world/batch.js';
 import { scatter } from '../world/gen/scatter.js';
 import { HeightLevel } from '../world/heightlevel.js';
 import * as THREE from 'three';
-const HOLD = { warrior: ['w_battleaxe', null], guardian: ['w_sword_iron', 'w_shield_iron'], sage: ['w_staff', null], shadow: ['w_dagger', 'w_dagger'], ranger: ['w_crossbow', null], swordsman: ['w_sword_iron', null], summoner: ['w_staff', null] }, POSE = { warrior: '2H_Melee_Idle', guardian: 'Idle_Combat', sage: 'Idle_B', shadow: 'Idle_Combat', ranger: 'Idle', swordsman: 'Idle_Combat', summoner: 'Idle_B' }, HX = -1.15, HZ = -1.5;
+const HOLD = { warrior: ['w_battleaxe', null], guardian: ['w_sword_iron', 'w_shield_iron'], sage: ['w_staff', null], shadow: ['w_dagger', 'w_dagger'], ranger: ['w_crossbow', null], swordsman: ['w_sword_iron', null], summoner: ['w_staff', null], healer: ['w_staff', null] }, POSE = { warrior: '2H_Melee_Idle', guardian: 'Idle_Combat', sage: 'Idle_B', shadow: 'Idle_Combat', ranger: 'Idle', swordsman: 'Idle_Combat', summoner: 'Idle_B', healer: 'Idle_B' }, HX = -1.15, HZ = -1.5;
 export const stage = {
   L: null, mode: 'home', cx: 0, cy: 0,
   show() {

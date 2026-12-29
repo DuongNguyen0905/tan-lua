@@ -5,13 +5,23 @@ import { G } from '../core/g.js';
 import { b64ToBytes } from './pack.js';
 import { Rig, pose, worlds, palette, decodeSkin } from './anim.js';
 import { clamp, damp } from '../core/util.js';
+import { PAINTS } from '../data/paints.js';
 let D = null, B = null, atlas = null; const rigs = new Map(), geos = new Map();
 export async function loadChars(one, base) {
   const j = await one('chars.json'); D = j; B = b64ToBytes(j.data); delete j.data; atlas = new THREE.Texture(); atlas.colorSpace = THREE.SRGBColorSpace; atlas.flipY = false; atlas.generateMipmaps = true; atlas.minFilter = THREE.LinearMipmapLinearFilter; atlas.anisotropy = 4;
   const im = new Image(); im.src = base + 'chars_atlas.webp'; await im.decode(); atlas.image = im; atlas.needsUpdate = true;
 }
 const rigOf = (id) => { let r = rigs.get(id); if (!r) rigs.set(id, r = new Rig(D.rigs[id], B)); return r; };
-const geoOf = (id) => { let g = geos.get(id); if (!g && D.parts[id]) { g = decodeSkin(D.parts[id], B); geos.set(id, g); } return g ?? null; };
+const geoOf = (id) => { let g = geos.get(id); if (g) return g; const [base, paint] = id.split('~'); if (paint) { const src = geoOf(base); if (src && PAINTS[paint]) g = repaint(src, PAINTS[paint]); } else if (D.parts[id]) g = decodeSkin(D.parts[id], B); if (g) geos.set(id, g); return g ?? null; };
+/** Bản sao của mảnh với màu khác; đỉnh phát sáng giữ nguyên. Cùng cách tô như tools/build/chars/main.js. */
+function repaint(src, P) {
+  const g = src.clone(), c = g.getAttribute('color'), aux = g.getAttribute('aux'), k = new THREE.Color(), H = {};
+  for (let i = 0; i < c.count; i++) {
+    if (aux.getZ(i) > 0) continue; k.setRGB(c.getX(i), c.getY(i), c.getZ(i)).getHSL(H); const h = H.h * 360, skin = h > 14 && h < 40 && H.s > .45 && H.l > .56, q = skin ? P.skin : H.s < .2 ? P.steel : h > 14 && h < 40 ? P.leather : P.cloth;
+    if (!q) continue; k.setHSL(q[0] / 360, q[1], Math.min(.94, q[2] + H.l * q[3])); c.setXYZ(i, k.r, k.g, k.b);
+  }
+  return g;
+}
 // Tên chung → clip khung người
 const HUMAN = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', attack: '1H_Melee_Attack_Chop', attack2: '1H_Melee_Attack_Slice_Diagonal', hit: 'Hit_A', death: 'Death_A', jump: 'Jump_Full_Short', fly: 'Jump_Idle', cast: 'Spellcast_Shoot', eat: 'Use_Item', spawn: 'Spawn_Ground', block: 'Blocking', dance: 'Cheer', sit: 'Sit_Floor_Idle', sleep: 'Lie_Idle' };
 const LOOP = new Set(['idle', 'walk', 'run', 'fly', 'eat', 'block', 'sit', 'sleep', 'dance', 'Blocking', 'Idle', 'Lie_Idle', 'Sit_Floor_Idle', 'Sit_Chair_Idle', 'Walking_A', 'Running_A', 'Running_B', '2H_Melee_Attack_Spinning', 'Spellcasting', '1H_Ranged_Aiming', '2H_Ranged_Aiming', '2H_Melee_Idle', 'Unarmed_Idle', 'Idle_Combat', 'Cheer']);

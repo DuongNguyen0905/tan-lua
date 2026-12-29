@@ -14,5 +14,7 @@ export const CLASSES = {
     trait: 'Chém mạnh và nhanh hơn 10%, thêm 15 thể lực.', kit: [['sword_iron', 1], ['axe_stone', 1], ['bandage', 3], ['torch', 2]], skill: { id: 'slash', name: 'Nhất Kiếm', desc: 'Lướt tới và chém mạnh mọi kẻ trước mặt.', cd: 8, mana: 0, stam: 18, icon: 'sword' } },
   summoner: { name: 'Triệu Hồi Sư', short: 'Gọi quái đánh thay. Nâng được thành Tử Linh hoặc Thánh Quang Sư.', body: 'th', head: 'th', hat: null, cape: 'th', color: '#e77fc4', mods: { maxMana: 40, manaRegen: 1, petDmg: .1, maxHp: -10 },
     trait: 'Linh lực hồi nhanh, quái gọi ra mạnh hơn 10%.', kit: [['staff', 1], ['axe_stone', 1], ['berry', 8], ['torch', 2]], skill: { id: 'summon', name: 'Gọi Xương', desc: 'Gọi hai lính xương đánh cho ngươi trong 20 giây.', cd: 18, mana: 25, stam: 0, icon: 'ghost' } },
+  healer: { name: 'Tu Sĩ', short: 'Chữa thương cho mình và đồng đội. Nâng được thành Thánh hoặc Huyết Tu Sĩ.', body: 'mage~hl', head: 'mage', hat: null, cape: 'mage~hl', color: '#7dff9a', mods: { maxMana: 30, manaRegen: .8, hpRegen: .4 },
+    trait: 'Máu tự hồi dần. Linh lực nhiều và hồi nhanh.', kit: [['staff', 1], ['axe_stone', 1], ['bandage', 5], ['berry', 6], ['torch', 2]], skill: { id: 'mend', name: 'Hồi Phục', desc: 'Hồi 30% máu cho mình và đồng đội ở gần.', cd: 14, mana: 30, stam: 0, icon: 'heart' } },
 };
 export const CLASS_LIST = Object.keys(CLASSES);
