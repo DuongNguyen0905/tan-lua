@@ -4,7 +4,7 @@ import { G } from '../core/g.js';
 import { ITEMS } from '../data/items.js';
 import { CLASSES } from '../data/classes.js';
 const HOT = 8, BASE = 24, ORDER = ['weapon', 'tool', 'off', 'ammo', 'potion', 'dish', 'food', 'armor', 'hat', 'charm', 'rune', 'seed', 'res', 'misc'];
-const EQ = { off: ['off'], armor: ['armor'], hat: ['hat'], charm: ['charm1', 'charm2'], rune: ['rune'] };
+const EQ = { off: ['off'], armor: ['armor'], hat: ['hat'], charm: ['charm1', 'charm2'], rune: ['rune'], back: ['back'] };
 const cost = (c, n) => (typeof c === 'string' ? { [c]: n ?? 1 } : c), same = (a, b) => a.id === b.id && ITEMS[a.id].stack > 1 && !a.rune && !b.rune;
 const inv = G.register({
   id: 'inv', HOT, slots: new Array(BASE).fill(null), active: 0, equip: {}, boxes: new Map(),

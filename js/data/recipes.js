@@ -9,7 +9,7 @@ R('club', 1, null, { stick: 3 }); R('spear', 1, null, { stick: 3, flint: 1, fibe
 // Bàn chế tác
 R('plank', 2, 'workbench', { log: 1 }, .5); R('hoe', 1, 'workbench', { stick: 2, flint: 2, rope: 1 }); R('waterskin', 1, 'workbench', { hide: 2, rope: 1 }); R('rod', 1, 'workbench', { stick: 3, rope: 2, bone: 1 });
 R('leather', 1, 'workbench', { hide: 2 }, .6); R('cloth', 1, 'workbench', { fiber: 4, wool: 1 }, .6); R('shield_wood', 1, 'workbench', { plank: 4, rope: 1 }); R('arrow', 8, 'workbench', { stick: 2, flint: 1, feather: 1 }); R('arrow', 6, 'workbench', { stick: 2, bone: 1 });
-R('arrow_fire', 5, 'workbench', { arrow: 5, resin: 1 }); R('crossbow', 1, 'workbench', { plank: 3, rope: 2, iron: 1 }); R('armor_leather', 1, 'workbench', { leather: 6, rope: 1 }); R('armor_fur', 1, 'workbench', { leather: 4, wool: 8 });
+R('arrow_fire', 5, 'workbench', { arrow: 5, resin: 1 }); R('crossbow', 1, 'workbench', { plank: 3, rope: 2, iron: 1 }); R('armor_leather', 1, 'workbench', { leather: 6, rope: 1 }); R('armor_fur', 1, 'workbench', { leather: 4, wool: 8 }); R('pack_cloth', 1, 'workbench', { cloth: 3, rope: 2 }); R('pack_leather', 1, 'workbench', { leather: 5, rope: 3, cloth: 2 });
 R('hat_bear', 1, 'workbench', { leather: 3, wool: 4 }); R('hat_pumpkin', 1, 'workbench', { pumpkin: 2 }); R('staff', 1, 'workbench', { log: 2, resin: 2, bone: 2 }); R('bomb', 3, 'workbench', { resin: 2, coal: 2, fiber: 2 }); R('sapling', 1, 'workbench', { stick: 2, herb: 1 });
 // Lửa trại: nướng chín mọi đồ sống có ghi món nướng (cook) trong items.js
 for (const i of Object.values(ITEMS)) if (i.cook && ITEMS[i.cook]) R(i.cook, 1, 'campfire', { [i.id]: 1 }, .6);

@@ -5,7 +5,7 @@
 //  armor {def, warm, outfit}, mods {...} (xem systems/stats.js), dur (độ bền), fuel (giây cháy), held {m, slot}
 export const TIER_COLOR = ['#cfd6c4', '#7fd06a', '#5bb6ff', '#c98bff', '#ffb23e'];
 export const TIER_NAME = ['Thường', 'Tốt', 'Hiếm', 'Sử thi', 'Huyền thoại'];
-export const CAT_NAME = { res: 'Nguyên liệu', food: 'Thức ăn', dish: 'Món nấu', potion: 'Thuốc', tool: 'Dụng cụ', weapon: 'Vũ khí', off: 'Tay trái', ammo: 'Đạn & bom', armor: 'Áo giáp', hat: 'Mũ', charm: 'Bùa', seed: 'Hạt giống', rune: 'Rune', misc: 'Khác' };
+export const CAT_NAME = { res: 'Nguyên liệu', food: 'Thức ăn', dish: 'Món nấu', potion: 'Thuốc', tool: 'Dụng cụ', weapon: 'Vũ khí', off: 'Tay trái', ammo: 'Đạn & bom', armor: 'Áo giáp', hat: 'Mũ', charm: 'Bùa', back: 'Ba lô', seed: 'Hạt giống', rune: 'Rune', misc: 'Khác' };
 export const ITEMS = {};
 const I = (id, name, cat, m, desc, o = {}) => { ITEMS[id] = { id, name, cat, m, desc, stack: { res: 60, food: 30, dish: 10, potion: 10, ammo: 99, seed: 60, misc: 99 }[cat] ?? 1, tier: 0, value: 1, ...o }; };
 
@@ -183,6 +183,11 @@ C('charm_life', 'Bùa Sinh Mệnh', 'i_charm_life', 'Thêm 30 máu tối đa và
 C('charm_luck', 'Bùa Đồng Xu', 'i_charm_luck', 'Rơi nhiều đồ hơn, câu được cá lạ.', { luck: .25, fishLuck: .3 });
 C('charm_blood', 'Bùa Huyết Nguyệt', 'i_charm_blood', 'Hút 8% máu theo sát thương gây ra.', { lifesteal: .08 }, { tier: 3, value: 80 });
 C('charm_moon', 'Bùa Trăng Non', 'i_charm_moon', 'Bóng tối tìm thấy ngươi chậm hơn một nửa.', { darkRes: .5 }, { tier: 2, value: 45 });
+
+// ---------- Ba lô (đeo sau lưng, thêm ô túi đồ) ----------
+const BK = (id, name, m, desc, carry, o) => I(id, name, 'back', m, desc, { mods: { carry }, dur: 999, ...o });
+BK('pack_cloth', 'Túi Vải', 'i_pack_cloth', 'May từ vải thô, buộc dây thừng. Mang thêm được 4 ô.', 4, { tier: 0, value: 20 });
+BK('pack_leather', 'Balo Da', 'i_pack_leather', 'Da thuộc dày dặn, khoá đồng chắc chắn. Mang thêm được 8 ô.', 8, { tier: 2, value: 55 });
 
 // ---------- Hạt giống ----------
 const S = (id, name, crop) => I(id, name, 'seed', 'i_' + id, 'Gieo vào luống đất đã xới, nhớ tưới nước.', { crop, value: 2 });

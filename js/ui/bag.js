@@ -6,7 +6,7 @@ import { ITEMS } from '../data/items.js';
 import { RECIPES, STATION_NAME } from '../data/recipes.js';
 import { BUILD_CATS, STRUCTS } from '../data/structures.js';
 import { btn, cls, fill, h, ico, itemCard, need, slot, statLine, tabs } from './dom.js';
-const EQ = [['hat', 'hat', 'Mũ'], ['armor', 'armor', 'Áo giáp'], ['off', 'torch', 'Tay trái'], ['charm1', 'charm', 'Bùa'], ['charm2', 'charm', 'Bùa'], ['rune', 'rune', 'Rune']], key = (r) => (typeof r === 'object' ? r.box + '#' + r.i : String(r)), parse = (k) => (k.includes('#') ? { box: k.split('#')[0], i: +k.split('#')[1] } : /^\d+$/.test(k) ? +k : k), same = (a, b) => a != null && b != null && key(a) === key(b);
+const EQ = [['hat', 'hat', 'Mũ'], ['armor', 'armor', 'Áo giáp'], ['off', 'torch', 'Tay trái'], ['back', 'bag', 'Ba lô'], ['charm1', 'charm', 'Bùa'], ['charm2', 'charm', 'Bùa'], ['rune', 'rune', 'Rune']], key = (r) => (typeof r === 'object' ? r.box + '#' + r.i : String(r)), parse = (k) => (k.includes('#') ? { box: k.split('#')[0], i: +k.split('#')[1] } : /^\d+$/.test(k) ? +k : k), same = (a, b) => a != null && b != null && key(a) === key(b);
 /** Gắn kéo thả, bấm chọn, bấm đúp dùng, chuột phải dùng nhanh cho mọi ô có data-r trong vùng chứa. */
 export function slots(root, S) {
   let d = null; root.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-r]'); if (!b || e.button > 0) return; const r = parse(b.dataset.r), s = G.inv.at(r); d = { r, s, b, x: e.clientX, y: e.clientY, g: null, id: e.pointerId, tc: e.pointerType !== 'mouse' }; });
