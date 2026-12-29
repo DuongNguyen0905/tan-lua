@@ -49,3 +49,6 @@ export const ACHIEVEMENTS = [
   ['raid1', 'Trăng Máu Tàn', 'Giữ vững Lò Sưởi qua một đêm Trăng Máu', 'tower'], ['boss1', 'Ngọn Lửa Đầu', 'Thắp một Đài Lửa', 'sun'], ['boss4', 'Bốn Ngọn Lửa', 'Thắp cả bốn Đài Lửa', 'sun'], ['dawn', 'Bình Minh', 'Đánh bại Kẻ Nuốt Sáng', 'sun'], ['deep5', 'Xuống Sâu', 'Tới tầng 5 trong Hầm Sâu', 'stairs'], ['deep15', 'Vực Không Đáy', 'Tới tầng 15 trong Hầm Sâu', 'stairs'], ['siege10', 'Thành Bất Khả Xâm Phạm', 'Giữ được 10 đêm trong Đêm Vây Hãm', 'tower'],
   ['biomes', 'Nhà Thám Hiểm', 'Đặt chân tới mọi vùng đất', 'compass'], ['rescue3', 'Có Làng Có Xóm', 'Cứu 3 người sống sót', 'home'], ['notes', 'Người Đọc Chuyện', 'Tìm đủ các trang nhật ký', 'book'], ['noburn', 'Sát Thủ Rừng Xanh', 'Trồng 20 cây non', 'leaf'],
 ];
+// Mỗi nhiệm vụ xong là một thành tựu (id q_<mã nhiệm vụ>).
+for (const [id, q] of Object.entries(QUESTS)) ACHIEVEMENTS.push(['q_' + id, q.name, (q.main ? 'Hoàn thành chuyện chính: ' : 'Hoàn thành việc thêm: ') + q.name, q.main ? 'flag' : 'star']);
+

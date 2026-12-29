@@ -13,11 +13,13 @@ const input = G.register({
     addEventListener('keydown', (e) => { if (typing(e)) return; const a = KEYS[e.code]; if (!a) return this.vn(e); if (e.ctrlKey || e.metaKey || e.altKey) return; if (G.state === 'play' || a === 'pause') e.preventDefault(); clearTimeout(this.soft[a]); if (e.repeat) return; this.device = 'mouse'; this.keys.add(a); this.press(a); });
     addEventListener('keyup', (e) => { const a = KEYS[e.code]; if (a) { clearTimeout(this.soft[a]); this.keys.delete(a); this.release(a); } }); addEventListener('blur', () => this.reset());
     cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { this.device = 'mouse'; this.px = e.clientX; this.py = e.clientY; this.aim.on = true; } });
-    cv.addEventListener('pointerdown', (e) => { G.audio?.unlock?.(); if (e.pointerType !== 'mouse') { this.device = 'touch'; return; } this.device = 'mouse'; this.px = e.clientX; this.py = e.clientY; this.aim.on = true; this.press(e.button === 2 ? 'block' : e.button === 1 ? 'skill' : 'attack'); });
+    cv.addEventListener('pointerdown', (e) => { G.audio?.unlock?.(); if (e.pointerType !== 'mouse') { this.device = 'touch'; this.tapLock(e.clientX, e.clientY); return; } this.device = 'mouse'; this.px = e.clientX; this.py = e.clientY; this.aim.on = true; this.press(e.button === 2 ? 'block' : e.button === 1 ? 'skill' : 'attack'); });
     addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') this.release(e.button === 2 ? 'block' : e.button === 1 ? 'skill' : 'attack'); });
     cv.addEventListener('contextmenu', (e) => e.preventDefault()); addEventListener('contextmenu', (e) => { if (!typing(e)) e.preventDefault(); });
     cv.addEventListener('wheel', (e) => { e.preventDefault(); if (e.ctrlKey || e.altKey || e.shiftKey) G.cam.zoom(Math.sign(e.deltaY || e.deltaX)); else { this.wheel += e.deltaY; if (Math.abs(this.wheel) > 40) { this.press(this.wheel > 0 ? 'hotNext' : 'hotPrev'); this.release(this.wheel > 0 ? 'hotNext' : 'hotPrev'); this.wheel = 0; } } }, { passive: false });
   },
+  /** Chạm vào quái trên màn hình để khoá mục tiêu (chạm lại để bỏ). Mọi đòn đánh sẽ quay về phía nó cho tới khi nó chết hoặc ra xa. */
+  tapLock(x, y) { const p = G.player; if (!p?.alive || G.state !== 'play' || G.paused || !G.world) return; const o = G.cam.ground(x, y, {}), t = G.ents.nearest(o.x, o.z, 2.2, (e) => e !== p && e.alive && !e.hid && e.level === G.world.id && !G.combat.friendly(e) && e.team !== 'wild' || e.team === 'wild' && e.hp < e.maxHp); if (t && p.lock !== t) { p.lock = t; navigator.vibrate?.(10); G.audio.play('ui_click'); } else p.lock = null; },
   soft: {}, vnT: 0, vnK: null,
   /** Bộ gõ tiếng Việt (Unikey, EVKey kiểu Telex) chặn phím vừa bấm rồi gửi chữ có dấu thay vào, mất mã phím (w thành ư, as thành á).
    *  Đoán lại phím thật từ chữ cuối của loạt ký tự nó gửi. Không có keyup thì tự nhả sau 0,6 giây, trừ khi phím còn đang lặp. */

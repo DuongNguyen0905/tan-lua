@@ -3,18 +3,20 @@ import { G } from '../core/g.js';
 import { clamp, damp, rand, smooth, weighted } from '../core/util.js';
 import { BIOMES, WEATHER } from '../data/biomes.js';
 const time = G.register({
-  id: 'time', day: 1, t: .06, dayLen: 720, bloodMoon: false, isNight: false, nightF: 0,
+  id: 'time', day: 1, t: .06, dayLen: 720, bloodMoon: false, superMoon: false, moon: 0, mday: 0, lastBlood: 0, lastSuper: 0, isNight: false, nightF: 0,
   get hour() { return (this.t * 24 + 6) % 24; }, get abs() { return this.day - 1 + this.t; },
-  newGame() { this.day = 1; this.t = .06; this.dayLen = G.rules.dayLen; this.bloodMoon = false; this.phase(true); },
-  load(d) { if (d.time) { this.day = d.time.day; this.t = d.time.t; this.phase(true); } }, save() { return { day: this.day, t: this.t }; },
+  newGame() { this.day = 1; this.t = .06; this.dayLen = G.rules.dayLen; this.bloodMoon = this.superMoon = false; this.moon = this.mday = this.lastBlood = this.lastSuper = 0; this.phase(true); },
+  load(d) { const v = d.time; if (v) { this.day = v.day; this.t = v.t; this.moon = v.moon ?? 0; this.mday = v.mday ?? 0; this.lastBlood = v.lb ?? 0; this.lastSuper = v.ls ?? 0; this.phase(true); } }, save() { return { day: this.day, t: this.t, moon: this.moon, mday: this.mday, lb: this.lastBlood, ls: this.lastSuper }; },
+  /** Mỗi ngày quyết định một lần lúc xế chiều: Siêu Trăng Máu (cấp 18+, rất hiếm), Trăng Máu thường (cấp 10+, lâu lâu), hoặc không. Ngẫu nhiên cố định theo hạt giống và ngày. */
+  pick() { const d = this.day, lv = G.player?.lvl ?? 1, r = (k) => { let x = Math.imul((G.opts?.seedNum ?? 7) ^ Math.imul(d, 2654435761) ^ k, 2246822519); x ^= x >>> 13; x = Math.imul(x, 3266489917); x ^= x >>> 16; return (x >>> 0) / 4294967296; }; if (lv >= 18 && d - this.lastSuper >= 14 && r(1) < .1) { this.lastSuper = this.lastBlood = d; return 2; } if (lv >= 10 && d - this.lastBlood >= 5 && r(2) < .26) { this.lastBlood = d; return 1; } return 0; },
   update(dt) { if (G.world?.kind === 'dungeon' && G.rules.endless) return; this.advance(dt / this.dayLen); },
   advance(d) { this.t += d; while (this.t >= 1) { this.t -= 1; this.day++; G.bus.emit('time:day', { day: this.day }); } this.phase(); },
   phase(quiet) {
     const h = this.hour, was = this.isNight; this.isNight = h >= 19 || h < 5; this.nightF = h > 12 ? smooth(17.6, 20, h) : 1 - smooth(4, 6.6, h);
-    this.bloodMoon = G.rules?.raids && this.day % 5 === 0 && h > 12 || (this.bloodMoon && h < 5);
+    if (h > 12 && this.mday !== this.day) { this.mday = this.day; this.moon = G.rules?.raids && !quiet ? this.pick() : 0; } const on = h > 12 || h < 5; this.bloodMoon = !!G.rules?.raids && this.moon > 0 && on; this.superMoon = this.bloodMoon && this.moon === 2;
     if (quiet) return;
-    if (this.isNight && !was) { G.bus.emit('time:night', { day: this.day, blood: this.bloodMoon }); } if (!this.isNight && was) G.bus.emit('time:dawn', { day: this.day });
-    const dusk = h >= 17.6 && h < 19; if (dusk && !this.dusk) G.bus.emit('time:dusk', { day: this.day, blood: this.bloodMoon }); this.dusk = dusk;
+    if (this.isNight && !was) { G.bus.emit('time:night', { day: this.day, blood: this.bloodMoon, sup: this.superMoon }); } if (!this.isNight && was) G.bus.emit('time:dawn', { day: this.day });
+    const dusk = h >= 17.6 && h < 19; if (dusk && !this.dusk) G.bus.emit('time:dusk', { day: this.day, blood: this.bloodMoon, sup: this.superMoon }); this.dusk = dusk;
   },
   skipTo(hour) { let t = ((hour - 6 + 24) % 24) / 24, d = t - this.t; if (d <= 0) d += 1; const n = 24; for (let i = 0; i < n; i++) this.advance(d / n); },
 });

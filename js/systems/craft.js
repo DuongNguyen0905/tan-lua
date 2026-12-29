@@ -3,6 +3,8 @@ import { G } from '../core/g.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/recipes.js';
 import { DISHES } from '../data/dishes.js';
+import { UNLOCK_OF } from '../data/howto.js';
+import { QUESTS } from '../data/quests.js';
 const craft = G.register({
   id: 'craft', known: new Set(), dishes: new Set(),
   newGame() { this.known.clear(); this.dishes.clear(); }, save() { return { d: [...this.dishes] }; }, load(d) { for (const x of d.craft?.d ?? []) this.dishes.add(x); },
@@ -10,7 +12,9 @@ const craft = G.register({
   stations(r = 5.5) { const p = G.player, s = new Set(); if (p) for (const b of G.build.near(p.x, p.z, r)) if (b.def.station && b.lit !== false) s.add(b.def.station); return s; },
   list(at) { return RECIPES.filter((r) => at === undefined || r.at === at); },
   cost(r) { const k = r.at === 'altar' && G.opts.cls === 'sage' ? .75 : 1, c = {}; for (const i in r.cost) c[i] = Math.max(1, Math.round(r.cost[i] * k)); return c; },
-  can(r) { const c = this.cost(r), missing = {}; let ok = true; for (const i in c) { const l = c[i] - G.inv.count(i); if (l > 0) { missing[i] = l; ok = false; } } const station = !r.at || this.stations().has(r.at); return { ok: ok && station, missing, station, cost: c }; },
+  /** Món bị khoá cho tới khi xong nhiệm vụ nào (chỉ khi chế độ có nhiệm vụ). */
+  lock(r) { const q = UNLOCK_OF[r.out]; return q && G.quests?.on && !G.quests.isDone(q) && r.at && r.at !== 'campfire' ? { id: q, name: QUESTS[q].name } : null; },
+  can(r) { const lock = this.lock(r), c = this.cost(r), missing = {}; let ok = true; for (const i in c) { const l = c[i] - G.inv.count(i); if (l > 0) { missing[i] = l; ok = false; } } const station = !r.at || this.stations().has(r.at); return { ok: ok && station && !lock, missing, station, cost: c, lock }; },
   make(r, n = 1) { let made = 0; for (let i = 0; i < n; i++) { const q = this.can(r); if (!q.ok) break; if (Math.random() >= G.stats.get('craftSave')) G.inv.take(q.cost); const left = G.inv.add(r.out, r.n, { from: 'craft' }); if (left > 0) G.drops.spawn(r.out, left, G.player.x, G.player.z); made += r.n; } if (made) { G.bus.emit('craft', { id: r.out, n: made }); G.audio.play('craft'); } return made > 0; },
   /** Nấu nồi: danh sách id nguyên liệu → id món. need tính riêng, tags tính trên phần còn lại. */
   match(ids) {

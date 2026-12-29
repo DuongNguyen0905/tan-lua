@@ -5,8 +5,8 @@ import { clamp, damp } from '../core/util.js';
 import mat from './materials.js';
 import { Post } from './post.js';
 export const QUALITY = [
-  { name: 'Thấp', dpr: .8, msaa: 0, shadow: 1024, shadowType: THREE.BasicShadowMap, lights: 3, grass: .22, bloom: 4, tilt: 0, dist: 34 }, { name: 'Vừa', dpr: 1.1, msaa: 0, shadow: 1024, shadowType: THREE.BasicShadowMap, lights: 4, grass: .5, bloom: 4, tilt: 1, dist: 38 },
-  { name: 'Cao', dpr: 1.6, msaa: 4, shadow: 2048, shadowType: THREE.PCFShadowMap, lights: 6, grass: .85, bloom: 6, tilt: 1, dist: 42 }, { name: 'Rất cao', dpr: 2, msaa: 4, shadow: 3072, shadowType: THREE.PCFShadowMap, lights: 8, grass: 1.25, bloom: 6, tilt: 1, dist: 46 },
+  { name: 'Thấp', dpr: 1, msaa: 0, shadow: 1024, shadowType: THREE.BasicShadowMap, lights: 3, grass: .22, bloom: 4, tilt: 0, dist: 34 }, { name: 'Vừa', dpr: 1.9, msaa: 0, shadow: 1024, shadowType: THREE.BasicShadowMap, lights: 4, grass: .5, bloom: 4, tilt: 1, dist: 38 },
+  { name: 'Cao', dpr: 2.1, msaa: 4, shadow: 2048, shadowType: THREE.PCFShadowMap, lights: 6, grass: .85, bloom: 6, tilt: 1, dist: 42 }, { name: 'Rất cao', dpr: 2.4, msaa: 4, shadow: 3072, shadowType: THREE.PCFShadowMap, lights: 8, grass: 1.25, bloom: 6, tilt: 1, dist: 46 },
 ];
 const gfx = G.register({
   id: 'gfx', quality: 2, q: QUALITY[2], res: 1, size: { w: 1, h: 1, dpr: 1 }, stats: { calls: 0, tris: 0 },
