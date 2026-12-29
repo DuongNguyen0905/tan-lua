@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { G } from '../core/g.js';
 import { angleDelta, clamp } from '../core/util.js';
-const FR = { player: 1, pet: 1, settler: 1 }, tmp = [], ELC = { fire: 0xff8a3a, ice: 0x8fe0ff, zap: 0xffe66a, root: 0x8ad25a, light: 0xfff0b0, poison: 0xa6e04a, shadow: 0xb48aff }, ELFX = { fire: 'fire', ice: 'ice', zap: 'zap', poison: 'poison', shadow: 'shadow', light: 'light', root: 'leaf' };
+const FR = { player: 1, pet: 1, settler: 1, summon: 1 }, tmp = [], ELC = { fire: 0xff8a3a, ice: 0x8fe0ff, zap: 0xffe66a, root: 0x8ad25a, light: 0xfff0b0, poison: 0xa6e04a, shadow: 0xb48aff }, ELFX = { fire: 'fire', ice: 'ice', zap: 'zap', poison: 'poison', shadow: 'shadow', light: 'light', root: 'leaf' };
 export const STATUS = { burn: { dps: 4, t: 4, el: 'fire' }, poison: { dps: 2, t: 5, el: 'poison' }, chill: { slow: .65, t: 3.5 }, freeze: { t: 1.8 }, root: { t: 2.2 }, stun: { t: 1.1 }, wet: { t: 8 }, shock: { t: 2 }, curse: { t: 8 }, mark: { t: 5 }, slow: { slow: .55, t: 2.5 } };
 const combat = G.register({
   id: 'combat', shots: [], zones: [], pool: new Map(),
@@ -14,7 +14,7 @@ const combat = G.register({
     if (t === P && !dot) { if (P.iframes > 0) { if (!P.dodged) { P.dodged = true; G.fx.text(P.x, P.y + 2.4, P.z, 'Né!', { color: 0x9fe8ff, size: .8 }); } return 0; } const f = P.blocking && Math.abs(angleDelta(P.yaw, Math.atan2(x - P.x, z - P.z))) < 1.25; if (f && P.onBlock) { const r = P.onBlock(d, q); if (r === true) return 0; d = r; } }
     if (q.mod) d *= q.mod(t); if (!el && t.def?.res?.phys) d *= t.def.res.phys; if (t.def?.front && by && t.ai && Math.abs(angleDelta(t.yaw, Math.atan2(x - t.x, z - t.z))) < 1.1) { d *= t.def.front; G.fx.text(t.x, t.y + t.h + .8, t.z, 'Cứng quá!', { color: '#b9c3cf', size: .7 }); }
     if (!q.noMods) {
-      if (by === P) { d *= S.get('allDmg') * (q.kind === 'ranged' ? S.get('rangedDmg') : q.kind === 'magic' ? S.get('magicDmg') : q.kind === 'trap' ? S.get('trapDmg') : S.get('meleeDmg')); if (!dot && !crit) crit = Math.random() < S.get('crit') + (q.critAdd ?? 0); } else if (by?.team === 'pet') d *= S.get('petDmg'); else if (FR[t.team] && !dot) d *= G.rules.enemyDmg;
+      if (by === P) { d *= S.get('allDmg') * (q.kind === 'ranged' ? S.get('rangedDmg') : q.kind === 'magic' ? S.get('magicDmg') : q.kind === 'trap' ? S.get('trapDmg') : S.get('meleeDmg')); if (!dot && !crit) crit = Math.random() < S.get('crit') + (q.critAdd ?? 0); } else if (by?.team === 'pet' || (by?.team === 'summon' && by.owner === P)) d *= S.get('petDmg'); else if (FR[t.team] && !dot) d *= G.rules.enemyDmg;
       if (crit) d *= by === P ? S.get('critDmg') : 1.5; const w = t.def?.weak?.[el]; if (w != null) d *= w; if (el === 'light' && t.kind === 'shadow') d *= 3; if (el === 'zap' && t.st.has('wet')) { d *= 1.5; if (!q.chain) this.chain(t, d * .5, by); } if (el === 'fire' && t.st.has('freeze')) { d *= 1.8; t.st.delete('freeze'); G.fx.text(t.x, t.y + t.h + .6, t.z, 'Sốc nhiệt!', { color: 0xffb36a, size: .9 }); } if (t.st.has('mark')) d *= 1.3;
       if (el !== 'poison' && q.kind !== 'dark') { const a = t === P ? S.get('armor') : t.def?.armor ?? 0; d *= 60 / (60 + Math.max(0, a)); } if (t === P) { const r = { fire: 'fireRes', poison: 'poisonRes' }[el]; if (r) d *= 1 - S.get(r); if (P.guard) d *= P.guard; }
     }

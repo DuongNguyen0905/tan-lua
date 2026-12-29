@@ -6,7 +6,7 @@ import { STRUCTS } from '../data/structures.js';
 import { cls, fill, h, ico, meter, need, ring, slot, sty, txt } from './dom.js';
 import { mini } from './map.js';
 import { touch } from './touch.js';
-const MENU = [['bag', 'bag', 'Túi đồ', 'I'], ['craft', 'anvil', 'Chế tác', 'C'], ['build', 'hammer', 'Xây dựng', 'B'], ['map', 'map', 'Bản đồ', 'M'], ['journal', 'book', 'Sổ tay', 'J'], ['perks', 'gift', 'Thiên phú', 'K'], ['pause', 'menu', 'Menu', 'Esc']], pad = (n) => String(n).padStart(2, '0');
+const MENU = [['bag', 'bag', 'Túi đồ', 'I'], ['craft', 'anvil', 'Chế tác', 'C'], ['build', 'hammer', 'Xây dựng', 'B'], ['map', 'map', 'Bản đồ', 'M'], ['journal', 'book', 'Sổ tay', 'J'], ['perks', 'gift', 'Thiên phú', 'K'], ['career', 'upgrade', 'Nghề Nghiệp', 'N'], ['pause', 'menu', 'Menu', 'Esc']], pad = (n) => String(n).padStart(2, '0');
 const WX = { clear: 'sun', cloud: 'cloud', rain: 'drop', storm: 'storm', fog: 'wind', snow: 'snow', blizzard: 'snow', ash: 'ash', sand: 'wind' };
 export const hud = {
   make(root) {
@@ -17,7 +17,8 @@ export const hud = {
     e.fish = h('div.fsh.cut', e.fl = h('b.dsp'), h('div.fb', e.fz = h('i.fz'), e.ff = h('i.ff')), e.fp = meter('fp', 'linear-gradient(90deg,#58c7b0,#a8f0c8)'), e.ft = h('p')); e.bb = h('div.bbr.cut'); e.low = h('div.low'); e.bars = h('div.ebs', Array.from({ length: 16 }, () => { const b = h('div.eb', h('i.n'), h('span', h('i'))); b.n = b.firstChild; b.f = b.lastChild.firstChild; return b; })); e.fps = h('div.fps.num'); e.tipk = h('div.sv');
     put2(root, e.low, e.bars, e.vit, e.tr, e.quest, e.top, e.tst = e.toasts, e.feed, e.ban, e.say, touch.make(), h('div.btm', e.bb, e.fish, h('div.hr', e.hot, e.skill)), e.menu, e.prm, e.fps, e.tipk);
     const on = (n, f) => G.bus.on(n, f); on('inv:change', () => (this.dirty = true)); on('equip:change', () => (this.dirty = true)); on('item:gain', ({ id, n, from }) => { if (from !== 'shop') this.gain(id, n); }); for (const n of ['quest:new', 'quest:step', 'quest:done']) on(n, ({ q }) => { this.qd = true; if (n === 'quest:step') this.qf = q.id; }); on('build:mode', () => this.buildBar()); on('player:level', ({ lvl }) => { this.banner('Cấp ' + lvl, 'Có điểm Thiên Phú mới', { color: '#ffd98a', dur: 2.2 }); }); on('saved', ({ ok }) => { if (ok) { txt(e.tipk, 'Đã lưu'); this.sv = 1.6; } }); on('player:hurt', () => (this.hit = 1));
-    on('game:start', () => { this.dirty = this.qd = true; fill(e.feed); fill(e.toasts); this.q = []; this.sayT = 0; cls(e.say, 'on', false); this.wt = null; fill(e.si, ico(G.skill.def.icon)); this.bossB = null; this.buildBar(); });
+    on('role', () => { fill(e.si, ico(G.skill.def.icon)); e.skill.title = G.skill.def.name + ' (R)'; });
+    on('game:start', () => { this.dirty = this.qd = true; fill(e.feed); fill(e.toasts); this.q = []; this.sayT = 0; cls(e.say, 'on', false); this.wt = null; fill(e.si, ico(G.skill.def.icon)); e.skill.title = G.skill.def.name + ' (R)'; this.bossB = null; this.buildBar(); });
   }, q: [], bq: [],
   bossEl() { const e = this.e; e.bh = meter('bh', 'linear-gradient(180deg,#ff8a6a,#c43a26)'); e.bs = meter('bs', 'linear-gradient(90deg,#ffd76a,#fff2c0)'); e.bn = h('b.dsp.shade'); e.bp = h('span.pip'); return h('div.bss', h('div.bt', e.bn, e.bp), e.bh, e.bs); },
   hot() { const I = G.inv, e = this.e; this.dirty = false; fill(e.hot, Array.from({ length: 8 }, (_, i) => { const s = I.slots[i], b = slot(s, { k: String(i + 1), cls: i === I.active ? 'on' : '' }); b.onclick = () => { const d = s && ITEMS[s.id]; if (i === I.active || (d && (d.food || d.use || (d.cat === 'off')) && G.input.device === 'touch')) I.use(i); else I.select(i); }; return b; })); },

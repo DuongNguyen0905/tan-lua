@@ -10,5 +10,9 @@ export const CLASSES = {
     trait: 'Đòn đầu tiên vào kẻ chưa phát hiện gây gấp đôi.', kit: [['axe_stone', 1], ['dagger', 1], ['berry', 6], ['bomb', 2], ['torch', 2]], skill: { id: 'blink', name: 'Bước Bóng', desc: 'Lướt xuyên qua kẻ địch, chém từng tên trên đường đi. Hạ gục thì hồi ngay.', cd: 9, mana: 0, stam: 15, icon: 'blink' } },
   ranger: { name: 'Thợ Săn Rừng', short: 'Bắn nỏ, thuần thú, sống khoẻ ngoài hoang dã.', body: 'rogue', head: 'hood', hat: null, cape: 'rogue', color: '#d8c06a', mods: { rangedDmg: .2, petDmg: .25, petHp: .25, petSlots: 1, hungerRate: -.15 },
     trait: 'Thuần thú tốn ít hơn 1 lần cho ăn. Thêm 1 chỗ cho thú cưng.', kit: [['crossbow', 1], ['arrow', 24], ['axe_stone', 1], ['cooked_meat', 2], ['torch', 2]], skill: { id: 'volley', name: 'Mưa Tên', desc: 'Bắn toả 7 mũi tên theo hình quạt, mỗi mũi xuyên một mục tiêu.', cd: 12, mana: 0, stam: 18, icon: 'volley' } },
+  swordsman: { name: 'Kiếm Sĩ', short: 'Chém nhanh, lướt tới. Nâng được thành Hắc hoặc Thánh Kiếm Sĩ.', body: 'ks', head: 'rogue', hat: null, cape: 'ks', color: '#5ec8d8', mods: { meleeDmg: .1, atkSpeed: .1, maxStam: 15 },
+    trait: 'Chém mạnh và nhanh hơn 10%, thêm 15 thể lực.', kit: [['sword_iron', 1], ['axe_stone', 1], ['bandage', 3], ['torch', 2]], skill: { id: 'slash', name: 'Nhất Kiếm', desc: 'Lướt tới và chém mạnh mọi kẻ trước mặt.', cd: 8, mana: 0, stam: 18, icon: 'sword' } },
+  summoner: { name: 'Triệu Hồi Sư', short: 'Gọi quái đánh thay. Nâng được thành Tử Linh hoặc Thánh Quang Sư.', body: 'th', head: 'th', hat: null, cape: 'th', color: '#e77fc4', mods: { maxMana: 40, manaRegen: 1, petDmg: .1, maxHp: -10 },
+    trait: 'Linh lực hồi nhanh, quái gọi ra mạnh hơn 10%.', kit: [['staff', 1], ['axe_stone', 1], ['berry', 8], ['torch', 2]], skill: { id: 'summon', name: 'Gọi Xương', desc: 'Gọi hai lính xương đánh cho ngươi trong 20 giây.', cd: 18, mana: 25, stam: 0, icon: 'ghost' } },
 };
 export const CLASS_LIST = Object.keys(CLASSES);

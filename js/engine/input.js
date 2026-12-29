@@ -1,11 +1,11 @@
 // ĐIỀU KHIỂN: bàn phím, chuột, chạm và tay cầm ảo gộp thành các hành động chung.
 import { G } from '../core/g.js';
 import { clamp } from '../core/util.js';
-const KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'dn', ArrowDown: 'dn', KeyA: 'lf', ArrowLeft: 'lf', KeyD: 'rt', ArrowRight: 'rt', Space: 'dodge', KeyE: 'interact', KeyF: 'torch', KeyR: 'skill', KeyQ: 'rotL', KeyZ: 'rotR', ShiftLeft: 'sprint', ShiftRight: 'sprint', Tab: 'bag', KeyI: 'bag', KeyC: 'craft', KeyB: 'build', KeyM: 'map', KeyJ: 'journal', KeyK: 'perks', KeyX: 'use', Escape: 'pause', Digit1: 'hot1', Digit2: 'hot2', Digit3: 'hot3', Digit4: 'hot4', Digit5: 'hot5', Digit6: 'hot6', Digit7: 'hot7', Digit8: 'hot8' };
+const KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'dn', ArrowDown: 'dn', KeyA: 'lf', ArrowLeft: 'lf', KeyD: 'rt', ArrowRight: 'rt', Space: 'dodge', KeyE: 'interact', KeyF: 'torch', KeyR: 'skill', KeyQ: 'rotL', KeyZ: 'rotR', ShiftLeft: 'sprint', ShiftRight: 'sprint', Tab: 'bag', KeyI: 'bag', KeyC: 'craft', KeyB: 'build', KeyM: 'map', KeyJ: 'journal', KeyK: 'perks', KeyN: 'career', KeyX: 'use', Escape: 'pause', Digit1: 'hot1', Digit2: 'hot2', Digit3: 'hot3', Digit4: 'hot4', Digit5: 'hot5', Digit6: 'hot6', Digit7: 'hot7', Digit8: 'hot8' };
 // Chữ Telex → phím vừa bấm: dấu thanh là phím s f r x j, ư ơ ă là w, đ là d, â ê ô là a e o; chữ thường không dấu là chính nó.
 const TONE = { '\u0301': 'KeyS', '\u0300': 'KeyF', '\u0309': 'KeyR', '\u0303': 'KeyX', '\u0323': 'KeyJ' }, VNK = { 'ư': 'KeyW', 'ơ': 'KeyW', 'ă': 'KeyW', 'đ': 'KeyD', 'â': 'KeyA', 'ê': 'KeyE', 'ô': 'KeyO' };
 export const telex = (k) => { if (typeof k !== 'string' || [...k].length !== 1) return null; const c = k.toLowerCase(); if (/^[a-z]$/.test(c)) return 'Key' + c.toUpperCase(); for (const m of c.normalize('NFD').slice(1)) if (TONE[m]) return TONE[m]; return VNK[c] ?? null; };
-const UI_OK = new Set(['bag', 'craft', 'build', 'map', 'journal', 'perks', 'pause']);
+const UI_OK = new Set(['bag', 'craft', 'build', 'map', 'journal', 'perks', 'career', 'pause']);
 const input = G.register({
   id: 'input', device: 'mouse', move: { x: 0, y: 0 }, aim: { x: 0, z: 0, on: false }, px: 0, py: 0, held: new Set(), edge: new Set(), rel: new Set(), lock: false, cineLock: false, st: null, keys: new Set(), wheel: 0,
   init() {

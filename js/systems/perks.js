@@ -6,7 +6,7 @@ const D = Object.fromEntries(PERKS.map((p) => [p.id, p]));
 const perks = G.register({
   id: 'perks', points: 0, got: {}, cards: null,
   init() { G.bus.on('entity:death', ({ e, by }) => { const p = G.player; if (by !== p || !p || e.team === 'wild') return; if (this.has('nova') && Math.random() < .25) G.combat.explode(e.x, e.z, 3.4, { by: p, dmg: 22 + p.lvl * 2, el: 'fire', kb: 6 }); if (this.has('w_blood')) { this.bl = Math.min(8, (this.bl ?? 0) + 1); this.blT = 8; G.stats.set('w_blood', { allDmg: this.bl * .05 }); } }); G.bus.on('prop:broke', ({ p, by }) => { if (by === G.player && this.has('midas') && Math.random() < .08) G.drops.spawn('coin', 1 + (Math.random() * 4 | 0), p.x, p.z); }); },
-  newGame() { this.points = 0; this.got = {}; this.cards = null; this.bl = 0; }, load(d) { if (d.perks) { this.points = d.perks.p; this.got = d.perks.g ?? {}; } }, save() { return { p: this.points, g: this.got }; }, start() { this.apply(); },
+  newGame() { this.points = 0; this.got = {}; this.cards = null; this.bl = 0; }, load(d) { if (d.perks) { this.points = d.perks.p; this.got = d.perks.g ?? {}; this.apply(); } }, save() { return { p: this.points, g: this.got }; }, start() { this.apply(); },
   has(id) { return !!this.got[id]; }, n(id) { return this.got[id] ?? 0; },
   apply() { for (const p of PERKS) { const n = this.n(p.id); G.stats.set('perk:' + p.id, n && p.mods ? Object.fromEntries(Object.entries(p.mods).map(([k, v]) => [k, v * n])) : null); } },
   /** Ba thẻ khác nhau, giữ nguyên cho tới khi chọn. */

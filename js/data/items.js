@@ -37,6 +37,8 @@ I('venom', 'Nọc Độc', 'res', 'i_venom', 'Một giọt là đủ. Dùng tẩ
 I('sau', 'Sâu Hại', 'res', 'i_gel', 'Bắt được khi nhổ sâu khỏi cây trồng. Gà rất thích ăn.', { value: 1 });
 I('shadow', 'Tinh Chất Bóng Tối', 'res', 'i_shadow', 'Khói đen đặc lại. Nó trốn ánh sáng.', { tier: 2, value: 16 });
 I('ember', 'Tàn Lửa', 'res', 'i_ember', 'Mảnh nhỏ của mặt trời cũ. Dùng để thắp Đài Lửa và nâng cấp Lò Sưởi Tổ.', { tier: 2, value: 20, fuel: 600, stack: 99 });
+I('essence', 'Tinh Hoa Chức Nghiệp', 'misc', 'i_shadow', 'Kết tinh sức mạnh của hai con trùm. Mở bảng Nghề Nghiệp (N) để Kiếm Sĩ hoặc Triệu Hồi Sư nâng vai trò.', { tier: 3, value: 150 });
+I('scroll_morph', 'Sớ Biến Hoá', 'misc', 'i_map', 'Sớ ma thuật rất hiếm. Đổi sang vai trò khác cùng dòng, hoặc đổi vai trò của một người được cứu.', { tier: 4, value: 240 });
 I('heartwood', 'Lõi Cổ Thụ', 'res', 'i_heartwood', 'Trái tim gỗ của Thụ Vương, vẫn đập khẽ.', { tier: 4, value: 150, stack: 9 });
 I('deep_eye', 'Mắt Đầm Sâu', 'res', 'i_deep_eye', 'Nó vẫn nhìn theo ngươi.', { tier: 4, value: 150, stack: 9 });
 I('frost_heart', 'Tim Băng', 'res', 'i_frost_heart', 'Trái tim của Yeti Cổ Đại, lạnh đến rát tay.', { tier: 4, value: 150, stack: 9 });

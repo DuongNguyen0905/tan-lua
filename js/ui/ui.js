@@ -6,7 +6,7 @@ import * as BAG from './bag.js';
 import * as PAN from './panels.js';
 import { title } from './title.js';
 import { stage } from './stage.js';
-const P = { bag: BAG.bag, box: BAG.box, craft: BAG.craft, cook: BAG.cook, merchant: BAG.merchant, build: BAG.build, map: PAN.map, journal: PAN.journal, perks: PAN.perks, pause: PAN.pause, settings: PAN.settings, settler: PAN.settler, pets: PAN.pets, choice: PAN.choice, dead: PAN.dead, win: PAN.win, title }, KEYS = ['bag', 'craft', 'build', 'map', 'journal', 'perks'];
+const P = { bag: BAG.bag, box: BAG.box, craft: BAG.craft, cook: BAG.cook, merchant: BAG.merchant, build: BAG.build, map: PAN.map, journal: PAN.journal, perks: PAN.perks, career: PAN.career, pause: PAN.pause, settings: PAN.settings, settler: PAN.settler, pets: PAN.pets, choice: PAN.choice, dead: PAN.dead, win: PAN.win, title }, KEYS = ['bag', 'craft', 'build', 'map', 'journal', 'perks', 'career'];
 const ui = G.register({
   id: 'ui', panel: null, params: null, cur: null, seen: new Set(), root: null, hints: [],
   init() {

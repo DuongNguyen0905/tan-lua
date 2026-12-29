@@ -15,6 +15,7 @@ import './entities/player.js';
 import './entities/entities.js';
 import './systems/combat.js';
 import './systems/skills.js';
+import './systems/roles.js';
 import './systems/inventory.js';
 import './systems/drops.js';
 import './systems/craft.js';
