@@ -34,6 +34,7 @@ import './systems/raids.js';
 import './systems/events.js';
 import './systems/siege.js';
 import './systems/depths.js';
+import './systems/portals.js';
 import './systems/quests.js';
 import './systems/achievements.js';
 import './systems/guide.js';
