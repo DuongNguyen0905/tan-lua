@@ -128,7 +128,7 @@ T('rod', 'Cần Câu', 'w_rod', 'Đứng cạnh nước rồi quăng câu.', { k
 T('waterskin', 'Bầu Nước', 'i_waterskin', 'Đựng 5 ngụm. Lấy nước ở suối hồ, đứng gần lửa thì nước tự sôi sạch.', { kind: 'water', tier: 1, power: 1 }, { dur: null, charges: 5, value: 6, held: { m: 'i_waterskin', slot: 'r' } });
 
 // ---------- Tay trái: đuốc, đèn, khiên ----------
-I('torch', 'Đuốc', 'off', 'w_torch', 'Giữ bóng tối ở ngoài tầm tay. Cháy khoảng 4 phút, mưa làm cháy nhanh hơn.', { stack: 10, light: { r: 9, color: 0xff9a4a }, burn: 240, held: { m: 'w_torch', slot: 'l' }, value: 2 });
+I('torch', 'Đuốc', 'off', 'w_torch', 'Giữ bóng tối ở ngoài tầm tay. Cháy khoảng 3 phút, mưa làm cháy nhanh hơn.', { stack: 10, light: { r: 9, color: 0xff9a4a }, burn: 180, held: { m: 'w_torch', slot: 'l' }, value: 2 });
 I('lantern', 'Đèn Lồng', 'off', 'w_lantern', 'Sáng ổn định, không sợ mưa. Châm bằng nhựa cây hoặc chất nhầy.', { light: { r: 11, color: 0xffc56b }, burn: 900, refuel: { resin: 300, gel: 150 }, held: { m: 'w_lantern', slot: 'l' }, tier: 1, value: 20 });
 I('shield_wood', 'Khiên Gỗ', 'off', 'w_shield_wood', 'Đỡ 55% sát thương phía trước. Giơ đúng lúc sẽ phản đòn.', { shield: { block: .55, parry: .22 }, held: { m: 'w_shield_wood', slot: 'l' }, dur: 120, value: 6 });
 I('shield_iron', 'Khiên Sắt', 'off', 'w_shield_iron', 'Đỡ 75% sát thương phía trước.', { shield: { block: .75, parry: .26 }, held: { m: 'w_shield_iron', slot: 'l' }, dur: 320, tier: 1, value: 24 });
