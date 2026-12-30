@@ -40,11 +40,11 @@ S('bridge', 'Cầu Gỗ', 'home', 'bridge', 'bridge_wood', [4, 2], .9, 220, { pl
 S('floor_wood', 'Sàn Gỗ', 'home', 'floor', 'floor_wood', [2, 2], .12, 80, { plank: 2 }, 'Lát nền cho căn cứ gọn gàng.', { blocks: false, snap: true });
 S('table', 'Bàn Ăn', 'deco', 'deco', 'table_a', [2, 2], 1, 80, { plank: 4 }, 'Ăn gần bàn thì no lâu hơn 15%.', { aura: { r: 4, food: .15 } });
 S('chair', 'Ghế', 'deco', 'deco', 'chair_a', [1, 1], 1.2, 50, { plank: 2 }, 'Ngồi nghỉ một lát.', { use: 'Ngồi' });
-S('rug', 'Thảm', 'deco', 'floor', 'rug_a', [3, 2], .08, 40, { cloth: 2 }, 'Ấm chân.', { blocks: false });
-S('shelf', 'Kệ Sách', 'deco', 'deco', 'shelf_books', [2, .7], 1.8, 80, { plank: 5 }, 'Vài cuốn sách cũ. Tăng 5% kinh nghiệm khi ở gần căn cứ.', { aura: { r: 12, xp: .05 } });
+S('rug', 'Thảm', 'deco', 'floor', 'rug_a', [3, 2], .08, 40, { cloth: 2 }, 'Ấm chân (+3 độ ấm khi đứng gần).', { blocks: false, aura: { r: 2.5, warmth: 3 } });
+S('shelf', 'Kệ Sách', 'deco', 'deco', 'shelf_books', [2, .7], 1.8, 80, { plank: 5 }, 'Vài cuốn sách cũ. Tăng 5% kinh nghiệm khi ở gần.', { aura: { r: 12, xp: .05 } });
 S('banner', 'Cờ Hiệu', 'deco', 'deco', 'banner_post', [.6, .6], 3, 60, { stick: 3, cloth: 1 }, 'Đánh dấu lãnh địa, hiện trên bản đồ.', { mapIcon: true });
 S('flowerpot', 'Chậu Hoa', 'deco', 'deco', 'pot_flower', [.7, .7], .9, 30, { stone: 2, fiber: 2 }, 'Ong rất thích.', { flower: 2 });
-S('statue', 'Tượng Đá Cổ', 'deco', 'deco', 'statue_head', [2.4, 2], 3.4, 150, { stone: 10 }, 'Nó hơi giống ngươi.', {});
+S('statue', 'Tượng Đá Cổ', 'deco', 'deco', 'statue_head', [2.4, 2], 3.4, 150, { stone: 10 }, 'Nó hơi giống ngươi. Ngắm một lát cho vững tâm.', { use: 'Ngắm tượng' });
 S('jack', 'Đèn Bí Ngô', 'deco', 'light', 'pumpkin_jack', [1.2, 1.2], 1, 40, { pumpkin: 1, resin: 1 }, 'Cười suốt đêm, sáng ấm một góc nhỏ.', { light: { r: 6, color: 0xffa030, y: .8 } });
 S('wall_plank', 'Vách Ván', 'home', 'wall', 'plank_wall', [2, .3], 2.5, 300, { plank: 4 }, 'Vách nhà bằng ván, đặt trên mép sàn.', { snap: true, post: 'plank_post', house: true, wood: true, slope: .6, pack: 'house' });
 S('wall_plank_window', 'Vách Cửa Sổ', 'home', 'wall', 'plank_wall_window', [2, .3], 2.5, 240, { plank: 4, stick: 2 }, 'Vách có ô cửa sổ.', { snap: true, post: 'plank_post', house: true, wood: true, slope: .6, pack: 'house' });
