@@ -21,7 +21,7 @@ class Store {
     this.list.push(p); const k = this.batch.ck(x, z); (this.cells.get(k) ?? this.cells.set(k, []).get(k)).push(p); this.show(p); return p;
   }
   age(p) { const f = Math.min(1, (G.time.abs - p.born) / p.gd * G.stats.get('growth')); p.g = .3 + .7 * f; p.hp = Math.min(p.hp, p.def.hp * p.g); if (f >= 1) p.gd = 0; if (p.b) this.batch.touch(p); }
-  body(p, on) { if (on && !p.h && p.r > 0) p.h = this.L.col.addCircle(p.x, p.z, p.r, { kind: 'prop', ref: p, top: p.def.tool === 'pick' ? Math.min(3, p.r * 1.7) : 3.4 }); else if (!on && p.h) { this.L.col.remove(p.h); p.h = null; } }
+  body(p, on) { if (on && !p.h && p.r > 0) { const bh = G.assets?.box?.(p.m)?.size?.[1]; const top = bh ? Math.min(3.4, bh * p.s) : (p.def.tool === 'pick' ? Math.min(3, p.r * 1.7) : 3.4); p.h = this.L.col.addCircle(p.x, p.z, p.r, { kind: 'prop', ref: p, top }); } else if (!on && p.h) { this.L.col.remove(p.h); p.h = null; } }
   /** Đồng bộ phần nhìn và va chạm theo trạng thái. */
   show(p) {
     const d = p.def, on = p.alive || p.fall, alt = !p.alive && !p.fall && d.empty, vis = (on || alt) && !(d.nightOnly && !this.night); p.hide = !vis; const m = alt ? d.empty : (p.m0 ?? p.m); if (alt && !p.m0) p.m0 = p.m; p.m = m; if (!p.ck) this.batch.add(p); else this.batch.dirty = true; this.body(p, p.alive);

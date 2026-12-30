@@ -86,16 +86,16 @@ export class ColSpace {
   // ---------- di chuyển ----------
   /** Đi từ (x, z) thêm (dx, dz), trượt theo vật cản. o: fly bay qua địa hình và vật thấp, phase xuyên vật cản, swim bơi được, climb leo được vách, gates mở được cổng. */
   move(x, z, r, dx, dz, o = NONE, out = {}) {
-    out.hit = false; out.ref = null; out.h = null; const L = this.level, hl = !!L.h, fly = !!o.fly, len = Math.hypot(dx, dz), st = Math.min(.25, Math.max(.08, r * .6)), n = Math.min(400, Math.max(1, Math.ceil(len / st - EPS))), q = Math.min(r, .45) * .9;
-    const F = hl && !fly ? this.field(o.climb ? 2 : o.swim ? 1 : 0) : null; let c = 0; const t = this.tmp;
-    if (!o.phase) { c = this.gather(Math.min(x, x + dx) - r - .5, Math.min(z, z + dz) - r - .5, Math.max(x, x + dx) + r + .5, Math.max(z, z + dz) + r + .5); let k = 0; for (let i = 0; i < c; i++) { const h = t[i]; if (h.open || h.ref === o.self && o.self || (o.gates && h.kind === 'gate') || (fly && h.top < (o.y ?? 2.3))) continue; t[k++] = h; } c = k; }
+    out.hit = false; out.ref = null; out.h = null; const L = this.level, hl = !!L.h, fly = !!o.fly, air = o.air ?? 0, footY = (o.y ?? (hl ? L.height(x, z) : 0)) + air, len = Math.hypot(dx, dz), st = Math.min(.25, Math.max(.08, r * .6)), n = Math.min(400, Math.max(1, Math.ceil(len / st - EPS))), q = Math.min(r, .45) * .9;
+    const F = hl && !fly ? this.field(o.climb ? 2 : o.swim ? 1 : 0) : null, F2 = hl && !fly && air > .12 && !o.climb ? this.field(2) : null; let c = 0; const t = this.tmp;
+    if (!o.phase) { c = this.gather(Math.min(x, x + dx) - r - .5, Math.min(z, z + dz) - r - .5, Math.max(x, x + dx) + r + .5, Math.max(z, z + dz) + r + .5); let k = 0; for (let i = 0; i < c; i++) { const h = t[i]; if (h.open || h.ref === o.self && o.self || (o.gates && h.kind === 'gate') || (fly && h.top < (o.y ?? 2.3)) || (air > .12 && h.top <= air + .35)) continue; t[k++] = h; } c = k; }
     dx /= n; dz /= n; const b = L.bounds;
     for (let i = 0; i < n; i++) {
       let nx = x + dx, nz = z + dz, bad = false;
       if (!hl && !fly && !this.box4(nx, nz, q) && this.box4(x, z, q)) { if (this.box4(nx, z, q)) nz = z; else if (this.box4(x, nz, q)) nx = x; else { nx = x; nz = z; } out.hit = true; }
       for (let it = 0; it < 6; it++) {
         bad = false;
-        if (F) { const d = F.at(nx, nz); if (d < EDGE - .002) { const g = Math.hypot(GX, GZ); bad = true; out.hit = true; if (g > .05) { const p = Math.min(.3, (EDGE - d) / g + .001) / g; nx += GX * p; nz += GZ * p; } } }
+        if (F) { const hop = F2 && L.height(nx, nz) <= footY + .25 && F2.at(nx, nz) >= EDGE - .002; const d = hop ? EDGE : F.at(nx, nz); if (d < EDGE - .002) { const g = Math.hypot(GX, GZ); bad = true; out.hit = true; if (g > .05) { const p = Math.min(.3, (EDGE - d) / g + .001) / g; nx += GX * p; nz += GZ * p; } } }
         for (let k = 0; k < c; k++) { const h = t[k]; if (pen(h, nx, nz, r) > .0015) { nx += PX; nz += PZ; bad = true; out.hit = true; out.ref = h.ref; out.h = h; } }
         if (!bad) break;
       }

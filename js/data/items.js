@@ -159,13 +159,13 @@ I('bomb', 'Bom Nhựa', 'ammo', 'i_bomb', 'Châm ngòi rồi ném. Nổ rộng, 
 
 // ---------- Áo giáp (đổi hình trên người) & mũ ----------
 const A = (id, name, m, desc, armor, o) => I(id, name, 'armor', m, desc, { armor, dur: 200, ...o });
-A('armor_fiber', 'Áo Cỏ Bện', 'i_armor_fiber', 'Ít nhất gai không đâm thẳng vào da.', { def: 4, warm: 3, outfit: null }, { value: 5 });
+A('armor_fiber', 'Áo Cỏ Bện', 'i_armor_fiber', 'Ít nhất gai không đâm thẳng vào da.', { def: 4, warm: 3, outfit: 'rogue~hl' }, { value: 5 });
 A('armor_leather', 'Áo Da', 'i_armor_leather', 'Nhẹ và dẻo, hợp với người thích chạy.', { def: 10, warm: 8, outfit: 'rogue' }, { dur: 300, tier: 1, value: 22, mods: { speed: .03 } });
 A('armor_fur', 'Áo Lông Gấu', 'i_armor_fur', 'Băng tuyết cũng phải nể.', { def: 9, warm: 26, outfit: 'barbarian' }, { dur: 320, tier: 1, value: 28 });
 A('armor_robe', 'Áo Choàng Rune', 'i_armor_robe', 'Dệt chú văn, tăng linh lực.', { def: 7, warm: 8, outfit: 'mage' }, { dur: 320, tier: 2, value: 40, mods: { maxMana: 40, magicDmg: .12 } });
 A('armor_iron', 'Giáp Sắt', 'i_armor_iron', 'Nặng nhưng rất an tâm.', { def: 22, warm: 4, outfit: 'knight' }, { dur: 520, tier: 2, value: 52, mods: { speed: -.05 } });
-A('armor_star', 'Giáp Tinh Tú', 'i_armor_star', 'Nhẹ như mây, cứng như sao.', { def: 34, warm: 10, outfit: 'knight', tint: 0x9fc6ff }, { dur: 1200, tier: 3, value: 130, mods: { maxStam: 20 } });
-A('armor_dragon', 'Giáp Vảy Rồng', 'i_armor_dragon', 'Lửa và dung nham chỉ còn là hơi ấm.', { def: 40, warm: 16, outfit: 'knight', tint: 0xff7a5a }, { dur: 1600, tier: 4, value: 260, mods: { fireRes: .8, allDmg: .08 } });
+A('armor_star', 'Giáp Tinh Tú', 'i_armor_star', 'Nhẹ như mây, cứng như sao.', { def: 34, warm: 10, outfit: 'knight~cr', tint: 0x9fc6ff }, { dur: 1200, tier: 3, value: 130, mods: { maxStam: 20 } });
+A('armor_dragon', 'Giáp Vảy Rồng', 'i_armor_dragon', 'Lửa và dung nham chỉ còn là hơi ấm.', { def: 40, warm: 16, outfit: 'knight~py', tint: 0xff7a5a }, { dur: 1600, tier: 4, value: 260, mods: { fireRes: .8, allDmg: .08 } });
 const H = (id, name, m, desc, hat, armor, o) => I(id, name, 'hat', m, desc, { hat, armor, dur: 260, ...o });
 H('hat_nonla', 'Nón Lá', 'i_hat_nonla', 'Che nắng, che mưa, quạt lửa đều tiện.', 'nonla', { def: 1, warm: 0 }, { value: 5, mods: { rainRes: 1, heatRes: .4 } });
 H('hat_bear', 'Mũ Đầu Gấu', 'i_hat_bear', 'Ấm tai. Sói cũng phải nhìn lại.', 'barbarian', { def: 4, warm: 14 }, { tier: 1, value: 20 });
