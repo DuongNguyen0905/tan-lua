@@ -10,7 +10,7 @@ const drops = G.register({
   spawn(id, n, x, z, o = {}) {
     if (!ITEMS[id] || n <= 0 || !G.world) return null; if (!o.slot) for (const d of this.list) if (d.id === id && !d.slot && d.level === G.world.id && d.n + n <= ITEMS[id].stack && Math.hypot(d.x - x, d.z - z) < 1.3) { d.n += n; d.t = Math.min(d.t, 1); return d; }
     const a = Math.random() * 6.283, v = o.still ? 0 : rand(1.2, 2.8), gy = G.world.height(x, z), d = { id, n, x, z, y: o.from?.y ?? gy + .7, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vy: o.still ? 0 : rand(3.5, 5.2), level: G.world.id, t: 0, wait: o.wait ?? .45, slot: o.slot, seed: Math.random() * 6 }; if (o.from) { d.x = o.from.x; d.z = o.from.z; }
-    d.mesh = G.assets.mesh(ITEMS[id].m, { shadow: true }); d.mesh.rotation.y = a; G.gfx.add(d.mesh); if (ITEMS[id].tier >= 2) d.fx = G.fx?.loop?.('sparkle', d.x, d.y, d.z, { scale: .6 }); this.list.push(d); if (this.list.length > MAX) this.kill(this.list[0]); return d;
+    d.mesh = G.assets.mesh(ITEMS[id].m, ITEMS[id].tint != null ? { shadow: true, tint: ITEMS[id].tint } : { shadow: true }); d.mesh.rotation.y = a; G.gfx.add(d.mesh); if (ITEMS[id].tier >= 2) d.fx = G.fx?.loop?.('sparkle', d.x, d.y, d.z, { scale: .6 }); this.list.push(d); if (this.list.length > MAX) this.kill(this.list[0]); return d;
   },
   /** Đổ một bảng trong data/loot.js ra đất. */
   loot(tid, x, z, { luck = 0, mul = 1 } = {}) { const out = this.roll(tid, luck, mul); for (const [id, n] of out) this.spawn(id, n, x, z); return out; },

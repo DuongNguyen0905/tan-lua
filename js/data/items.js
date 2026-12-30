@@ -73,21 +73,37 @@ I('salmon', 'Cá Hồi', 'food', 'i_salmon', 'Cá vùng nước lạnh, thịt c
 I('bluefish', 'Cá Lam', 'food', 'i_bluefish', 'Chỉ cắn câu khi trời tối.', { food: { hunger: 11, hp: -3 }, tags: ['fish'], tier: 1, value: 8, cook: 'cooked_fish' });
 I('clownfish', 'Cá Hề', 'food', 'i_clownfish', 'Sặc sỡ, sống gần bờ biển.', { food: { hunger: 9, hp: -3 }, tags: ['fish'], tier: 1, value: 8, cook: 'cooked_fish' });
 I('goldfish', 'Cá Chép Vàng', 'food', 'i_goldfish', 'Truyền thuyết kể nó từng hoá rồng.', { food: { hunger: 20, hp: 30 }, tags: ['fish', 'golden'], tier: 4, value: 80, cook: 'cooked_fish' });
+I('carp', 'Cá Chép', 'food', 'i_fish', 'Cá nước ngọt béo thịt, hay gặp ở sông hồ hiền.', { food: { hunger: 10, hp: -3 }, tags: ['fish'], value: 5, cook: 'cooked_fish', iconFilter: 'hue-rotate(-28deg) saturate(1.45) brightness(1.06)', tint: 0xd89452 });
+I('catfish', 'Cá Trê', 'food', 'i_bluefish', 'Râu dài, trốn dưới đáy bùn đầm lầy.', { food: { hunger: 11, hp: -3 }, tags: ['fish'], tier: 1, value: 6, cook: 'cooked_fish', iconFilter: 'hue-rotate(-145deg) saturate(.6) brightness(.72)', tint: 0x5c5848 });
+I('eel', 'Lươn Đầm', 'food', 'i_bluefish', 'Trơn tuột và khoẻ, nướng hay om thảo dược đều bổ sức.', { food: { hunger: 11, hp: -2, stam: 10 }, tags: ['fish', 'eel'], tier: 1, value: 10, cook: 'grilled_eel', iconFilter: 'hue-rotate(55deg) saturate(1.5) brightness(.88)', tint: 0x7c58b8 });
+I('tuna', 'Cá Ngừ Biển', 'food', 'i_salmon', 'Thịt đỏ săn chắc, vùng vẫy mạnh ngoài bãi cát.', { food: { hunger: 14, hp: -2 }, tags: ['fish', 'ocean'], tier: 2, value: 14, cook: 'grilled_tuna', iconFilter: 'hue-rotate(195deg) saturate(1.35) brightness(.95)', tint: 0x4b7cb8 });
+I('puffer', 'Cá Nóc', 'food', 'i_clownfish', 'Phồng tròn khi sợ; ăn sống có độc nhưng nấu kỹ lại ngon.', { food: { hunger: 8, hp: -10, poison: 5 }, tags: ['fish', 'toxic'], tier: 2, value: 12, cook: 'cooked_fish', iconFilter: 'hue-rotate(38deg) saturate(1.5) brightness(1.12)', tint: 0xd8c848 });
+I('ice_trout', 'Cá Hồi Băng', 'food', 'i_salmon', 'Vảy ánh xanh băng, sống ở hồ lạnh vùng tuyết.', { food: { hunger: 12, hp: -2, mana: 8 }, tags: ['fish', 'cold'], tier: 2, value: 13, cook: 'cooked_fish', iconFilter: 'hue-rotate(165deg) saturate(1.3) brightness(1.22)', tint: 0x8ee0ff });
+I('lava_perch', 'Cá Dung Nham', 'food', 'i_clownfish', 'Da đỏ rực, ăn nóng rẫy. Hợp kho cay sưởi ấm.', { food: { hunger: 12, hp: -2, warm: 1 }, tags: ['fish', 'spicy'], tier: 2, value: 15, cook: 'cooked_fish', iconFilter: 'hue-rotate(-18deg) saturate(1.85) brightness(1.08)', tint: 0xff5a2a });
+I('sand_loach', 'Cá Chạch Cát', 'food', 'i_fish', 'Ẩn trong ốc đảo cồn cát, thịt ngọt dịu.', { food: { hunger: 10, hp: -2, thirst: 4 }, tags: ['fish'], tier: 1, value: 9, cook: 'cooked_fish', iconFilter: 'hue-rotate(18deg) saturate(1.3) brightness(1.16)', tint: 0xe0c078 });
+I('ghost_koi', 'Cá Ma Đêm', 'food', 'i_goldfish', 'Phát sáng xanh ngọc trong sương nghĩa địa, giàu linh lực.', { food: { hunger: 10, mana: 24 }, tags: ['fish', 'magic'], tier: 3, value: 24, cook: 'cooked_fish', iconFilter: 'hue-rotate(125deg) saturate(1.25) brightness(1.18)', tint: 0x78f0d4 });
+I('silver_arowana', 'Cá Rồng Bạc', 'food', 'i_goldfish', 'Vảy bạc lấp lánh, rất hiếm và quý giá.', { food: { hunger: 18, hp: 20 }, tags: ['fish', 'golden'], tier: 3, value: 48, cook: 'grilled_tuna', iconFilter: 'saturate(.2) brightness(1.28) contrast(1.1)', tint: 0xdce8f4 });
 
 // ---------- Nướng nhanh trên lửa ----------
 I('cooked_meat', 'Thịt Nướng', 'dish', 'i_cooked_meat', 'Cháy cạnh, thơm khói.', { food: { hunger: 28, hp: 8 }, value: 5 });
 I('cooked_fish', 'Cá Nướng', 'dish', 'i_cooked_fish', 'Nướng mọi, chấm muối.', { food: { hunger: 24, hp: 10 }, value: 5 });
+I('grilled_eel', 'Lươn Nướng', 'dish', 'i_cooked_fish', 'Thơm béo, hồi nhiều thể lực.', { food: { hunger: 30, hp: 16, stam: 35, buff: 'energetic', dur: 120 }, tier: 1, value: 14, iconFilter: 'hue-rotate(-20deg) saturate(1.35) brightness(.85)', tint: 0x8a5838 });
+I('grilled_tuna', 'Cá Ngừ Áp Chảo', 'dish', 'i_cooked_fish', 'Thịt dày mềm ngọt, tăng sức đánh.', { food: { hunger: 38, hp: 24, buff: 'strong', dur: 150 }, tier: 2, value: 20, iconFilter: 'hue-rotate(-12deg) saturate(1.45) brightness(1.05)', tint: 0xd87a4a });
 I('roast_mushroom', 'Nấm Nướng', 'dish', 'i_roast_mushroom', 'Đơn giản mà ngon.', { food: { hunger: 13, hp: 3 }, value: 2 });
 I('roast_corn', 'Bắp Nướng', 'dish', 'i_roast_corn', 'Bắp nướng bên bếp lửa đêm.', { food: { hunger: 20, stam: 20 }, value: 4 });
 I('fried_egg', 'Trứng Ốp', 'dish', 'i_fried_egg', 'Lòng đào vừa tới.', { food: { hunger: 16, hp: 5 }, value: 4 });
 
 // ---------- Món nấu nồi (xem data/dishes.js) ----------
-const D = (id, name, m, desc, food, tier, value) => I(id, name, 'dish', m, desc, { food, tier, value });
+const D = (id, name, m, desc, food, tier, value, o = {}) => I(id, name, 'dish', m, desc, { food, tier, value, ...o });
 D('mixed_stew', 'Nồi Thập Cẩm', 'i_mixed_stew', 'Không ai biết trong đó có gì.', { hunger: 26, thirst: 8, hp: 4 }, 0, 4);
 D('burnt', 'Món Cháy Khét', 'i_burnt', 'Có cố gắng.', { hunger: 5, hp: -5 }, 0, 1);
 D('meat_stew', 'Thịt Hầm', 'i_meat_stew', 'Hầm nhừ, ấm bụng cả đêm.', { hunger: 48, thirst: 12, hp: 20, warm: 1, buff: 'warm', dur: 240 }, 1, 14);
 D('veg_soup', 'Canh Rau Củ', 'i_veg_soup', 'Thanh đạm, hồi sức đều.', { hunger: 32, thirst: 26, hp: 12, buff: 'regen', dur: 90 }, 1, 9);
 D('sour_fish', 'Canh Chua Cá', 'i_sour_fish', 'Chua ngọt đúng điệu, ăn xong muốn chạy một vòng.', { hunger: 42, thirst: 34, hp: 18, buff: 'swift', dur: 180 }, 2, 18);
+D('fish_porridge', 'Cháo Cá', 'i_crab_rice', 'Nóng hổi, dễ tiêu, hồi máu đều đặn.', { hunger: 54, thirst: 28, hp: 26, buff: 'regen', dur: 180 }, 2, 22, { iconFilter: 'hue-rotate(140deg) saturate(.7) brightness(1.1)' });
+D('eel_stew', 'Lươn Om Thảo Dược', 'i_meat_stew', 'Thơm lừng thảo mộc, chạy nhẹ như gió.', { hunger: 56, thirst: 16, hp: 30, stam: 60, buff: 'swift', dur: 240 }, 2, 28, { iconFilter: 'hue-rotate(55deg) saturate(1.15)' });
+D('spicy_fish', 'Cá Kho Cay', 'i_dragon_hotpot', 'Cay nồng ấm người, tăng sức chiến đấu.', { hunger: 58, thirst: 14, hp: 28, warm: 1, buff: 'strong', dur: 220 }, 2, 30, { iconFilter: 'hue-rotate(-10deg) saturate(1.2)' });
+D('moon_fish_soup', 'Canh Cá Nguyệt', 'i_mushroom_soup', 'Nước canh ánh xanh, hồi nhiều linh lực và sáng mắt trong đêm.', { hunger: 44, thirst: 30, mana: 55, buff: 'nightsight', dur: 300 }, 3, 36, { iconFilter: 'hue-rotate(175deg) saturate(1.3) brightness(1.12)' });
 D('mushroom_soup', 'Súp Nấm', 'i_mushroom_soup', 'Thơm mùi rừng sau mưa.', { hunger: 30, thirst: 18, mana: 30, buff: 'focus', dur: 180 }, 1, 10);
 D('pumpkin_soup', 'Súp Bí Đỏ', 'i_pumpkin_soup', 'Ngọt, mịn, mắt sáng hơn trong đêm.', { hunger: 36, thirst: 20, buff: 'nightsight', dur: 240 }, 1, 12);
 D('fruit_salad', 'Trái Cây Trộn', 'i_fruit_salad', 'Mát lạnh, nhẹ người.', { hunger: 24, thirst: 32, stam: 60, buff: 'energetic', dur: 150 }, 1, 9);
