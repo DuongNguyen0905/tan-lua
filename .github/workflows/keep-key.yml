@@ -14,11 +14,24 @@ jobs:
     name: Mở khoá ký để GitHub giữ lại
     runs-on: ubuntu-latest
     steps:
+      - name: Kiểm tra đã chuyển khoá sang GitHub Secrets chưa
+        id: sec
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            echo "Đã dùng khoá ký từ GitHub Secret ANDROID_KEYSTORE_B64 — không còn phụ thuộc bộ nhớ đệm."
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Lấy khoá ký trong bộ nhớ đệm
+        if: steps.sec.outputs.ok != 'true'
         uses: actions/cache/restore@v4
         with:
           path: android/build/tanlua.keystore
           key: tanlua-keystore-v1
           fail-on-cache-miss: true
       - name: Khoá ký vẫn còn
+        if: steps.sec.outputs.ok != 'true'
         run: echo "Khoá ký vẫn còn."

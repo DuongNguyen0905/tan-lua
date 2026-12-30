@@ -30,7 +30,19 @@ Firebase gói Spark không cần thẻ thanh toán. Vượt hạn mức thì ch�
 iPhone không cài được APK: mở https://duongnguyen0905.github.io/tan-lua/ bằng Safari rồi xoay ngang máy. Trên trình duyệt Android, lúc vào game, trang tự bật toàn màn hình và xoay ngang.
 
 ## C. Khoá ký ứng dụng
-Mỗi bản APK được ký bằng cùng một khoá thì mới cài đè lên nhau được. Khoá này chỉ nằm trong bộ nhớ đệm của GitHub Actions (không có trong mã nguồn).
-GitHub xoá mục đệm không dùng quá 7 ngày, nên việc **Giữ khoá ký ứng dụng** (`.github/workflows/keep-key.yml`) tự mở khoá ra mỗi 5 ngày.
-Kho không có hoạt động 60 ngày thì GitHub tạm tắt lịch chạy này: vào tab **Actions → Giữ khoá ký ứng dụng → Enable workflow** để bật lại.
-Nếu khoá đã mất, bản APK sau sẽ ký bằng khoá mới: phải đăng nhập và đồng bộ lượt chơi trước, rồi gỡ ứng dụng cũ và cài bản mới.
+Mỗi bản APK được ký bằng cùng một khoá thì mới cài đè lên nhau được.
+
+**Cách an toàn nhất (khuyên dùng) — lưu khoá trong GitHub Secrets:**
+1. Tạo 1 file khoá ký duy nhất trên máy tính (chỉ làm một lần):
+   ```
+   keytool -genkeypair -keystore tanlua.keystore -storepass android -keypass android -alias tanlua -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Tan Lua" -noprompt
+   base64 -w 0 tanlua.keystore
+   ```
+   (Trên macOS dùng `base64 -i tanlua.keystore | tr -d '\n'`).
+2. Vào **Settings → Secrets and variables → Actions → New repository secret**:
+   - Name: `ANDROID_KEYSTORE_B64`
+   - Secret: dán chuỗi base64 vừa tạo → **Add secret**.
+3. Từ lần dựng tiếp theo, `.github/workflows/build.yml` tự động dùng khoá từ secret này và không bao giờ lo GitHub xoá bộ nhớ đệm sau 7 ngày. *(Lưu ý: nếu đổi sang khoá mới, cần đăng nhập đồng bộ lượt chơi trước, rồi gỡ app cũ cài lại bản mới một lần duy nhất.)*
+
+**Cách dự phòng (khi chưa cài secret):**
+Khoá tạm nằm trong bộ nhớ đệm của GitHub Actions (`.github/workflows/keep-key.yml` tự mở mỗi ngày để tránh bị xoá sau 7 ngày). Nếu kho không có hoạt động 60 ngày, vào **Actions → Giữ khoá ký ứng dụng → Enable workflow** để bật lại.

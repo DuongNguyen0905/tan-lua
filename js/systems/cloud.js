@@ -80,12 +80,34 @@ const C = G.register({
     } catch (e) { this.fail(e); } finally { this.busy = false; }
   },
   async push(i) {
-    if (!this.user) return; const { text, at } = G.save.raw(i); if (text && text.length > 900000) { G.ui.toast('Lượt chơi quá lớn để đưa lên tài khoản', { icon: 'info' }); return; }
+    if (!this.user) return false;
+    const { text, at } = G.save.raw(i);
+    if (text && text.length > 900000) {
+      // Giữ nguyên bản lưu cục bộ, chỉ báo không đẩy lên Firestore được (giới hạn 1MB/document).
+      this.err = 'Lượt chơi vượt ngưỡng 900KB nên chỉ lưu trong máy.';
+      G.ui.toast('Lượt chơi quá lớn (>900KB) để đưa lên tài khoản — vẫn lưu an toàn trong máy', { icon: 'info' });
+      return false;
+    }
     await F.setDoc(this.ref(i), { at, data: text ?? null, dev: this.dev, v: 1, sat: F.serverTimestamp() });
     try { const sat = (await F.getDoc(this.ref(i))).data()?.sat?.toMillis?.() ?? Date.now(); this.setSat(i, sat); this.seenAt[i] = sat; } catch { this.seenAt[i] = at; } // đọc lại để biết đúng mốc máy chủ vừa ghi; lỗi mạng lúc đọc lại không sao, lần sau pull/push sẽ tự cập nhật
+    return true;
   },
   queue(i, ms = 2500) { if (!this.user || !(i >= 0)) return; clearTimeout(this.wait[i]); this.wait[i] = setTimeout(() => { delete this.wait[i]; this.send(i); }, ms); },
-  async send(i) { this.state = 'sync'; this.emit(); try { await this.push(i); this.state = 'ok'; this.last = Date.now(); this.emit(); } catch (e) { this.fail(e); } },
+  async send(i) {
+    // Chống đẩy chồng chéo cùng 1 ô (ví dụ autosave trùng lúc ẩn app); nếu đang đẩy thì đánh dấu đẩy lại sau khi xong.
+    if (this.inFlight?.[i]) { (this.again ??= {})[i] = true; return; }
+    (this.inFlight ??= {})[i] = true;
+    this.state = 'sync'; this.emit();
+    try {
+      const ok = await this.push(i);
+      this.state = ok ? 'ok' : 'err'; if (ok) this.last = Date.now(); this.emit();
+    } catch (e) { this.fail(e); } finally {
+      delete this.inFlight[i];
+      if (this.again?.[i]) { delete this.again[i]; this.queue(i, 400); }
+    }
+  },
+  // Lưu ý lỗi ngầm: trên Android WebView khi app vào nền sâu, OS có thể cắt kết nối mạng giữa chừng của setDoc();
+  // khi đó catch(e) chuyển state='err' nhưng bản lưu cục bộ vẫn còn nguyên để lần mở sau tự đồng bộ lại (nhờ pickNewer).
   async flush() { const L = Object.keys(this.wait).map(Number); for (const i of L) { clearTimeout(this.wait[i]); delete this.wait[i]; } for (const i of L) await this.send(i); },
   /**
    * Phát hiện máy khác vừa lưu đè lên cùng lượt đang chơi ở đây: gọi khi quay lại ứng dụng, VÀ định kỳ trong lúc đang chơi

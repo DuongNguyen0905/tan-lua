@@ -45,8 +45,10 @@ export class Post {
     this.enabled = q.post !== false; const r = this.gfx.renderer;
     r.toneMapping = this.enabled ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1;
     if (!this.enabled) { this.main = this.blur = null; this.mips = []; this.ups = []; return; }
-    this.main = this.rt(w, h, { depthBuffer: true, samples: q.msaa }); this.mips = []; this.ups = []; let a = w, b = h; for (let i = 0; i < q.bloom; i++) { a = Math.max(4, a >> 1); b = Math.max(4, b >> 1); this.mips.push(this.rt(a, b)); if (i < q.bloom - 1) this.ups.push(this.rt(a, b)); }
-    this.blur = q.tilt ? this.rt(Math.max(4, w >> 1), Math.max(4, h >> 1)) : null; this.fin.defines = q.msaa ? {} : { FXAA: '' }; this.fin.needsUpdate = true; this.tilt = q.tilt; this.fin.uniforms.uPx.value.set(1 / w, 1 / h); this.fin.uniforms.uAsp.value = w / h;
+    this.main = this.rt(w, h, { depthBuffer: true, samples: q.msaa }); this.mips = []; this.ups = [];
+    const sh = q.bloomShift ?? 1; let a = w, b = h;
+    for (let i = 0; i < q.bloom; i++) { const k = i === 0 ? sh : 1; a = Math.max(4, a >> k); b = Math.max(4, b >> k); this.mips.push(this.rt(a, b)); if (i < q.bloom - 1) this.ups.push(this.rt(a, b)); }
+    this.blur = q.tilt ? this.rt(Math.max(4, w >> 1), Math.max(4, h >> 1)) : null; this.fin.defines = (q.msaa || q.fxaa === false) ? {} : { FXAA: '' }; this.fin.needsUpdate = true; this.tilt = q.tilt; this.fin.uniforms.uPx.value.set(1 / w, 1 / h); this.fin.uniforms.uAsp.value = w / h;
   }
   flash(color, a, dur) { const c = new THREE.Color(color), f = this.fin.uniforms.uFl.value; f.set(c.r, c.g, c.b, a); this.fl = { a, dur, t: 0, hex: '#' + c.getHexString() }; }
   fadeTo(to, dur) { return new Promise((ok) => { this.fadeT?.ok(); this.fadeT = { from: this.fade, to, dur: Math.max(.01, dur), t: 0, ok }; }); }

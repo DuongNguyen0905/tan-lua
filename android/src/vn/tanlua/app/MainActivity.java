@@ -7,6 +7,8 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -29,6 +31,12 @@ public class MainActivity extends Activity {
     private String home;
     private ValueCallback<Uri[]> pick;
     private boolean offline;
+    private boolean paused;
+    private final Handler pauseHandler = new Handler(Looper.getMainLooper());
+    private final Runnable pauseWeb = new Runnable() {
+        @Override
+        public void run() { if (paused && web != null) web.onPause(); }
+    };
 
     @Override
     protected void onCreate(Bundle state) {
@@ -153,14 +161,27 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        web.evaluateJavascript("window.__game && __game.save && __game.save.auto()", null);
-        web.onPause();
+        paused = true;
+        pauseHandler.removeCallbacks(pauseWeb);
+        web.evaluateJavascript(
+            "(function(){try{if(window.__game){__game.save&&__game.save.auto();__game.cloud&&__game.cloud.flush();}}catch(e){}return 'ok';})()",
+            new ValueCallback<String>() {
+                @Override
+                public void onReceiveValue(String v) {
+                    if (paused) { pauseHandler.removeCallbacks(pauseWeb); pauseHandler.postDelayed(pauseWeb, 120); }
+                }
+            }
+        );
+        // Chốt tối đa 380ms nếu WebView bận để không kéo dài vòng đời onPause.
+        pauseHandler.postDelayed(pauseWeb, 380);
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        paused = false;
+        pauseHandler.removeCallbacks(pauseWeb);
         web.onResume();
         if (!online()) return;
         // Mở app lúc mất mạng thì đang dùng bản lưu trong máy: có mạng lại thì về tải bình thường (trang game tự nối lại tài khoản).
@@ -176,6 +197,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        paused = false;
+        pauseHandler.removeCallbacks(pauseWeb);
         ViewGroup parent = (ViewGroup) web.getParent();
         if (parent != null) parent.removeView(web); // destroy() khi còn gắn vào cây view có thể để lại view chết
         web.destroy();

@@ -23,19 +23,38 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Lấy khoá ký từ GitHub Secrets (nếu đã cài)
+        id: sec
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            mkdir -p android/build
+            printf '%s' "$ANDROID_KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > android/build/tanlua.keystore
+            if ! keytool -list -keystore android/build/tanlua.keystore -storepass android >/dev/null 2>&1; then
+              echo "::error::Secret ANDROID_KEYSTORE_B64 không giải mã được thành file keystore hợp lệ (kiểm tra lại chuỗi base64 và mật khẩu mặc định android)."
+              exit 1
+            fi
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            echo "Đang dùng khoá ký từ GitHub Secret ANDROID_KEYSTORE_B64."
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "Chưa cài ANDROID_KEYSTORE_B64 → dùng lại bộ nhớ đệm (cache) như cũ."
+          fi
       - name: Lấy khoá ký ứng dụng của lần dựng trước
+        if: steps.sec.outputs.ok != 'true'
         id: ks
         uses: actions/cache@v4
         with:
           path: android/build/tanlua.keystore
           key: tanlua-keystore-v1
       - name: Dừng nếu mất khoá ký
-        if: steps.ks.outputs.cache-hit != 'true' && github.event.inputs.new_key != 'true'
+        if: steps.sec.outputs.ok != 'true' && steps.ks.outputs.cache-hit != 'true' && github.event.inputs.new_key != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view apk >/dev/null 2>&1; then
-            echo "::error::Không thấy khoá ký trong bộ nhớ đệm (tanlua-keystore-v1). Dựng tiếp sẽ ra APK ký bằng khoá mới, ai đang cài bản cũ sẽ phải gỡ ra cài lại thay vì cài đè. Chạy tay workflow này với new_key=true nếu chấp nhận điều đó."
+            echo "::error::Không thấy khoá ký trong bộ nhớ đệm (tanlua-keystore-v1). Dựng tiếp sẽ ra APK ký bằng khoá mới, ai đang cài bản cũ sẽ phải gỡ ra cài lại thay vì cài đè. Chạy tay workflow này với new_key=true nếu chấp nhận điều đó, hoặc cài secret ANDROID_KEYSTORE_B64."
             exit 1
           fi
       - name: Đóng gói APK
