@@ -32,7 +32,7 @@ class Air {
     this.u = { uTime: U.uTime, uFocus: U.uFocus, uSunW: U.uSunW, uWindV: { value: this.wind }, uArea: { value: shape === 3 ? 46 : 40 }, uH: { value: h }, uSize: { value: size }, uFall: { value: fall }, uSway: { value: sway }, uLen: { value: len }, uShape: { value: shape }, uCol: { value: new THREE.Color(col) }, uA: { value: 0 }, uGlow: { value: glow } };
     this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: glow > .4 ? THREE.AdditiveBlending : THREE.NormalBlending })); this.m.frustumCulled = false; this.m.renderOrder = 6; this.m.visible = false; G.gfx.scene.add(this.m);
   }
-  tick(rdt) { this.k = damp(this.k, this.to, 1.1, rdt); const on = this.k > .01; this.m.visible = on; if (!on) return; this.u.uA.value = Math.min(1, this.k * 1.2); this.g.instanceCount = Math.ceil(this.n * Math.min(1, this.k * 1.1) * [.35, .6, 1, 1.0][G.gfx.quality]); }
+  tick(rdt) { this.k = damp(this.k, this.to, 1.1, rdt); const on = this.k > .01; this.m.visible = on; if (!on) return; this.u.uA.value = Math.min(1, this.k * 1.2); this.g.instanceCount = Math.ceil(this.n * Math.min(1, this.k * 1.1) * [.25, .42, .85, 1.0][G.gfx.quality]); }
 }
 const sky = G.register({
   id: 'sky', air: {}, biome: 'forest', push: 0, aurora: 0, auK: 0,

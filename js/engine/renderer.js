@@ -35,12 +35,26 @@ const gfx = G.register({
   remove(o) { o?.removeFromParent?.(); },
   flash(color = 0xffffff, a = .6, dur = .25) { this.post.flash(color, a, dur); },
   fade(to, dur = .4) { return this.post.fadeTo(to, dur); },
-  /** Biên dịch shader trước khi vào màn để không giật. */
-  async warm() { try { await Promise.race([this.renderer.compileAsync(this.scene, this.camera), new Promise((r) => setTimeout(r, 6000))]); } catch { /* bỏ qua */ } },
-  adapt(rdt) { // tự chỉnh theo FPS thật (có tính giới hạn FPS): máy yếu hạ độ phân giải trước (đỡ nóng, đỡ giật), hạ mức chất lượng chỉ khi đã hạ hết cỡ mà vẫn chậm
-    if (this.fixed || G.state !== 'play') return; this.tA = (this.tA ?? 0) + rdt; if (this.tA < 1.1) return; this.tA = 0; const f = G.fps, cap = G.fpsLimit?.() || 60, lo = Math.min(42, cap * .82), hi = Math.min(57, cap * .95);
-    if (f < lo) { if (this.res > .6) { this.res = Math.max(.58, this.res - .1); this.resize(); } else if (this.auto && this.quality > 0 && f < lo - 2) this.setQuality(this.quality - 1); }
-    else if (f > hi && this.res < 1) { this.good = (this.good ?? 0) + 1; if (this.good > 3) { this.good = 0; this.res = Math.min(1, this.res + .1); this.resize(); } } else this.good = 0;
+  /** Biên dịch shader trước khi vào màn (kể cả lớp mưa/gió & hiệu ứng skill đang ẩn) để không giật giữa trận. */
+  async warm() {
+    const hid = [];
+    this.scene.traverse((o) => { if (o.isMesh && !o.visible) { o.visible = true; hid.push(o); } });
+    try { await Promise.race([this.renderer.compileAsync(this.scene, this.camera), new Promise((r) => setTimeout(r, 6000))]); } catch { /* bỏ qua */ }
+    finally { for (const o of hid) o.visible = false; }
+  },
+  adapt(rdt) { // tự chỉnh theo FPS thật với độ trễ ổn định (tránh lên/xuống độ phân giải liên tục gây giật lúc mới vào)
+    if (this.fixed || G.state !== 'play') return;
+    if ((this.cool ?? 0) > 0) { this.cool -= rdt; return; }
+    this.tA = (this.tA ?? 0) + rdt; if (this.tA < 1.2) return; this.tA = 0;
+    const f = G.fps, cap = G.fpsLimit?.() || 60, lo = Math.min(42, cap * .82), hi = Math.min(57, cap * .95);
+    if (f < lo) {
+      this.good = 0; this.bad = (this.bad ?? 0) + 1; if (this.bad < 2) return; this.bad = 0;
+      if (this.res > .6) { this.res = Math.max(.58, this.res - .12); this.resize(); this.cool = 4.5; }
+      else if (this.auto && this.quality > 0 && f < lo - 2) { this.setQuality(this.quality - 1); this.cool = 6; }
+    } else if (f > hi && this.res < 1) {
+      this.bad = 0; this.good = (this.good ?? 0) + 1;
+      if (this.good >= 7) { this.good = 0; this.res = Math.min(1, this.res + .1); this.resize(); this.cool = 5; }
+    } else { this.bad = 0; this.good = 0; }
   },
   render(rdt) {
     if (this.lost || !G.cam) return; const u = mat.u, r = this.renderer; u.uTime.value = (u.uTime.value + (G.paused ? rdt * .35 : rdt * (G.hit > 0 ? .1 : 1))) % 3600;
