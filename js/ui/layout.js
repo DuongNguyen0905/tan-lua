@@ -1,7 +1,7 @@
 // BỐ CỤC NÚT: dời và đổi cỡ từng nút cảm ứng, thanh đồ, menu. Lưu trong cài đặt (layout), đơn vị rem nên theo cỡ chữ/nút chung.
 import { G } from '../core/g.js';
 import { btn, cls, h } from './dom.js';
-export const ITEMS_LO = { stk: ['.stk', 'Cần di chuyển'], atk: ['.tb.atk', 'Nút đánh'], dod: ['.tb.dod', 'Nút né'], skl: ['.tb.skl', 'Nút kỹ năng'], act: ['.tb.act', 'Nút tương tác'], tor: ['.tb.tor', 'Nút đuốc'], blk: ['.tb.blk', 'Nút đỡ khiên'], btm: ['.btm', 'Thanh đồ'], mnu: ['.mnu', 'Menu'] };
+export const ITEMS_LO = { stk: ['.stk', 'Cần di chuyển'], atk: ['.tb.atk', 'Nút đánh'], dod: ['.tb.dod', 'Nút né'], jmp: ['.tb.jmp', 'Nút nhảy'], skl: ['.tb.skl', 'Nút kỹ năng'], act: ['.tb.act', 'Nút tương tác'], tor: ['.tb.tor', 'Nút đuốc'], blk: ['.tb.blk', 'Nút đỡ khiên'], btm: ['.btm', 'Thanh đồ'], mnu: ['.mnu', 'Menu'] };
 const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** Gắn các biến --lx --ly --ls lên từng phần tử theo cài đặt. */
 export function applyLayout() {

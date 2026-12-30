@@ -9,7 +9,7 @@ const craft = G.register({
   id: 'craft', known: new Set(), dishes: new Set(),
   newGame() { this.known.clear(); this.dishes.clear(); }, save() { return { d: [...this.dishes] }; }, load(d) { for (const x of d.craft?.d ?? []) this.dishes.add(x); },
   /** Bàn máy đang ở gần: Set id. */
-  stations(r = 5.5) { const p = G.player, s = new Set(); if (p) for (const b of G.build.near(p.x, p.z, r)) if (b.def.station && b.lit !== false) s.add(b.def.station); return s; },
+  stations(r = 5.5) { const p = G.player, s = new Set(); if (p) { for (const b of G.build.near(p.x, p.z, r)) if (b.def.station && b.lit !== false) s.add(b.def.station); const vf = G.world?.lm?.village?.data?.forge; if (vf && Math.hypot(vf.x - p.x, vf.z - p.z) < r + 1.5) s.add('forge'); } return s; },
   list(at) { return RECIPES.filter((r) => at === undefined || r.at === at); },
   cost(r) { const k = r.at === 'altar' && G.opts.cls === 'sage' ? .75 : 1, c = {}; for (const i in r.cost) c[i] = Math.max(1, Math.round(r.cost[i] * k)); return c; },
   /** Món bị khoá cho tới khi xong nhiệm vụ nào (chỉ khi chế độ có nhiệm vụ). */
