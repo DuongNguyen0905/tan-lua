@@ -15,8 +15,47 @@ const B = G.register({
   load(d) { const s = d.build; if (!s?.l) return; this.ready(); for (const [sid, x, z, rot, hp, id, data] of s.l) { if (!STRUCTS[sid]) continue; const p = this.add(sid, x, z, rot, data || {}, { quiet: true, id }); if (p) p.hp = Math.min(hp, p.maxHp); } this.ids = s.ids; this.home = this.list.find((p) => p.id === s.home) ?? null; },
   ready() { if (!this.batch && G.world.id === this.levelId) this.batch = new Batch(G.world); return this.batch; },
   init() {
-    G.interact.add((p) => { const out = []; if (this.mode || G.world.id !== this.levelId) return out; for (const b of this.near(p.x, p.z, 2.6)) { const d = Math.max(0, H(b.x - p.x, b.z - p.z) - Math.max(...b.def.size) * .4), y = b.y + Math.min(2.6, b.def.h + .5), I = (label, act, o = {}) => out.push({ id: 'b' + b.id + (o.k ?? ''), label, icon: o.icon ?? 'hand', x: b.x, y, z: b.z, dist: d, act, of: b, ...o }); this.uses(b, I, p); } return out; });
     G.bus.on('time:dawn', () => { for (const b of this.list) if (b.def.kind === 'hive') { const f = this.near(b.x, b.z, 9, (q) => q.def.flower).length * 1 + G.props.near(b.x, b.z, 9, [], (q) => q.id.startsWith('flower')).length * .25; b.data.honey = Math.min(6, (b.data.honey ?? 0) + 1 + Math.min(3, Math.floor(f))); } });
+  },
+  /** Tìm công trình tại điểm chạm (x, z), ưu tiên đồ vật đặt trên sàn hơn sàn/thảm/mái. */
+  pickAt(x, z) {
+    if (this.mode || G.world?.id !== this.levelId) return null;
+    const flat = (b) => b.def.kind === 'floor' || b.def.kind === 'roof';
+    let best = null, bs = 1e9;
+    for (const b of this.list) {
+      if (!b.alive) continue;
+      const inR = this.inRect(b, x, z, .45), d = H(b.x - x, b.z - z), lim = Math.max(...b.def.size) * .6 + .55;
+      if (!inR && d > lim) continue;
+      const sc = d + (inR ? 0 : 1.2) + (flat(b) ? 6 : 0);
+      if (sc < bs) { bs = sc; best = b; }
+    }
+    return best;
+  },
+  /** Nhấn đúp trực tiếp vào công trình để mở / tương tác. */
+  interactAt(b) {
+    const p = G.player; if (!b?.alive || !p?.alive || p.busy || this.mode || G.world?.id !== this.levelId) return false;
+    const dist = Math.max(0, H(b.x - p.x, b.z - p.z) - Math.max(...b.def.size) * .5);
+    if (dist > 4.6) { G.ui.toast(`Lại gần hơn để dùng ${b.def.name.toLowerCase()}`, { icon: 'hand' }); G.audio.play('ui_error'); return true; }
+    const acts = [], I = (label, act, o = {}) => { if (!o.move) acts.push({ label, act, ...o }); };
+    this.uses(b, I, p);
+    if (!acts.length) return false;
+    acts.sort((a, q) => (q.prio ?? 0) - (a.prio ?? 0));
+    b.sh = Math.max(b.sh ?? 0, .12);
+    G.audio.play('ui_click', { vol: .5 });
+    acts[0].act(p);
+    return true;
+  },
+  /** Giữ im 3 giây trên công trình: mở chọn Di dời hoặc Tách vật (Tháo dỡ). */
+  holdMenu(b) {
+    const p = G.player; if (!b?.alive || !p?.alive || this.mode || G.world?.id !== this.levelId) return;
+    if (!G.rules.build || p.swim || p.climb) { G.ui.toast('Không chỉnh được công trình lúc này', { icon: 'hand' }); return; }
+    const d = b.def, opt = [
+      { label: 'Di dời', sub: 'Đặt sang chỗ mới (giữ nguyên đồ và củi)', icon: 'hand', act: () => setTimeout(() => this.lift(b), 0) },
+      { label: 'Tách vật (Tháo dỡ)', sub: 'Tháo công trình và hoàn lại một phần nguyên liệu', icon: 'demolish', act: () => this.undo(b) },
+    ];
+    if (d.kind === 'fire' && (b.data.fuel ?? 0) < d.fuel.max * .9) opt.push({ label: (b.data.fuel ?? 0) > 0 ? 'Tiếp củi' : 'Nhóm lại lửa', icon: 'flame', act: () => this.feed(b) });
+    if (b.hp < b.maxHp * .95 && !G.ents.nearest(p.x, p.z, 12, enemy)) opt.push({ label: 'Sửa chữa', icon: 'hammer', act: () => { const n = clamp(b.maxHp * .35, 40, 400); b.hp = Math.min(b.maxHp, b.hp + n); G.audio.play('build', { vol: .6 }); G.fx.emit('wood', b.x, b.y + 1, b.z, { n: 8 }); p.clip('1H_Melee_Attack_Chop', { layer: 'upper', loop: false, dur: .4 }); } });
+    G.ui.open('choice', { title: d.name, text: 'Chọn thao tác với công trình này.', options: opt, cancel: 'Thôi' });
   },
   /** Việc làm được với một công trình. */
   uses(b, I, p) {
@@ -123,7 +162,7 @@ const B = G.register({
   },
   // ---------- hoạt động ----------
   update(dt) {
-    if (G.world.id !== this.levelId) return; this.ready(); if (this.mode) { if (!G.player.alive) this.cancel(); else if (this.mode === 'demolish' || this.mode === 'move') { this.sid ??= 'campfire'; this.ghost(); } else this.ghost(); } const rain = G.weather.def.wet > .3 ? 1 + G.weather.def.wet * .9 : 1; let pull = false; void pull;
+    if (G.world.id !== this.levelId) return; this.ready(); if (this.mode) { if (!G.player.alive) this.cancel(); else if (this.mode === 'demolish' || this.mode === 'move') { this.sid ??= 'campfire'; this.ghost(); } else this.ghost(); } const bh = G.input?.bHold; if (bh && !bh.done) { if (!bh.b?.alive || G.paused || G.state !== 'play' || this.mode || G.player?.busy) G.input.bHold = null; else if ((bh.t += dt) >= bh.dur) { bh.done = true; G.input.bHold = null; navigator.vibrate?.(16); G.audio.play('ui_click'); this.holdMenu(bh.b); } } const rain = G.weather.def.wet > .3 ? 1 + G.weather.def.wet * .9 : 1; let pull = false; void pull;
     for (let i = this.list.length - 1; i >= 0; i--) {
       const p = this.list[i], d = p.def, k = d.kind; if (!p) continue; if (p.pop != null) { p.pop += dt * 4; const u = Math.min(1, p.pop), s = 1 + Math.sin(u * PI) * .18 * (1 - u); p.it.sy = .4 + .6 * u + Math.sin(u * PI) * .3; p.it.s = s; if (u >= 1) { p.pop = null; p.it.sy = 1; p.it.s = 1; } this.batch.touch(p.it); } if (p.sh > 0) { p.sh -= dt; p.it.shake = Math.max(0, p.sh) * 3; this.batch.touch(p.it); }
       if (d.fuel) { if (p.data.fuel > 0) { p.data.fuel -= dt * (G.rules.waves ? .3 : 1) * (this.roofAt(p.x, p.z) ? 1 : rain) / S('fuelEff'); const f = clamp(p.data.fuel / (d.fuel.max * .25)), li = p.li; if (li) { li.r = d.light.r * (.55 + .45 * f); li.int = .6 + .4 * f; p.fl?.int(.5 + .5 * f); } if (p.data.fuel <= 0) { p.data.fuel = 0; this.lights(p); if (H(p.x - G.player.x, p.z - G.player.z) < 30) G.ui.toast(d.name + ' đã tắt', { icon: 'flame' }); } } }
