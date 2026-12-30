@@ -26,8 +26,9 @@ const ui = G.register({
   kbFit() { const s = this.root.style; if (this.kbH) { s.setProperty('--kbh', Math.round(this.kbH) + 'px'); s.setProperty('--kbt', Math.round(window.visualViewport?.offsetTop ?? 0) + 'px'); } else { s.removeProperty('--kbh'); s.removeProperty('--kbt'); } },
   /** Trình duyệt trên điện thoại đang cầm dọc: vào game thì bật toàn màn hình và khoá xoay ngang (Chrome, Samsung, Firefox trên Android cho làm). Không được (iPhone) thì nhắc xoay máy. Ứng dụng Android tự mở ngang nên bỏ qua. */
   landscape() {
-    if (G.app || !this.coarse || Math.min(screen.width, screen.height) > 600 || innerWidth > innerHeight) return; const lock = () => screen.orientation?.lock?.('landscape');
+    if (G.app || !this.coarse || Math.min(screen.width, screen.height) > 600) return; const lock = () => screen.orientation?.lock?.('landscape');
     try { const p = document.fullscreenEnabled && !document.fullscreenElement ? document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }) : null; Promise.resolve(p).then(lock, () => {}).catch(() => {}); } catch { /* trình duyệt chặn: vẫn chơi được, chỉ không tự xoay */ }
+    if (innerWidth > innerHeight) return;
     if (!this.rot) { this.rot = true; const until = G.real + 30; const chk = () => { if (G.state === 'title' && G.real < until) return setTimeout(chk, 300); if (G.state !== 'play') return; if (!document.getElementById('boot')?.classList.contains('off')) return setTimeout(chk, 300); if (innerHeight > innerWidth) this.hint('rotate', 'Xoay ngang điện thoại để chơi rộng hơn'); }; setTimeout(chk, 1500); }
   },
   open(name, params = {}) {
