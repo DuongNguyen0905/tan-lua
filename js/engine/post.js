@@ -41,17 +41,36 @@ export class Post {
   }
   rt(w, h, o = {}) { return new THREE.WebGLRenderTarget(w, h, { type: this.type, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: false, ...o }); }
   resize(w, h, q) {
-    this.main?.dispose(); this.mips?.forEach((m) => m.dispose()); this.ups?.forEach((m) => m.dispose());
+    this.main?.dispose(); this.mips?.forEach((m) => m.dispose()); this.ups?.forEach((m) => m.dispose()); this.blur?.dispose();
+    this.enabled = q.post !== false; const r = this.gfx.renderer;
+    r.toneMapping = this.enabled ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1;
+    if (!this.enabled) { this.main = this.blur = null; this.mips = []; this.ups = []; return; }
     this.main = this.rt(w, h, { depthBuffer: true, samples: q.msaa }); this.mips = []; this.ups = []; let a = w, b = h; for (let i = 0; i < q.bloom; i++) { a = Math.max(4, a >> 1); b = Math.max(4, b >> 1); this.mips.push(this.rt(a, b)); if (i < q.bloom - 1) this.ups.push(this.rt(a, b)); }
-    this.blur?.dispose(); this.blur = q.tilt ? this.rt(Math.max(4, w >> 1), Math.max(4, h >> 1)) : null; this.fin.defines = q.msaa ? {} : { FXAA: '' }; this.fin.needsUpdate = true; this.tilt = q.tilt; this.fin.uniforms.uPx.value.set(1 / w, 1 / h); this.fin.uniforms.uAsp.value = w / h;
+    this.blur = q.tilt ? this.rt(Math.max(4, w >> 1), Math.max(4, h >> 1)) : null; this.fin.defines = q.msaa ? {} : { FXAA: '' }; this.fin.needsUpdate = true; this.tilt = q.tilt; this.fin.uniforms.uPx.value.set(1 / w, 1 / h); this.fin.uniforms.uAsp.value = w / h;
   }
-  flash(color, a, dur) { const c = new THREE.Color(color), f = this.fin.uniforms.uFl.value; f.set(c.r, c.g, c.b, a); this.fl = { a, dur, t: 0 }; }
+  flash(color, a, dur) { const c = new THREE.Color(color), f = this.fin.uniforms.uFl.value; f.set(c.r, c.g, c.b, a); this.fl = { a, dur, t: 0, hex: '#' + c.getHexString() }; }
   fadeTo(to, dur) { return new Promise((ok) => { this.fadeT?.ok(); this.fadeT = { from: this.fade, to, dur: Math.max(.01, dur), t: 0, ok }; }); }
   draw(m, target) { this.quad.material = m; this.gfx.renderer.setRenderTarget(target); this.gfx.renderer.render(this.quad, this.cam); }
+  overlay(flA, dark) {
+    const fA = 1 - this.fade, on = fA > .005 || flA > .005 || dark > .02;
+    if (!on) { if (this.ov && this.ovOn) { this.ov.style.display = 'none'; this.ovOn = false; } return; }
+    if (!this.ov) { const d = this.ov = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;display:none'; document.body.appendChild(d); }
+    const s = this.ov.style; if (!this.ovOn) { s.display = 'block'; this.ovOn = true; }
+    if (fA > .005) s.background = `rgba(0,0,0,${fA.toFixed(3)})`;
+    else if (flA > .005) { const f = this.fin.uniforms.uFl.value; s.background = `rgba(${(f.x * 255) | 0},${(f.y * 255) | 0},${(f.z * 255) | 0},${Math.min(1, flA).toFixed(3)})`; }
+    else s.background = `radial-gradient(circle,rgba(10,6,22,0) ${Math.max(12, 58 - dark * 48).toFixed(0)}%,rgba(10,6,22,${Math.min(.92, dark * 1.1).toFixed(2)}) 100%)`;
+  }
   render(scene, camera, rdt) {
     const r = this.gfx.renderer, g = this.gfx.grade, u = this.fin.uniforms, M = this.mips, P = this.ups;
     if (this.fadeT) { const f = this.fadeT; f.t += rdt; const k = Math.min(1, f.t / f.dur); this.fade = f.from + (f.to - f.from) * k; if (k >= 1) { this.fadeT = null; f.ok(); } }
-    this.fl.t += rdt; u.uFl.value.w = this.fl.a * Math.max(0, 1 - this.fl.t / this.fl.dur) ** 1.5;
+    this.fl.t += rdt; const flA = this.fl.a * Math.max(0, 1 - this.fl.t / this.fl.dur) ** 1.5; u.uFl.value.w = flA;
+    if (!this.enabled) {
+      r.toneMappingExposure = Math.max(.4, g.exposure * .92);
+      r.setRenderTarget(null); r.clear(); r.render(scene, camera);
+      this.overlay(flA, g.dark);
+      return;
+    }
+    if (this.ovOn) { this.ov.style.display = 'none'; this.ovOn = false; }
     r.setRenderTarget(this.main); r.clear(); r.render(scene, camera); const auto = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
     let src = this.main; for (let i = 0; i < M.length; i++) { this.down.uniforms.t.value = src.texture; this.down.uniforms.px.value.set(.5 / M[i].width * 1, .5 / M[i].height * 1); this.down.uniforms.first.value = i ? 0 : 1; this.draw(this.down, M[i]); src = M[i]; }
     for (let i = M.length - 2; i >= 0; i--) { this.up.uniforms.t.value = src.texture; this.up.uniforms.b.value = M[i].texture; this.up.uniforms.px.value.set(.5 / src.width, .5 / src.height); this.up.uniforms.w.value = i > 1 ? .92 : .8; this.draw(this.up, P[i]); src = P[i]; }

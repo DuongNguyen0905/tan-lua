@@ -91,10 +91,14 @@ function endGame() { G.bus.emit('game:end', {}); for (const s of [...G.systems].
 G.quitToTitle = () => { if (['play', 'dead', 'win'].includes(G.state)) { if (G.state === 'play') G.save?.write?.(G.opts.slot); endGame(); } G.paused = false; G.state = 'title'; G.ui?.open?.('title'); G.bus.emit('title', {}); };
 
 function step(dt) { G.dt = dt; G.now += dt; for (const s of G.systems) if (s.update) guard(s, 'update', dt); }
+const mobile = matchMedia('(pointer:coarse)').matches;
+G.fpsLimit = () => { const v = G.settings?.fpsCap ?? 'auto'; if (v === 'auto') return mobile ? 60 : 0; const n = +v; return n > 0 ? n : 0; };
 let last = 0, acc = 0, nf = 0; G.fps = 60; G.jsMs = 0;
 function frame(ts) {
   requestAnimationFrame(frame);
-  const rdt = Math.min(.12, Math.max(0, (ts - last) / 1000)); last = ts; if (document.hidden) return;
+  if (document.hidden) { last = ts; return; }
+  const cap = G.fpsLimit(); if (cap > 0 && last > 0 && (ts - last) < (1000 / cap - 1.5)) return;
+  const rdt = last > 0 ? Math.min(.12, Math.max(0, (ts - last) / 1000)) : 0; last = ts;
   acc += rdt; if (++nf >= 20) { G.fps = nf / Math.max(.001, acc); nf = acc = 0; }
   G.real += rdt; const t0 = performance.now();
   G.input.begin(rdt);
