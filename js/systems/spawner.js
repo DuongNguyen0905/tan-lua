@@ -9,7 +9,7 @@ const V = new THREE.Vector3();
 const sp = G.register({
   id: 'spawner', t: 2,
   init() { G.bus.on('time:dawn', () => { for (const e of [...G.ents.list]) if (e.team === 'monster' && e.def.night && !e.opts.keep && e.level === 'island') { e.opts.noDrop = true; G.combat.status(e, 'burn', 9, 6); } }); },
-  newGame() { this.t = 3; }, lvl() { return Math.min(9, Math.floor((G.time.day - 1) / 4)); },
+  newGame() { this.t = 3; }, lvl() { return Math.min(14, Math.max(Math.floor((G.time.day - 1) / 4), Math.floor(((G.player?.lvl ?? 1) - 1) / 2))); },
   /** Có hợp để thả quái ở đây không. */
   ok(x, z, mon) { const W = G.world; if (!W.walkable(x, z) || W.waterDepth(x, z) > .1 || !G.col.free(x, z, .8)) return false; if (!mon) return true; if (G.lights.levelAt(x, z) > (G.time.isNight ? .25 : 1.1)) return false; const h = G.build.hearth; if (h && Math.hypot(h.x - x, h.z - z) < 26) return false; if (G.build.near(x, z, 9).length) return false; for (const l of W.landmarks) if ((l.type === 'village' || l.type === 'merchant' || l.type === 'start' || l.type === 'dog') && Math.hypot(l.x - x, l.z - z) < 24) return false; return true; },
   update(dt) {

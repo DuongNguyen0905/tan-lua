@@ -24,7 +24,38 @@ export const hud = {
   bossEl() { const e = this.e; e.bh = meter('bh', 'linear-gradient(180deg,#ff8a6a,#c43a26)'); e.bs = meter('bs', 'linear-gradient(90deg,#ffd76a,#fff2c0)'); e.bn = h('b.dsp.shade'); e.bp = h('span.pip'); return h('div.bss', h('div.bt', e.bn, e.bp), e.bh, e.bs); },
   /** Ăn ngay lúc nhấn (cả cảm ứng lẫn chuột trái), chống ăn đúp click khi ô bị dựng lại ngay sau đó. */
   tap(b, f) { b.addEventListener('pointerdown', (v) => { if (v.pointerType === 'mouse' && v.button !== 0) return; v.preventDefault(); this._tt = performance.now(); f(v.pointerType !== 'mouse'); }); b.addEventListener('click', () => { if (performance.now() - (this._tt ?? -1e9) < 700) return; f(G.input.device === 'touch'); }); return b; },
-  hot() { const I = G.inv, e = this.e; this.dirty = false; const open = !!this.qopen, hold = this.held; fill(e.hot, [...Array.from({ length: 8 }, (_, i) => { const s = I.slots[i], b = slot(s, { k: String(i + 1), cls: i === I.active && !open ? 'on' : open && hold === i ? 'on.hold' : '' }); return this.tap(b, (t) => { if (open) return this.arrange(i); if (i === I.active) return I.select(-1); const d = s && ITEMS[s.id]; if (d && (d.food || d.use || d.cat === 'off') && t) I.use(i); else I.select(i); }); }), this.tap(h('button.slot.bagc' + (open ? '.on' : ''), { title: 'Ba lô', 'aria-label': 'Ba lô' }, ico('bag'), h('i.cv')), () => this.bag())]); this.bagFill(); },
+  hotSlot(b, i, s, f) {
+    let d = null;
+    const end = (v) => {
+      if (!d || v.pointerId !== d.id) return;
+      const q = d; d = null;
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+      if (q.g) {
+        q.g.remove(); b.classList.remove('dimmed');
+        const t = document.elementFromPoint(v.clientX, v.clientY), onBar = t?.closest?.('.hot,.qbag');
+        if (!onBar && Math.hypot(v.clientX - q.x, v.clientY - q.y) > 36) {
+          const name = ITEMS[q.s.id]?.name ?? '';
+          G.inv.drop(q.i); G.audio.play('pickup', { vol: .5 });
+          if (name) G.ui.toast(`Đã bỏ ${name}`, { icon: q.s.id });
+        } else if (t?.closest?.('.hot [data-hi]')) {
+          const to = +t.closest('[data-hi]').dataset.hi;
+          if (to !== q.i) { G.inv.move(q.i, to); G.audio.play('pickup', { vol: .4 }); }
+        }
+        return;
+      }
+      if (v.type === 'pointerup') f(q.tc);
+    };
+    const mv = (v) => {
+      if (!d || v.pointerId !== d.id) return;
+      if (!d.g) { if (!d.s || Math.hypot(v.clientX - d.x, v.clientY - d.y) < (d.tc ? 16 : 8)) return; d.g = slot(d.s, { cls: 'dragg' }); document.getElementById('pop')?.append(d.g); b.classList.add('dimmed'); }
+      d.g.style.transform = `translate(${v.clientX}px, ${v.clientY}px) translate(-50%, -60%) scale(1.12)`; v.preventDefault();
+    };
+    b.dataset.hi = String(i);
+    b.addEventListener('pointerdown', (v) => { if (v.pointerType === 'mouse' && v.button !== 0) return; v.preventDefault(); this._tt = performance.now(); d = { i, s, x: v.clientX, y: v.clientY, id: v.pointerId, tc: v.pointerType !== 'mouse', g: null }; addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', end); addEventListener('pointercancel', end); });
+    b.addEventListener('click', () => { if (performance.now() - (this._tt ?? -1e9) < 700) return; f(G.input.device === 'touch'); });
+    return b;
+  },
+  hot() { const I = G.inv, e = this.e; this.dirty = false; const open = !!this.qopen, hold = this.held; fill(e.hot, [...Array.from({ length: 8 }, (_, i) => { const s = I.slots[i], b = slot(s, { k: String(i + 1), cls: i === I.active && !open ? 'on' : open && hold === i ? 'on.hold' : '' }); return this.hotSlot(b, i, s, (t) => { if (open) return this.arrange(i); if (i === I.active) return I.select(-1); const d = s && ITEMS[s.id]; if (d && (d.food || d.use || d.cat === 'off') && t) I.use(i); else I.select(i); }); }), this.tap(h('button.slot.bagc' + (open ? '.on' : ''), { title: 'Ba lô', 'aria-label': 'Ba lô' }, ico('bag'), h('i.cv')), () => this.bag())]); this.bagFill(); },
   /** Kiểu Minecraft: chạm một ô để cầm món lên, chạm ô khác để đặt (ô có đồ thì đổi chỗ, cùng loại thì gộp). Chạm lại ô đang cầm để bỏ cầm. */
   arrange(r) { const I = G.inv; if (this.held == null) { if (!I.slots[r]) return; this.held = r; G.audio.play('ui_tab', { vol: .5 }); } else if (this.held === r) this.held = null; else { const from = this.held; this.held = null; if (!I.move(from, r)) G.audio.play('ui_error'); else G.audio.play('pickup', { vol: .5 }); } this.hot(); },
   /** Túi nhanh: các ô ngoài thanh đồ, mở ngay dưới thanh đồ, không dừng game. */

@@ -45,6 +45,10 @@ I('frost_heart', 'Tim Băng', 'res', 'i_frost_heart', 'Trái tim của Yeti Cổ
 I('dragon_scale', 'Vảy Hoả Long', 'res', 'i_dragon_scale', 'Lửa không để lại vết xước nào trên nó.', { tier: 4, value: 150 });
 I('coin', 'Xu Cổ', 'misc', 'i_coin', 'Tiền của một vương quốc đã quên tên. Thương nhân vẫn nhận.', { stack: 9999999 });
 I('bone_key', 'Chìa Khoá Xương', 'misc', 'i_key', 'Mở cửa phòng khoá trong hầm ngục.', { tier: 1 });
+I('key_root', 'Chìa Rễ Cổ', 'misc', 'i_key', 'Rơi 1 lần từ Thụ Vương. Mở Hầm Rễ Già; mang trong túi tăng +12% tốc độ thu hoạch.', { stack: 1, tier: 3, iconFilter: 'hue-rotate(85deg) saturate(1.4)', tint: 0x8ad86a });
+I('key_swamp', 'Chìa Đầm Sâu', 'misc', 'i_key', 'Rơi 1 lần từ Mẹ Đầm Lầy. Mở Mỏ Bỏ Hoang; mang trong túi tăng +6 giáp và giảm độc.', { stack: 1, tier: 3, iconFilter: 'hue-rotate(120deg) saturate(1.5) brightness(.95)', tint: 0x6ad8a0 });
+I('key_frost', 'Chìa Băng Vĩnh Cửu', 'misc', 'i_key', 'Rơi 1 lần từ Yeti Cổ Đại. Mở Hang Băng Vĩnh Cửu; mang trong túi tăng +8° giữ ấm.', { stack: 1, tier: 4, iconFilter: 'hue-rotate(185deg) saturate(1.4) brightness(1.1)', tint: 0x8ad8ff });
+I('key_ember', 'Chìa Tàn Lửa', 'misc', 'i_key', 'Rơi 1 lần từ Hoả Long. Mở Hầm Mộ Cổ; mang trong túi giảm 20% sát thương bóng tối.', { stack: 1, tier: 4, iconFilter: 'hue-rotate(-25deg) saturate(1.6) brightness(1.08)', tint: 0xff9a4a });
 I('map_scrap', 'Mảnh Bản Đồ', 'misc', 'i_map', 'Dùng để hé lộ một địa điểm chưa biết.', { tier: 1, value: 15, use: 'reveal' });
 
 // ---------- Thức ăn thô ----------
@@ -202,8 +206,8 @@ C('charm_moon', 'Bùa Trăng Non', 'i_charm_moon', 'Bóng tối tìm thấy ngư
 
 // ---------- Ba lô (đeo sau lưng, thêm ô túi đồ) ----------
 const BK = (id, name, m, desc, carry, o) => I(id, name, 'back', m, desc, { mods: { carry }, dur: 999, ...o });
-BK('pack_cloth', 'Túi Vải', 'i_pack_cloth', 'May từ vải thô, buộc dây thừng. Mang thêm được 4 ô.', 4, { tier: 0, value: 20 });
-BK('pack_leather', 'Balo Da', 'i_pack_leather', 'Da thuộc dày dặn, khoá đồng chắc chắn. Mang thêm được 8 ô.', 8, { tier: 2, value: 55 });
+BK('pack_cloth', 'Túi Vải', 'i_pack_cloth', 'May từ vải thô, buộc dây thừng. Mang thêm được 15 ô.', 15, { tier: 0, value: 20 });
+BK('pack_leather', 'Balo Da', 'i_pack_leather', 'Da thuộc dày dặn, khoá đồng chắc chắn. Mang thêm được 19 ô.', 19, { tier: 2, value: 55 });
 
 // ---------- Hạt giống ----------
 const S = (id, name, crop) => I(id, name, 'seed', 'i_' + id, 'Gieo vào luống đất đã xới, nhớ tưới nước.', { crop, value: 2 });
