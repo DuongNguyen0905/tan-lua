@@ -47,7 +47,6 @@ const P = G.register({
   update(dt) {
     if (G.world.kind !== 'dungeon' || !this.live.length || (this.t -= dt) > 0) return; this.t = .3; const p = G.player;
     for (const V of this.live) { const d = H(V.s.x - p.x, V.s.z - p.z); if (!V.seen && d < 9) { V.seen = true; G.ui.banner(V.g.name, `Cổng ẩn hiếm gặp. Cần cấp ${V.level}`, { dur: 3.4, color: '#c9a0ff' }); G.audio.play('quest'); G.xp(40, p.x, p.y + 2, p.z); } }
-    if (!this.told && !G.ui.panel) { this.told = true; }
   },
 });
 export default P;
