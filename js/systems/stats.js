@@ -8,7 +8,7 @@ export const BASE = {
   lightRadius: 0 /* mét cộng thêm */, xpMul: 1, luck: 0, petDmg: 1, petHp: 1, petSlots: 1, buildHp: 1, buildCost: 1, trapDmg: 1, turretDmg: 1, cookBonus: 0,
   dodgeCost: 1, dodgeDist: 1, lifesteal: 0, thorns: 0, fishLuck: 0, growth: 1, carry: 0 /* ô túi */, stealth: 0, nightsight: 0, cdr: 0, elemDur: 1, fuelEff: 1, craftSave: 0,
 };
-const MIN = { speed: .25, hungerRate: .2, thirstRate: .2, buildCost: .4, dodgeCost: .3, atkSpeed: .4, maxHp: 20 }, MAX = { cdr: .6, stealth: .8, fireRes: .9, darkRes: 1, coldRes: 1, heatRes: 1, poisonRes: 1, lifesteal: .3, crit: .8 };
+const MIN = { speed: .25, hungerRate: .2, thirstRate: .2, buildCost: .4, dodgeCost: .3, atkSpeed: .4, maxHp: 20 }, MAX = { cdr: .6, stealth: .8, fireRes: .9, darkRes: 1, coldRes: 1, heatRes: 1, poisonRes: 1, lifesteal: .3, crit: .8, allDmg: 3, meleeDmg: 3, rangedDmg: 3, magicDmg: 3, critDmg: 3.2, atkSpeed: 2.2, armor: 180, thorns: .8 };
 export const stats = {
   src: new Map(), cache: { ...BASE }, ver: 0,
   set(name, mods) { if (mods) this.src.set(name, { ...mods }); else if (!this.src.delete(name)) return; this.recalc(); },

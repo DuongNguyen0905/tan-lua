@@ -4,41 +4,29 @@ Cập nhật lần cuối: 30/12/2026 (giờ Việt Nam)
 
 ## 1. Tổng quan dự án
 - **Công nghệ:** Game sinh tồn 3D chạy trình duyệt bằng JavaScript thuần (ES Modules) + Three.js (`vendor/three.module.min.js`) + WebGL 2. Không cần bundler khi chạy local (`node tools/server.mjs 8080`).
-- **Tài khoản & Lưu đám mây:** Firebase Authentication (Email/Mật khẩu) + Firestore (`js/systems/cloud.js`), giữ 3 ô lưu cục bộ (`js/systems/save.js`) đồng bộ đa thiết bị.
+- **Tài khoản & Lưu đám mây:** Firebase Authentication (Email/Mật khẩu) + Firestore (`js/systems/cloud.js`), giữ 3 ô lưu cục bộ (`js/systems/save.js`) đồng bộ đa thiết bị, chống lùi tiến độ (`pickNewer` / `sat`) và cảnh báo chơi 2 máy (`cloud.check()`).
 - **Ứng dụng Android:** Vỏ WebView toàn màn hình xoay ngang (`android/src/vn/tanlua/app/MainActivity.java`), đóng gói bằng `android/build.sh` (Android SDK, không dùng Gradle) qua GitHub Actions (`.github/workflows/build.yml`).
 
-## 2. Những thay đổi vừa hoàn tất
+## 2. Toàn bộ thay đổi đã hoàn tất
 
-### Commit `604cc0d` — Tối ưu hiệu năng & giảm nóng máy trên điện thoại (Mục 1)
-- **Khoá FPS:** Thêm tuỳ chọn **Giới hạn FPS** (`Tự động / 30 / 60 / 90 / 120`) trong `js/systems/settings.js`, `js/ui/panels.js` và bộ tiết lưu vòng lặp ở `js/main.js` (chế độ `Tự động` trên điện thoại khoá tối đa 60 FPS); chỉnh ngưỡng `adapt()` trong `js/engine/renderer.js` theo `fpsCap`.
-- **Giảm tải Shadow, Cỏ, Nước:**
-  - `js/engine/lights.js`: giãn nhịp cập nhật shadow map ở mức Thấp (3 khung/lần, 512px) và Vừa (2 khung/lần, 1024px).
-  - `js/world/grass.js`: giảm diện tích/mật độ cỏ ở mức Thấp & Vừa, tắt `receiveShadow` trên cỏ ở mức Thấp.
-  - `js/world/water.js`: thay lệnh `discard` bằng alpha blending mềm ở mép bờ để GPU di động bật lại Early-Z, thêm nhánh nhẹ `uLite` giảm mạnh số lần đọc texture ở mức Thấp & Vừa.
-- **Vật liệu nhân vật & Bản đồ nhỏ:**
-  - `js/engine/char.js`: dùng kho vật liệu chớp dùng chung (`flash`) và tự trả về `charShared` (`release()`) khi hiệu ứng riêng kết thúc thay vì tách vật liệu vĩnh viễn.
-  - `js/ui/map.js`: cache `clientWidth` (cập nhật khi `resize`/`uiScale`), giảm tần suất vẽ lại và giới hạn độ phân giải canvas bản đồ nhỏ ở mức Thấp/Vừa.
+### Tối ưu hiệu năng, lưu/đồng bộ Android & Keystore
+- **`604cc0d` (Mục 1 — Giảm nóng máy & lag trên điện thoại):** Khoá FPS (`Tự động / 30 / 60 / 90 / 120`), tối ưu shadow (`lights.js`), cỏ (`grass.js`), nước không dùng `discard` (`water.js`), sửa tách vật liệu vĩnh viễn ở `CharView.own` (`char.js`), và tối ưu bản đồ nhỏ `mini.draw` (`map.js`).
+- **`85a19c6` (Mục 4, Mục 5 & Đồ họa thông minh cho mobile):**
+  - `MainActivity.java`, `save.js`, `cloud.js`: trì hoãn `web.onPause()` an toàn tối đa 380ms để chốt lưu & `flush()`, tự lưu 90s qua `requestIdleCallback`, cảnh báo sớm >750KB, chống đẩy trùng `inFlight` và xử lý sạch trần 900KB.
+  - `.github/workflows/build.yml`, `keep-key.yml`, `docs/tai-khoan-va-android.md`: hỗ trợ secret `ANDROID_KEYSTORE_B64` có fallback `actions/cache@v4` an toàn.
+  - `renderer.js`, `post.js`, `grass.js`: giữ UI nét, mức **Vừa** dùng Bloom nhẹ 3 tầng ở 1/4 độ phân giải (tắt Tilt-shift & FXAA), cỏ dày quanh người và thưa dần mượt theo khoảng cách (`uFarDen`).
 
-### Commit `85a19c6` — Lưu/đồng bộ Android, Keystore qua Secrets & Tinh chỉnh đồ họa thông minh (Mục 4 & Mục 5)
-- **Lưu & đồng bộ Android an toàn hơn:**
-  - `android/src/vn/tanlua/app/MainActivity.java`: sửa `onPause()` gọi `__game.save.auto()` + `__game.cloud.flush()` có callback và trì hoãn `web.onPause()` tối đa 380ms bằng `Handler` (huỷ ngay trong `onResume`/`onDestroy`).
-  - `js/systems/save.js`: đẩy tự lưu định kỳ 90s vào `requestIdleCallback` (`autoIdle()`) giảm khựng; cảnh báo sớm khi ô lưu vượt 750KB (giữ nguyên 100% định dạng 3 ô save cũ).
-  - `js/systems/cloud.js`: chống đẩy trùng song song cùng 1 ô (`inFlight`/`again`), xử lý sạch trạng thái khi vượt trần 900KB (vẫn giữ bản lưu cục bộ, không kẹt `'sync'`). Giữ nguyên chống lùi tiến độ (`pickNewer`), cảnh báo 2 máy (`check()`), đăng nhập và quên mật khẩu.
-- **Keystore qua GitHub Secrets (có fallback an toàn):**
-  - `.github/workflows/build.yml` & `.github/workflows/keep-key.yml`: ưu tiên giải mã secret `ANDROID_KEYSTORE_B64` (kiểm tra hợp lệ bằng `keytool -list`); nếu chưa cài secret vẫn tự động dùng lại `actions/cache@v4` (`tanlua-keystore-v1`) như cũ.
-  - `docs/tai-khoan-va-android.md`: bổ sung hướng dẫn từng bước chuyển khoá sang `ANDROID_KEYSTORE_B64`.
-- **Tinh chỉnh đồ họa thông minh cho mobile:**
-  - `js/engine/renderer.js`, `js/engine/post.js`, `js/ui/panels.js`: giữ `pixelRatio` 3D hợp lý (`1.0` Thấp / `1.25` Vừa) trong khi UI DOM luôn nét; mức **Vừa** (mặc định điện thoại) giữ màu sắc/ánh sáng đẹp + **Bloom 3 tầng ở 1/4 độ phân giải** (`bloomShift: 2`), tắt hẳn Tilt-shift và FXAA; mức **Thấp** tắt hẳn HDR/Bloom cho máy yếu.
-  - `js/world/grass.js`: thêm `uFarDen` giữ cỏ dày đẹp quanh người chơi và thưa dần mượt theo khoảng cách.
+### Xử lý 4/4 nhóm lỗi ưu tiên từ `BUGS.md`
+- **`7c2aae0` (Nhóm 4 — Dọn code thừa & hướng dẫn keystore):** Xoá điều kiện `|| true` & biến thừa ở `landmarks.js`, gộp khai báo trùng `AI.neutral` ở `ai.js`, xoá khối `if` rỗng ở `portals.js`, và bổ sung hướng dẫn kiểm tra base64 keystore cũ trong `docs/tai-khoan-va-android.md`.
+- **`f80d928` (Nhóm 2 — Công trình & nội dung rỗng):** Kệ Sách (`+5% XP`) và Thảm (`+3 độ ấm`) chạy độc lập qua nguồn `decor`; thêm tương tác `Ngắm tượng` (1 lần/ngày); hiện trạng thái `Chưa có mật` ở Tổ Ong và `Bẫy đang hồi (Xs)` ở Bẫy Kẹp/Thòng Lọng; sửa sự kiện Hồn Trẻ Lạc nhận mọi Lửa Trại/Đống Lửa/Lò Sưởi đang cháy gần nhất.
+- **`fa462dd` (Nhóm 3 — Thời tiết & đồ họa):** Bật hiệu ứng màu trời/sương Cực Quang (`G.sky.aurora`) trong `sky.js`, bỏ `discard` trên hạt mưa/tuyết, chống đổi thời tiết giật cục ở mép 2 vùng đất (`time.js`), và tắt bóng ướt `uWet` khi đứng dưới mái nhà tự xây (`renderer.js`).
+- **Đợt mới nhất (Nhóm 1 — Cân bằng sát thương / chỉ số):** Sửa đơn vị `lightRadius` (`1.5–3m`) ở 5 vai trò nâng cao (`roles.js`), đảm bảo `Tàng Ảnh` (`P.ghostT > G.now`) chí mạng cho mọi đòn đánh (`combat.js`), bật `defOnly: true` để sét lan và bẫy/tháp tính giáp & kháng (`combat.js`, `build.js`), và đặt trần cho chỉ số & nhân dame chồng nhiều lớp (`stats.js`, `combat.js`).
 
 ## 3. Trạng thái build APK
-- **Đã build xong thành công** (`conclusion: success`) trên GitHub Actions workflow **Dựng game** cho commit mới nhất `85a19c6` (run `#52668641098`, cập nhật lúc `2026-12-30T03:10:01Z` — 10:10 giờ Việt Nam).
-- **Link tải APK mới nhất:** https://github.com/DuongNguyen0905/tan-lua/releases/download/apk/tan-lua.apk (`tan-lua.apk`, ~132 KB — cài đè lên bản cũ).
-- **Lưu ý:** Đẩy thêm file `HANDOFF.md` lên `main` sẽ kích hoạt thêm một lượt build tự động tương đương (không thay đổi code game).
+- Link tải APK mới nhất luôn cập nhật tự động sau khi push lên `main` (~1–2 phút): https://github.com/DuongNguyen0905/tan-lua/releases/download/apk/tan-lua.apk (cài đè lên bản cũ).
 
-## 4. Các điểm còn tồn đọng / Việc nên làm tiếp
-1. **Cài GitHub Secret `ANDROID_KEYSTORE_B64` (nên làm sớm):** Hiện workflow vẫn đang dùng fallback `actions/cache@v4` cho đến khi bạn thêm secret `ANDROID_KEYSTORE_B64` theo hướng dẫn ở mục C của `docs/tai-khoan-va-android.md`.
-2. **Test thực tế trên điện thoại Android:** Kiểm tra độ mượt, nhiệt độ máy ở mức `Vừa` + `60 FPS` / `30 FPS`, chất lượng hình ảnh/mặt nước/cỏ, và thao tác ẩn app rồi mở lại xem lưu/đồng bộ có ổn định không.
-3. **Vòng lặp va chạm $O(N^2)$ khi rất đông quái (`js/entities/entities.js`):** Chưa chuyển sang spatial hash grid; nếu về sau chơi Siêu Trăng Máu / Thủ Trại rất đông quái vẫn có thể tốn CPU.
-4. **Mạng bị OS cắt khi app vào nền sâu (`js/systems/cloud.js`):** Khi ẩn app, bản lưu cục bộ đã an toàn hơn, nhưng request Firestore vẫn có thể bị Android cắt ngang nếu mạng chậm (lần mở app sau sẽ tự đồng bộ lại nhờ `pickNewer`).
-5. **Cơ chế `guard()` nuốt lỗi trong `js/main.js`:** Hiện giữ nguyên theo yêu cầu để game không văng; khi debug trên điện thoại nếu thấy hành vi lạ cần xem log console WebView hoặc chạy `node tools/smoke.mjs` trên máy có Playwright.
+## 4. Các mục còn lại / Việc nên làm tiếp
+1. **Cài GitHub Secret `ANDROID_KEYSTORE_B64`:** Tự thêm chuỗi base64 của file `tanlua.keystore` cũ (theo mục C ở `docs/tai-khoan-va-android.md`) để không còn phụ thuộc cache 7 ngày mà vẫn cài đè được.
+2. **Test thực tế trên điện thoại Android:** Kiểm tra độ mượt, nhiệt độ máy ở mức `Vừa` + `60/30 FPS`, hiệu ứng Cực Quang/mưa dưới mái nhà, sát thương cuối game, và ẩn/mở app để xác nhận lưu & đồng bộ ổn định.
+3. **Vòng lặp va chạm $O(N^2)$ trong `js/entities/entities.js`:** Hiện vẫn giữ nguyên để tránh rủi ro vật lý; chỉ cần chuyển sang spatial hash grid nếu khi chơi Siêu Trăng Máu / Đêm Vây Hãm rất đông quái bị nặng CPU.
+4. **Các mục thiết kế phụ (xem chi tiết trong `BUGS.md`):** Chỉnh cân bằng thêm cho `blink` / Boss Đêm Vây Hãm nếu cần, chồng bão tuyết Boss Yeti, và giữ nguyên `guard()` ở `main.js`.
