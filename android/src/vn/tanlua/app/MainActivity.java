@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
         int vc = 0;
         try { vc = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { /* bỏ qua */ }
         s.setUserAgentString(s.getUserAgentString() + " TanLuaApp/2 TanLuaBuild/" + vc);
+        web.addJavascriptInterface(new Updater(this, web), "TanLuaNative"); // trang game dùng để tự tải và mở hộp cài bản APK mới, không cần mở trình duyệt
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {

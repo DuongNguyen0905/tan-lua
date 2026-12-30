@@ -60,6 +60,7 @@ jobs:
       - name: Đóng gói APK
         run: |
           export GAME_URL="https://$(echo '${{ github.repository_owner }}' | tr 'A-Z' 'a-z').github.io/${{ github.event.repository.name }}/"
+          export APK_URL="https://github.com/${{ github.repository }}/releases/download/apk/tan-lua.apk"
           export VERSION_CODE=${{ github.run_number }}
           bash android/build.sh
       - name: Tạo version.json đồng bộ bản APK

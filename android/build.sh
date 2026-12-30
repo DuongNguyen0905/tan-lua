@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 URL=${GAME_URL:?Cần GAME_URL: địa chỉ trang game}
+APK_URL=${APK_URL:-}
 VC=${VERSION_CODE:-1}; VN=${VERSION_NAME:-1.0.$VC}; OUT=${OUT:-build/tan-lua.apk}; KS=${KEYSTORE:-build/tanlua.keystore}
 SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}
 JAR=$(ls -d "$SDK"/platforms/android-*/android.jar | grep -E '/android-[0-9]+/android.jar$' | sort -V | tail -1) # bản ổn định mới nhất, bỏ qua bản thử
@@ -14,7 +15,7 @@ AAPT=$(tool aapt); ZIPALIGN=$(tool zipalign); APKSIGNER=$(tool apksigner); D8=$(
 echo "SDK: $JAR · build-tools: ${BT:-hệ thống} · trang game: $URL · phiên bản $VN ($VC)"
 rm -rf build/gen build/obj build/res build/dex build/*.apk; mkdir -p build/gen build/obj build/dex
 cp -r res build/res
-printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="game_url" translatable="false">%s</string></resources>\n' "$URL" > build/res/values/config.xml
+printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="game_url" translatable="false">%s</string><string name="apk_url" translatable="false">%s</string></resources>\n' "$URL" "$APK_URL" > build/res/values/config.xml
 "$AAPT" package -f -m -J build/gen -M AndroidManifest.xml -S build/res -I "$JAR" \
   --min-sdk-version 24 --target-sdk-version 34 --version-code "$VC" --version-name "$VN" -F build/base.apk
 javac -nowarn -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -d build/obj $(find src build/gen -name '*.java')

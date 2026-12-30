@@ -10,12 +10,18 @@ const APP = G.app > 0; // đang chạy trong ứng dụng Android
 const REL = location.hostname.endsWith('.github.io') ? `https://github.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/releases/download/apk/tan-lua.apk` : null;
 const APK = !APP && /Android/i.test(navigator.userAgent) ? REL : null, UPD = G.app === 1 ? REL : null; // UPD: ứng dụng bản cũ (không mở ngang, bàn phím che ô nhập) nên mời tải bản mới
 const TELEX = /[^\x20-\x7e]/; // mật khẩu có chữ có dấu thường do bộ gõ tiếng Việt tự đổi phím: máy khác gõ lại sẽ không khớp
+const NATIVE = window.TanLuaNative ?? null; // cầu nối chỉ có ở vỏ Android bản mới: tự tải APK và mở hộp cài, không cần mở trình duyệt. Thiếu thì updBox() tự rơi về link tải như cũ
+const UP = { busy: false, pct: -1, err: '', perm: false };
+let notifyUp = () => {};
+window.__apkProgress = (pct) => { UP.busy = true; UP.pct = pct; UP.err = ''; UP.perm = false; notifyUp(); };
+window.__apkError = (msg) => { UP.busy = false; UP.err = msg; notifyUp(); };
+window.__apkNeedPerm = () => { UP.busy = false; UP.perm = true; notifyUp(); };
 const AC = { mode: 'in', em: null, pw: '', pw2: '', show: false, msg: '', ok: false }; // ô tài khoản giữ chữ đã gõ khi lỡ bấm Quay lại hoặc trang vẽ lại
 const N = { mode: 'journey', cls: 'warrior', diff: 'normal', name: '', seed: '', step: 0 }, NAMES = ['An', 'Mây', 'Lam', 'Sóc', 'Thông', 'Gió', 'Nắng', 'Khói', 'Sương', 'Rêu'];
 const what = (s) => (s.mode === 'siege' ? 'Đêm ' : s.mode === 'depths' ? 'Tầng ' : 'Ngày ') + s.day, ago = (t) => { const d = (Date.now() - t) / 1000; return d < 60 ? 'vừa xong' : d < 3600 ? Math.floor(d / 60) + ' phút trước' : d < 86400 ? Math.floor(d / 3600) + ' giờ trước' : Math.floor(d / 86400) + ' ngày trước'; };
 export const title = { title: 'Tàn Lửa', raw: true, veil: false, noclose: true, make() {
   const W = h('div.ttl'), o = { el: W, back: null, off: () => {} }; let view = 'home'; stage.show(); const slots = () => G.save.slots(), CL = G.cloud;
-  const re = () => { if (['home', 'load', 'acct'].includes(view) && !W.querySelector('input:focus') && !W.busy) draw(); }, offs = [G.bus.on('cloud', re), G.bus.on('cloud:pulled', re), G.bus.on('updater', re), G.bus.on('resize', () => { if (view === 'home' && W.short !== G.ui.root.classList.contains('short')) re(); })]; o.off = () => { offs.forEach((f) => f()); AC.pw = AC.pw2 = ''; };
+  const re = () => { if (['home', 'load', 'acct'].includes(view) && !W.querySelector('input:focus') && !W.busy) draw(); }, offs = [G.bus.on('cloud', re), G.bus.on('cloud:pulled', re), G.bus.on('updater', re), G.bus.on('resize', () => { if (view === 'home' && W.short !== G.ui.root.classList.contains('short')) re(); })]; notifyUp = re; o.off = () => { offs.forEach((f) => f()); AC.pw = AC.pw2 = ''; notifyUp = () => {}; };
   const go = (v) => { if (W.busy) return; view = v; stage.setMode(v === 'new' ? 'new' : 'home'); draw(); }, face = (c) => h('span.cl', { css: { '--cc': CLASSES[c]?.color } }, ico(CLASSES[c]?.skill.icon ?? 'flame'));
   const start = (slot) => { G.audio.unlock?.(); G.ui.landscape(); const nm = N.name.trim().slice(0, 18) || NAMES[Math.random() * NAMES.length | 0], sd = N.seed.trim(); G.ui.close(true); G.startGame({ mode: N.mode, cls: N.cls, diff: N.diff, name: nm, slot, ...(sd ? { seed: /^\d+$/.test(sd) ? +sd : sd } : {}) }); }, begin = () => { const i = slots().findIndex((s) => !s); if (i >= 0) start(i); else go('full'); };
   const page = (t, g, body, foot) => h('section.win.tall.pg', h('div.cut', h('header.hd', ico(g), h('h2', t), h('button.btn.cut.icon.ghost.cls', { onclick: () => { G.audio.play('ui_close'); o.back(); }, 'aria-label': 'Quay lại' }, ico('back'))), h('div.bd.scroll', body), foot && h('div.ft', foot)));
@@ -59,14 +65,19 @@ export const title = { title: 'Tàn Lửa', raw: true, veil: false, noclose: tru
   const updBox = () => {
     const u = updater.available(); if (!u) return null;
     const open = updater.expanded, notes = u.notes.length ? u.notes : ['Cải thiện hiệu năng và sửa lỗi cho bản Android.'];
+    const go = () => { G.audio.play('ui_click'); UP.err = ''; NATIVE.update(); };
+    // Có cầu nối native (vỏ Android bản mới): nút tự tải trong app + hiện %, không cần mở trình duyệt. Không có thì về lại link tải như cũ.
+    const action = !NATIVE ? h('a.btn.cut.small.main.upd-go', { href: u.apkUrl, rel: 'noopener', onclick: () => G.audio.play('ui_click') }, ico('down'), 'Cập nhật APK')
+      : h('button.btn.cut.small.main.upd-go', { onclick: go, disabled: UP.busy }, ico(UP.busy ? 'refresh' : UP.err || UP.perm ? 'info' : 'down'),
+          UP.busy ? (UP.pct >= 0 ? `Đang tải… ${UP.pct}%` : 'Đang tải…') : UP.perm ? 'Đã bật quyền? Bấm lại' : UP.err ? 'Lỗi, bấm thử lại' : 'Cập nhật APK');
+    const sub = NATIVE ? (UP.perm ? 'Cần bật "Cho phép cài từ Tàn Lửa" ở màn hình vừa mở, rồi bấm lại.' : UP.err || 'Bấm để tự tải và cài, không cần mở trình duyệt.') : 'Cài đè giữ nguyên 3 ô save';
     return h('div.upd-box',
       h('button.upd-hd', { 'aria-expanded': String(open), onclick: () => { updater.expanded = !updater.expanded; G.audio.play('ui_tab'); draw(); } },
         ico('down'),
-        h('span', h('b', `Có bản APK mới (v${u.versionName})`), h('small', 'Cài đè giữ nguyên 3 ô save')),
+        h('span', h('b', `Có bản APK mới (v${u.versionName})`), h('small', sub)),
         h('span.upd-ar', { 'aria-hidden': 'true' }, open ? '▴' : '▾')),
       open && h('ul.upd-notes', notes.map((t) => h('li', t))),
-      h('div.upd-acts',
-        h('a.btn.cut.small.main.upd-go', { href: u.apkUrl, rel: 'noopener', onclick: () => G.audio.play('ui_click') }, ico('down'), 'Cập nhật APK'),
+      h('div.upd-acts', action,
         h('button.btn.cut.small.ghost', { onclick: () => { G.audio.play('ui_click'); updater.later(); draw(); } }, 'Để sau'),
         h('button.btn.cut.small.ghost', { onclick: () => { G.audio.play('ui_click'); updater.skip(); draw(); } }, 'Bỏ qua bản này')));
   };
