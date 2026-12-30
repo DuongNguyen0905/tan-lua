@@ -1,6 +1,6 @@
 # HANDOFF — Tàn Lửa
 
-Cập nhật lần cuối: 30/12/2026 (giờ Việt Nam)
+Cập nhật lần cuối: 30/12/2026 (giờ Việt Nam) — mục "Cập nhật APK ngay trong app" bên dưới do phiên Claude Code thêm
 
 ## 1. Tổng quan dự án
 - **Công nghệ:** Game sinh tồn 3D chạy trình duyệt bằng JavaScript thuần (ES Modules) + Three.js (`vendor/three.module.min.js`) + WebGL 2. Không cần bundler khi chạy local (`node tools/server.mjs 8080`).
@@ -42,6 +42,17 @@ Cập nhật lần cuối: 30/12/2026 (giờ Việt Nam)
   - **Đồng bộ hotbar khi tự đổi công cụ:** Gọi `G.inv.select(i)` khi tự chọn rìu/cuốc ở ô 1–8 để thanh công cụ bên dưới sáng đúng ô đang cầm; giữ mượn tạm khi công cụ nằm sâu trong ba lô `>= 8` (`player.js`).
   - **Chế độ Pet (`Đánh nhau` / `Chỉ đi theo`):** Thêm cờ `passive` (lưu gọn `p: 1` chỉ khi tắt đánh, mặc định giữ nguyên save cũ), tạm dừng đánh khi giữ mở Cổng Dịch Chuyển, kèm nút đổi từng con và đổi nhanh cả đàn trong bảng Thú cưng (`pets.js`, `panels.js`).
   - **Cuốc đất 5 giây & ẩn ô đất rời:** Cầm Cuốc Đất cuốc thẳng 5 giây kèm lặp hoạt ảnh + thanh tiến độ HUD và ngắt an toàn khi di chuyển/né/nhảy/đổi ô/bị đánh; ẩn mục chế `plot` khỏi menu Xây dựng nhưng giữ nguyên `STRUCTS.plot` cho 3 ô save cũ (`farm.js`, `player.js`, `hud.js`, `structures.js`, `bag.js`).
+
+### Cập nhật APK ngay trong app (bàn giao từ phiên Claude Code)
+- **`b0de750` (Cập nhật APK trong app, không cần mở trình duyệt):** Gộp thêm vào banner "Có bản APK mới" đã có ở `9f01a1b` (giữ nguyên `updater.js`/`version.json`, đổ xuống changelog, Để sau/Bỏ qua) một cách tải mới: nút **Cập nhật APK** nay gọi cầu nối native `window.TanLuaNative` khi có — tự tải file ở luồng nền (báo % qua `window.__apkProgress`), kiểm tra quyền "Cài ứng dụng không rõ nguồn gốc" trước khi tải, rồi tự mở hộp cài đặt chuẩn của Android (luôn cần người dùng tự bấm Cài đặt, vỏ không tự cài). Vỏ Android chưa có cầu nối (bản cũ hơn) vẫn rơi về đúng hành vi cũ: mở link tải bằng trình duyệt.
+  - Thêm mới `android/src/vn/tanlua/app/Updater.java` (cầu nối JS↔native, chỉ tải đúng địa chỉ đã gắn sẵn lúc build qua `R.string.apk_url`, JS không truyền được địa chỉ khác vào) và `android/src/vn/tanlua/app/ApkFileProvider.java` (tự viết thay cho `androidx.core.content.FileProvider` vì dự án không dùng Gradle/AndroidX, mở file APK vừa tải qua `content://` theo yêu cầu Android 7+).
+  - `AndroidManifest.xml`: thêm quyền `REQUEST_INSTALL_PACKAGES` + khai báo provider trên.
+  - `MainActivity.java`: nối `TanLuaNative` vào `WebView` (không đổi UA/`TanLuaBuild` đã có ở `9f01a1b`).
+  - `build.sh` / `build.yml`: build tự gắn địa chỉ tải APK chính thức (`apk_url` trong `config.xml`), độc lập với cơ chế `version.json` đã có.
+  - `title.js`: chỉ sửa đúng nút hành động trong `updBox()`; phần header, changelog, Để sau, Bỏ qua giữ nguyên không đổi.
+  - **Lưu ý quan trọng cho phiên sau:** mã Java trong `src/vn/tanlua/app/` cố tình **không dùng lambda/method reference** (`() -> ...`, `obj::method`) — dự án biên dịch bằng `javac -source 8` với `-bootclasspath` chỉ trỏ vào `android.jar` thuần (không có lớp `java.lang.invoke` của JDK), nên lambda có thể làm `javac` lỗi tuỳ bản SDK của máy dựng; dùng `new Runnable() { public void run() {...} }` như các lớp còn lại trong file.
+  - Đã build thử APK thật (SDK cục bộ), `apksigner verify` qua. Viết test riêng kiểm tra banner (vỏ cũ ra link `<a>`, có cầu nối thì ra nút tự tải/báo %/báo lỗi/báo cần quyền), cùng `smoke.mjs`/`play.mjs`/`play.mjs --touch` — tất cả đạt, không lỗi.
+  - Bản APK đang cài trên máy người chơi lúc này (chưa có cầu nối) vẫn cần cập nhật một lần cuối qua trình duyệt trước khi tính năng này có hiệu lực; từ bản `b0de750` trở đi mới tự cập nhật được trong app.
 
 ## 3. Trạng thái build APK
 - Link tải APK mới nhất luôn cập nhật tự động sau khi push lên `main` (~1–2 phút): https://github.com/DuongNguyen0905/tan-lua/releases/download/apk/tan-lua.apk (cài đè lên bản cũ).
