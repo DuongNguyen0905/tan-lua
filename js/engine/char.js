@@ -44,7 +44,7 @@ export class CharView {
   /** Gắn đồ vào tay ('r' | 'l') hoặc đầu ('head'). */
   attach(slot, id) {
     const old = this.slots[slot]; if (old?.id === (id ?? null)) return; if (old) { old.g.removeFromParent(); delete this.slots[slot]; } if (!id || !G.assets.has(id)) return; const j = this.human ? this.rig.idx(slot === 'head' ? 'head' : 'handslot' + slot) : this.rig.idx('head'); if (j < 0) return;
-    const g = new THREE.Group(), k = G.assets.mesh(id); g.matrixAutoUpdate = false; g.add(k); this.inner.add(g); this.slots[slot] = { id, g, k, j }; if (slot === 'head') k.position.y = .42;
+    const g = new THREE.Group(), k = G.assets.mesh(id, { occlude: false }); g.matrixAutoUpdate = false; k.frustumCulled = false; g.add(k); this.inner.add(g); this.slots[slot] = { id, g, k, j }; if (slot === 'head') k.position.y = .42;
   }
   resolve(c) { if (this.human) { const n = HUMAN[c] ?? c; return this.rig.has(n) ? n : null; } if (this.rig.has(c)) return c; return null; }
   play(name, o = {}) {

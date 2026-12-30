@@ -7,7 +7,7 @@ export const TIER_COLOR = ['#cfd6c4', '#7fd06a', '#5bb6ff', '#c98bff', '#ffb23e'
 export const TIER_NAME = ['Thường', 'Tốt', 'Hiếm', 'Sử thi', 'Huyền thoại'];
 export const CAT_NAME = { res: 'Nguyên liệu', food: 'Thức ăn', dish: 'Món nấu', potion: 'Thuốc', tool: 'Dụng cụ', weapon: 'Vũ khí', off: 'Tay trái', ammo: 'Đạn & bom', armor: 'Áo giáp', hat: 'Mũ', charm: 'Bùa', back: 'Ba lô', seed: 'Hạt giống', rune: 'Rune', misc: 'Khác' };
 export const ITEMS = {};
-const I = (id, name, cat, m, desc, o = {}) => { ITEMS[id] = { id, name, cat, m, desc, stack: { res: 60, food: 30, dish: 10, potion: 10, ammo: 99, seed: 60, misc: 99 }[cat] ?? 1, tier: 0, value: 1, ...o }; };
+const I = (id, name, cat, m, desc, o = {}) => { ITEMS[id] = { id, name, cat, m, desc, stack: { res: 84, food: 84, dish: 84, potion: 84, ammo: 84, seed: 84, misc: 84 }[cat] ?? 1, tier: 0, value: 1, ...o }; };
 
 // ---------- Nguyên liệu ----------
 I('stick', 'Cành Khô', 'res', 'i_stick', 'Nhặt được khắp rừng. Mọi thứ đều bắt đầu từ đây.', { fuel: 18 });
@@ -36,16 +36,16 @@ I('gel', 'Chất Nhầy', 'res', 'i_gel', 'Rung rinh. Đừng nếm thử.', { v
 I('venom', 'Nọc Độc', 'res', 'i_venom', 'Một giọt là đủ. Dùng tẩm vũ khí và chế thuốc.', { tier: 1, value: 6 });
 I('sau', 'Sâu Hại', 'res', 'i_gel', 'Bắt được khi nhổ sâu khỏi cây trồng. Gà rất thích ăn.', { value: 1 });
 I('shadow', 'Tinh Chất Bóng Tối', 'res', 'i_shadow', 'Khói đen đặc lại. Nó trốn ánh sáng.', { tier: 2, value: 16 });
-I('ember', 'Tàn Lửa', 'res', 'i_ember', 'Mảnh nhỏ của mặt trời cũ. Dùng để thắp Đài Lửa và nâng cấp Lò Sưởi Tổ.', { tier: 2, value: 20, fuel: 600, stack: 99 });
+I('ember', 'Tàn Lửa', 'res', 'i_ember', 'Mảnh nhỏ của mặt trời cũ. Dùng để thắp Đài Lửa và nâng cấp Lò Sưởi Tổ.', { tier: 2, value: 20, fuel: 600 });
 I('essence', 'Tinh Hoa Chức Nghiệp', 'misc', 'i_shadow', 'Kết tinh sức mạnh của hai con trùm. Mở bảng Nghề Nghiệp (N) để Kiếm Sĩ hoặc Triệu Hồi Sư nâng vai trò.', { tier: 3, value: 150 });
 I('scroll_morph', 'Sớ Biến Hoá', 'misc', 'i_map', 'Sớ ma thuật rất hiếm, cất trong Cổng Ẩn hiếm của các hầm mộ. Đổi sang vai trò khác cùng dòng, hoặc đổi vai trò của một người được cứu.', { tier: 4, value: 240 });
-I('heartwood', 'Lõi Cổ Thụ', 'res', 'i_heartwood', 'Trái tim gỗ của Thụ Vương, vẫn đập khẽ.', { tier: 4, value: 150, stack: 9 });
-I('deep_eye', 'Mắt Đầm Sâu', 'res', 'i_deep_eye', 'Nó vẫn nhìn theo ngươi.', { tier: 4, value: 150, stack: 9 });
-I('frost_heart', 'Tim Băng', 'res', 'i_frost_heart', 'Trái tim của Yeti Cổ Đại, lạnh đến rát tay.', { tier: 4, value: 150, stack: 9 });
-I('dragon_scale', 'Vảy Hoả Long', 'res', 'i_dragon_scale', 'Lửa không để lại vết xước nào trên nó.', { tier: 4, value: 150, stack: 9 });
-I('coin', 'Xu Cổ', 'misc', 'i_coin', 'Tiền của một vương quốc đã quên tên. Thương nhân vẫn nhận.', { stack: 999 });
-I('bone_key', 'Chìa Khoá Xương', 'misc', 'i_key', 'Mở cửa phòng khoá trong hầm ngục.', { tier: 1, stack: 9 });
-I('map_scrap', 'Mảnh Bản Đồ', 'misc', 'i_map', 'Dùng để hé lộ một địa điểm chưa biết.', { tier: 1, value: 15, stack: 20, use: 'reveal' });
+I('heartwood', 'Lõi Cổ Thụ', 'res', 'i_heartwood', 'Trái tim gỗ của Thụ Vương, vẫn đập khẽ.', { tier: 4, value: 150 });
+I('deep_eye', 'Mắt Đầm Sâu', 'res', 'i_deep_eye', 'Nó vẫn nhìn theo ngươi.', { tier: 4, value: 150 });
+I('frost_heart', 'Tim Băng', 'res', 'i_frost_heart', 'Trái tim của Yeti Cổ Đại, lạnh đến rát tay.', { tier: 4, value: 150 });
+I('dragon_scale', 'Vảy Hoả Long', 'res', 'i_dragon_scale', 'Lửa không để lại vết xước nào trên nó.', { tier: 4, value: 150 });
+I('coin', 'Xu Cổ', 'misc', 'i_coin', 'Tiền của một vương quốc đã quên tên. Thương nhân vẫn nhận.', { stack: 9999999 });
+I('bone_key', 'Chìa Khoá Xương', 'misc', 'i_key', 'Mở cửa phòng khoá trong hầm ngục.', { tier: 1 });
+I('map_scrap', 'Mảnh Bản Đồ', 'misc', 'i_map', 'Dùng để hé lộ một địa điểm chưa biết.', { tier: 1, value: 15, use: 'reveal' });
 
 // ---------- Thức ăn thô ----------
 I('berry', 'Quả Mọng', 'food', 'i_berry', 'Ngọt chua, ăn vội cũng ngon.', { food: { hunger: 7, thirst: 3 }, tags: ['fruit'], value: 1 });
@@ -155,7 +155,7 @@ W('hammer_frost', 'Búa Băng Giá', 'w_frosthammer', 'Mỗi cú nện đóng b�
 I('arrow', 'Mũi Tên', 'ammo', 'i_arrow', 'Đầu đá, đuôi lông vũ.', { ammo: { dmg: 0 } });
 I('arrow_fire', 'Tên Lửa', 'ammo', 'i_arrow_fire', 'Tẩm nhựa, châm lửa. Gây cháy.', { ammo: { dmg: 4, el: 'fire' }, tier: 1, value: 2 });
 I('arrow_ice', 'Tên Băng', 'ammo', 'i_arrow_ice', 'Làm chậm rồi đóng băng.', { ammo: { dmg: 4, el: 'ice' }, tier: 1, value: 2 });
-I('bomb', 'Bom Nhựa', 'ammo', 'i_bomb', 'Châm ngòi rồi ném. Nổ rộng, phá được đá.', { stack: 20, thrown: { dmg: 70, r: 3.6, el: 'fire' }, held: { m: 'i_bomb', slot: 'r' }, tier: 1, value: 9 });
+I('bomb', 'Bom Nhựa', 'ammo', 'i_bomb', 'Châm ngòi rồi ném. Nổ rộng, phá được đá.', { thrown: { dmg: 70, r: 3.6, el: 'fire' }, held: { m: 'i_bomb', slot: 'r' }, tier: 1, value: 9 });
 
 // ---------- Áo giáp (đổi hình trên người) & mũ ----------
 const A = (id, name, m, desc, armor, o) => I(id, name, 'armor', m, desc, { armor, dur: 200, ...o });
@@ -193,7 +193,7 @@ BK('pack_leather', 'Balo Da', 'i_pack_leather', 'Da thuộc dày dặn, khoá đ
 const S = (id, name, crop) => I(id, name, 'seed', 'i_' + id, 'Gieo vào luống đất đã xới, nhớ tưới nước.', { crop, value: 2 });
 S('seed_carrot', 'Hạt Cà Rốt', 'carrot'); S('seed_tomato', 'Hạt Cà Chua', 'tomato'); S('seed_corn', 'Hạt Bắp', 'corn'); S('seed_pumpkin', 'Hạt Bí Ngô', 'pumpkin');
 S('seed_wheat', 'Hạt Lúa Mì', 'wheat'); S('seed_rice', 'Thóc Giống', 'rice'); S('seed_melon', 'Hạt Dưa Hấu', 'melon');
-I('sapling', 'Cây Non', 'seed', 'i_sapling', 'Trồng xuống đất, vài ngày sau thành cây lớn.', { plant: 'tree', value: 3, stack: 30 });
+I('sapling', 'Cây Non', 'seed', 'i_sapling', 'Trồng xuống đất, vài ngày sau thành cây lớn.', { plant: 'tree', value: 3 });
 
 // ---------- Rune (gắn vào trượng) ----------
 const R = (id, name, el, desc) => I(id, name, 'rune', 'i_' + id, desc, { rune: el, tier: 2, value: 40 });
