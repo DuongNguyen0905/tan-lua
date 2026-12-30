@@ -62,6 +62,7 @@ Cập nhật lần cuối: 30/12/2026 (giờ Việt Nam) — mục "Cập nhật
 - **`62c851b` (Cân bằng `Bước Bóng`):** Đặt hồi chiêu tối thiểu `1.2s` khi hạ quái thay vì `0s` (`skills.js`).
 - **Cân bằng Boss Đêm Vây Hãm:** Tăng dần hệ số máu Boss theo đêm (`0.65×` đêm 5, `0.80×` đêm 10, `0.95×` đêm 15+) (`siege.js`).
 - **Đổi / bỏ cầm nhanh trên thanh ô cầm đồ (hotbar):** Nhấn lại ô đang sáng (hoặc bấm lại đúng phím `1–8`) để bỏ cầm về tay trống (`G.inv.active = -1`); ăn ngay lúc nhấn (`pointerdown`) cho cả cảm ứng lẫn chuột trái không cần giữ và chống ăn đúp `click` khi dựng lại thanh đồ (`inventory.js`, `hud.js`, `player.js`).
+- **Boss không chủ động tấn công từ xa:** Thu hẹp tầm kích hoạt Boss xuống sát cạnh (`5.5m` ở 4 Đài Lửa/phòng Boss Hầm Mộ–Tháp 12 tầng, `6.5m` ở Vực Thẳm) và thêm cờ `e.engaged` (trừ Đêm Vây Hãm) để Boss đứng quan sát, chỉ tấn công khi người chơi lại sát cạnh (`<= e.r + 3.2`) hoặc đánh trúng Boss trước (`beacons.js`, `depths.js`, `bosses.js`, `siege.js`).
 
 ## 3. Trạng thái build APK
 - Link tải APK mới nhất luôn cập nhật tự động sau khi push lên `main` (~1–2 phút): https://github.com/DuongNguyen0905/tan-lua/releases/download/apk/tan-lua.apk (cài đè lên bản cũ).
