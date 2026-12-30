@@ -8,11 +8,18 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['ach', 'best', 'at']);
       match /slots/{slot} {
         allow read: if request.auth != null && request.auth.uid == uid;
-        allow write: if request.auth != null && request.auth.uid == uid
+        // Tách create/update: ô mới thì ghi tự do; ô đã có thì mốc thời gian mới (at) không được NHỎ HƠN mốc cũ, chặn một máy đồng hồ sai vô tình ghi lùi đè bản mới hơn.
+        allow create: if request.auth != null && request.auth.uid == uid
           && slot in ['s0', 's1', 's2']
-          && request.resource.data.keys().hasOnly(['at', 'data', 'dev', 'v'])
+          && request.resource.data.keys().hasOnly(['at', 'data', 'dev', 'v', 'sat'])
           && request.resource.data.at is number
           && (request.resource.data.data == null || request.resource.data.data is string);
+        allow update: if request.auth != null && request.auth.uid == uid
+          && slot in ['s0', 's1', 's2']
+          && request.resource.data.keys().hasOnly(['at', 'data', 'dev', 'v', 'sat'])
+          && request.resource.data.at is number
+          && (request.resource.data.data == null || request.resource.data.data is string)
+          && request.resource.data.at >= resource.data.at;
       }
     }
   }

@@ -4,7 +4,9 @@
 import { G } from '../core/g.js';
 import { storeDel, storeGet, storePut } from './save.js';
 
-const OWNER = 'tanlua.owner', DEV = 'tanlua.dev', EM = 'tanlua.email', SEEN = 'tanlua.cloud', N = 3;
+const OWNER = 'tanlua.owner', DEV = 'tanlua.dev', EM = 'tanlua.email', SEEN = 'tanlua.cloud', SAT = 'tanlua.sat.', N = 3;
+/** Ai mới hơn: ưu tiên mốc máy chủ (sat, không lệ thuộc đồng hồ từng máy); bản cũ chưa có sat thì tạm so đồng hồ máy (at) như trước, để không phá dữ liệu cũ. */
+export const pickNewer = (local, cloud) => { const ls = local.sat || 0, cs = cloud.sat || 0; if (ls || cs) return cs > ls ? 'cloud' : ls > cs ? 'local' : 'tie'; const la = local.at ?? 0, ca = cloud.at ?? 0; return ca > la ? 'cloud' : la > ca ? 'local' : 'tie'; };
 const AUTH_ERR = {
   'auth/invalid-credential': 'Sai email hoặc mật khẩu.', 'auth/wrong-password': 'Sai email hoặc mật khẩu.', 'auth/user-not-found': 'Sai email hoặc mật khẩu.',
   'auth/invalid-email': 'Email chưa đúng, ví dụ: ten@gmail.com', 'auth/missing-email': 'Nhập email.', 'auth/missing-password': 'Nhập mật khẩu.', 'auth/weak-password': 'Mật khẩu cần ít nhất 6 ký tự.',
@@ -46,6 +48,8 @@ const C = G.register({
   emit() { G.bus.emit('cloud', { state: this.state }); },
   fail(e) { this.state = 'err'; this.err = e?.code === 'permission-denied' ? 'Máy chủ từ chối (kiểm tra luật Firestore).' : e?.code === 'unavailable' || !navigator.onLine ? 'Chưa đồng bộ được vì mất mạng. Game vẫn lưu trong máy.' : 'Chưa đồng bộ được: ' + (e?.code ?? e?.message ?? e); console.warn('[cloud]', e); this.emit(); },
   ref(i) { return F.doc(this.db, 'players', this.user.uid, 'slots', 's' + i); },
+  /** Mốc thời gian máy chủ đã biết của một ô (máy nào cũng đồng ý, không lệ thuộc đồng hồ máy). */
+  localSat(i) { return +(storeGet(SAT + i) ?? 0) || 0; }, setSat(i, v) { if (v) storePut(SAT + i, String(v)); },
   // ---------- tài khoản ----------
   async signIn(email, pw, create) { if (!this.on) return { why: this.why || 'Chưa nối được máy chủ tài khoản. Thử lại sau.' }; const em = String(email ?? '').trim(); try { await (create ? F.createUserWithEmailAndPassword : F.signInWithEmailAndPassword)(this.auth, em, pw); storePut(EM, em); return { ok: true }; } catch (e) { return { why: AUTH_ERR[e?.code] ?? 'Không đăng nhập được (' + (e?.code ?? e?.message) + ').', code: e?.code }; } },
   /** Email đăng nhập lần trước trên máy này (đăng xuất thì quên). */
@@ -64,22 +68,39 @@ const C = G.register({
         const moved = []; for (let i = 0; i < N; i++) { const l = local[i], c = cloud[i]; if (!l.text || !c?.data) continue; const a = parse(l.text), b = parse(c.data); if (!a || !b || run(a) === run(b)) continue; const j = [...Array(N).keys()].find((k) => !cloud[k]?.data && !local[k].text && !moved.includes(k)); if (j == null) continue; moved.push(j); local[j] = { text: l.text, at: l.at }; local[i] = { text: null, at: 0 }; G.save.store(j, l.text); storeDel('tanlua.gone.' + i); storeDel('tanlua.save.' + i); }
         storePut(OWNER, uid);
       }
-      for (let i = 0; i < N; i++) { const l = local[i], c = cloud[i] ?? { at: 0, data: null }; if ((c.at ?? 0) > l.at) { G.save.store(i, c.data, c.at); this.seenAt[i] = c.at; } else if (l.at > (c.at ?? 0)) up.push(i); else this.seenAt[i] = c.at ?? 0; }
+      for (let i = 0; i < N; i++) {
+        const l = local[i], c = cloud[i] ?? { at: 0, data: null }, csat = c.sat?.toMillis ? c.sat.toMillis() : 0;
+        const who = pickNewer({ at: l.at, sat: this.localSat(i) }, { at: c.at ?? 0, sat: csat });
+        if (who === 'cloud') { G.save.store(i, c.data, c.at); this.seenAt[i] = csat || (c.at ?? 0); this.setSat(i, csat); }
+        else if (who === 'local') up.push(i);
+        else { this.seenAt[i] = csat || (c.at ?? 0); this.setSat(i, csat); }
+      }
       for (const i of up) await this.push(i);
       await this.syncMeta(uid); this.state = 'ok'; this.last = Date.now(); this.emit(); G.bus.emit('cloud:pulled', {}); if (first && G.state === 'title') G.ui.toast(adopt && up.length ? 'Đã cất lượt chơi của máy này lên tài khoản' : 'Đã lấy lượt chơi từ tài khoản', { icon: 'save' });
     } catch (e) { this.fail(e); } finally { this.busy = false; }
   },
-  async push(i) { if (!this.user) return; const { text, at } = G.save.raw(i); if (text && text.length > 900000) { G.ui.toast('Lượt chơi quá lớn để đưa lên tài khoản', { icon: 'info' }); return; } await F.setDoc(this.ref(i), { at, data: text ?? null, dev: this.dev, v: 1 }); this.seenAt[i] = at; },
+  async push(i) {
+    if (!this.user) return; const { text, at } = G.save.raw(i); if (text && text.length > 900000) { G.ui.toast('Lượt chơi quá lớn để đưa lên tài khoản', { icon: 'info' }); return; }
+    await F.setDoc(this.ref(i), { at, data: text ?? null, dev: this.dev, v: 1, sat: F.serverTimestamp() });
+    try { const sat = (await F.getDoc(this.ref(i))).data()?.sat?.toMillis?.() ?? Date.now(); this.setSat(i, sat); this.seenAt[i] = sat; } catch { this.seenAt[i] = at; } // đọc lại để biết đúng mốc máy chủ vừa ghi; lỗi mạng lúc đọc lại không sao, lần sau pull/push sẽ tự cập nhật
+  },
   queue(i, ms = 2500) { if (!this.user || !(i >= 0)) return; clearTimeout(this.wait[i]); this.wait[i] = setTimeout(() => { delete this.wait[i]; this.send(i); }, ms); },
   async send(i) { this.state = 'sync'; this.emit(); try { await this.push(i); this.state = 'ok'; this.last = Date.now(); this.emit(); } catch (e) { this.fail(e); } },
   async flush() { const L = Object.keys(this.wait).map(Number); for (const i of L) { clearTimeout(this.wait[i]); delete this.wait[i]; } for (const i of L) await this.send(i); },
-  /** Quay lại game sau khi để máy này một lúc: nếu lượt đang chơi vừa được chơi tiếp ở máy khác thì hỏi dùng bản nào. */
+  /**
+   * Phát hiện máy khác vừa lưu đè lên cùng lượt đang chơi ở đây: gọi khi quay lại ứng dụng, VÀ định kỳ trong lúc đang chơi
+   * (hai máy cùng mở một lúc không rời app thì trước đây không ai biết máy kia cũng đang ghi). Phát hiện thật thì hỏi dùng bản nào.
+   */
   async check() {
     const i = G.opts?.slot; if (!this.user || !(i >= 0)) return; let c; try { c = (await F.getDoc(this.ref(i))).data(); } catch { return; }
-    if (!c || c.dev === this.dev || !(c.at > (this.seenAt[i] ?? 0)) || !c.data || G.state !== 'play' || this.asked === c.at) return; const m = parse(c.data)?.meta; this.asked = c.at;
-    G.ui.open('choice', { title: 'Lượt này vừa chơi ở máy khác', icon: 'save', text: `Trên tài khoản có bản mới hơn${m ? ` (${m.mode === 'siege' ? 'đêm' : m.mode === 'depths' ? 'tầng' : 'ngày'} ${m.day}, cấp ${m.lvl})` : ''}. Dùng bản nào?`, cancel: 'Giữ bản ở máy này', onCancel: () => { this.seenAt[i] = c.at; if (G.save.write()) this.queue(i, 10); },
-      options: [{ label: 'Tải bản trên tài khoản', sub: 'Tiến độ chơi ở máy này từ lúc đó sẽ bỏ đi', icon: 'down', act: () => { G.save.store(i, c.data, c.at); this.seenAt[i] = c.at; G.save.resume(i); } }] });
+    if (!c || c.dev === this.dev || !c.data || G.state !== 'play') return;
+    const csat = c.sat?.toMillis ? c.sat.toMillis() : 0, mark = csat || c.at, newer = csat ? csat > (this.seenAt[i] ?? 0) : c.at > (this.seenAt[i] ?? 0);
+    if (!newer || this.asked === mark) return; const m = parse(c.data)?.meta; this.asked = mark;
+    G.ui.open('choice', { title: 'Lượt này vừa chơi ở máy khác', icon: 'save', text: `Trên tài khoản có bản mới hơn${m ? ` (${m.mode === 'siege' ? 'đêm' : m.mode === 'depths' ? 'tầng' : 'ngày'} ${m.day}, cấp ${m.lvl})` : ''}. Dùng bản nào?`, cancel: 'Giữ bản ở máy này', onCancel: () => { this.seenAt[i] = mark; if (G.save.write()) this.queue(i, 10); },
+      options: [{ label: 'Tải bản trên tài khoản', sub: 'Tiến độ chơi ở máy này từ lúc đó sẽ bỏ đi', icon: 'down', act: () => { G.save.store(i, c.data, c.at); this.seenAt[i] = mark; if (csat) this.setSat(i, csat); G.save.resume(i); } }] });
   },
+  /** Trong lúc đang chơi (không chỉ lúc quay lại ứng dụng), thỉnh thoảng hỏi máy chủ xem máy khác có vừa ghi đè lượt này không. */
+  update(dt) { if (!this.on || !this.user) return; this.chkT = (this.chkT ?? 0) + dt; if (this.chkT < 55) return; this.chkT = 0; if (G.state === 'play') this.check(); },
   /** Thành tựu và kỷ lục: gộp hai phía (hợp các thành tựu, lấy số lớn nhất). */
   async syncMeta(uid) {
     const r = F.doc(this.db, 'players', uid), c = (await F.getDoc(r)).data() ?? {}, A = G.achievements; let changed = false;
