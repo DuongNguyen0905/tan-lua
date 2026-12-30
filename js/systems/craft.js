@@ -23,5 +23,51 @@ const craft = G.register({
     return all.toxic ? 'burnt' : 'mixed_stew';
   },
   cook(ids) { const id = this.match(ids), c = {}; for (const i of ids) c[i] = (c[i] ?? 0) + 1; if (!G.inv.take(c)) return null; const isNew = !this.dishes.has(id); this.dishes.add(id); const left = G.inv.add(id, 1, { from: 'cook' }); if (left) G.drops.spawn(id, left, G.player.x, G.player.z); G.bus.emit('cook', { id, isNew }); return id; },
+  /** Danh sách trang bị đang bị mòn hoặc hỏng (đang mặc + trong túi) để sửa ở Lò Rèn. */
+  repairList() {
+    const L = [], add = (ref, s, eq) => { const d = s && ITEMS[s.id]; if (!d?.dur) return; const dur = s.dur ?? d.dur; if (dur < d.dur) L.push({ ref, s, d, eq, dur, broken: dur <= 0 }); };
+    for (const k in G.inv.equip) add(k, G.inv.equip[k], true);
+    G.inv.slots.forEach((s, i) => add(i, s, false));
+    L.sort((a, b) => (b.broken - a.broken) || (a.dur / a.d.dur - b.dur / b.d.dur));
+    return L;
+  },
+  /** Tính chi phí sửa trang bị (rẻ hơn chế mới, không đòi nguyên liệu Boss). */
+  repairCost(s) {
+    const d = s && ITEMS[s.id]; if (!d?.dur) return {};
+    const miss = Math.max(.25, 1 - Math.max(0, s.dur ?? d.dur) / d.dur);
+    const skip = { heartwood: 1, deep_eye: 1, frost_heart: 1, dragon_scale: 1, essence: 1 };
+    const rec = RECIPES.find((r) => r.out === s.id);
+    const c = {};
+    if (rec) {
+      for (const [k, v] of Object.entries(rec.cost)) {
+        if (skip[k] || ITEMS[k]?.cat !== 'res') continue;
+        c[k] = Math.max(1, Math.min(Math.max(1, Math.floor(v * .5)), Math.ceil(v * .4 * miss)));
+      }
+    }
+    if (!Object.keys(c).length) {
+      const base = d.tier >= 4 ? { star_ingot: 2, ember: 2 } : d.tier === 3 ? { star_ingot: 1, iron: 2 } : d.tier === 2 ? { iron: 2 } : { stone: 2 };
+      for (const [k, v] of Object.entries(base)) c[k] = Math.max(1, Math.ceil(v * miss));
+    }
+    return c;
+  },
+  canRepair(ref) {
+    const s = G.inv.at(ref), d = s && ITEMS[s.id];
+    if (!s || !d?.dur || (s.dur ?? d.dur) >= d.dur) return { ok: false, cost: {}, missing: {}, station: false };
+    const cost = this.repairCost(s), missing = {}; let ok = true;
+    for (const i in cost) { const l = cost[i] - G.inv.count(i); if (l > 0) { missing[i] = l; ok = false; } }
+    const station = this.stations().has('forge');
+    return { ok: ok && station, cost, missing, station };
+  },
+  repair(ref) {
+    const q = this.canRepair(ref); if (!q.ok) return false;
+    const s = G.inv.at(ref), d = ITEMS[s.id];
+    if (!G.inv.take(q.cost)) return false;
+    s.dur = d.dur;
+    G.inv.changed(typeof ref === 'string');
+    G.audio.play('craft');
+    G.bus.emit('item:repair', { id: s.id });
+    G.ui?.toast?.(`Đã sửa ${d.name}`, { icon: s.id });
+    return true;
+  },
 });
 export default craft;

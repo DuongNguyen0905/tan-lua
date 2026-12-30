@@ -10,13 +10,15 @@ const inv = G.register({
   id: 'inv', HOT, slots: new Array(BASE).fill(null), active: 0, equip: {}, boxes: new Map(),
   init() { G.bus.on('stats:change', () => this.resize()); },
   newGame(o) { this.slots = new Array(BASE).fill(null); this.active = 0; this.equip = {}; this.boxes.clear(); if (o.data) return; for (const [id, n] of CLASSES[o.cls].kit) this.add(id, n, { quiet: true }); for (let i = 0; i < this.slots.length; i++) { const s = this.slots[i], c = s && ITEMS[s.id].cat; if ((c === 'off' && s.id !== 'torch') || c === 'rune') this.equipItem(i); } this.select(Math.max(0, this.slots.findIndex((s) => s && ITEMS[s.id].cat === 'weapon'))); },
-  load(d) { const v = d.inv; if (!v) return; const ok = (s) => (s && ITEMS[s.id] ? s : null); this.slots = v.slots.map(ok); while (this.slots.length < BASE) this.slots.push(null); this.active = v.active ?? 0; this.equip = {}; for (const k in v.equip) if (ok(v.equip[k])) this.equip[k] = v.equip[k]; this.boxes = new Map(v.boxes.map(([k, b]) => [k, { slots: b.map(ok) }])); this.changed(true); },
+  load(d) { const v = d.inv; if (!v) return; const ok = (s) => { if (!s || !ITEMS[s.id]) return null; if (ITEMS[s.id].dur && s.dur == null) s.dur = ITEMS[s.id].dur; return s; }; this.slots = v.slots.map(ok); while (this.slots.length < BASE) this.slots.push(null); this.active = v.active ?? 0; this.equip = {}; for (const k in v.equip) if (ok(v.equip[k])) this.equip[k] = v.equip[k]; this.boxes = new Map(v.boxes.map(([k, b]) => [k, { slots: b.map(ok) }])); this.changed(true); },
   save() { return { slots: this.slots, active: this.active, equip: this.equip, boxes: [...this.boxes].map(([k, b]) => [k, b.slots]) }; },
   end() { for (const k of Object.values(EQ).flat()) G.stats.set('eq:' + k, null); },
   resize() { const n = BASE + Math.max(0, Math.round(G.stats.get('carry'))); while (this.slots.length < n) this.slots.push(null); while (this.slots.length > n && !this.slots.at(-1)) this.slots.pop(); },
+  isRare: (id) => (ITEMS[id]?.tier ?? 0) >= 3,
+  isBroken: (s) => !!(s && ITEMS[s.id]?.dur && s.dur != null && s.dur <= 0),
   /** Tạo ô mới cho một vật phẩm. */
   make(id, n = 1) { const d = ITEMS[id], s = { id, n }; if (d.dur) s.dur = d.dur; if (d.burn) s.burn = d.burn; if (d.charges) s.charge = d.charges; return s; },
-  changed(eq) { if (eq) { for (const k of Object.values(EQ).flat()) { const s = this.equip[k], d = s && ITEMS[s.id]; G.stats.set('eq:' + k, d && (d.mods || d.armor) ? { ...d.mods, ...(d.armor ? { armor: (d.mods?.armor ?? 0) + (d.armor.def ?? 0), warmth: (d.mods?.warmth ?? 0) + (d.armor.warm ?? 0) } : {}) } : null); } G.bus.emit('equip:change', {}); } G.bus.emit('inv:change', {}); },
+  changed(eq) { if (eq) { for (const k of Object.values(EQ).flat()) { const s = this.equip[k], d = s && !this.isBroken(s) && ITEMS[s.id]; G.stats.set('eq:' + k, d && (d.mods || d.armor) ? { ...d.mods, ...(d.armor ? { armor: (d.mods?.armor ?? 0) + (d.armor.def ?? 0), warmth: (d.mods?.warmth ?? 0) + (d.armor.warm ?? 0) } : {}) } : null); } G.bus.emit('equip:change', {}); } G.bus.emit('inv:change', {}); },
   item() { const s = this.slots[this.active]; return s ? ITEMS[s.id] : null; },
   at(r) { return (typeof r === 'number' ? this.slots[r] : typeof r === 'string' ? this.equip[r] : this.box(r.box).slots[r.i]) ?? null; },
   put(r, s) { if (typeof r === 'number') this.slots[r] = s; else if (typeof r === 'string') { if (s) this.equip[r] = s; else delete this.equip[r]; } else this.box(r.box).slots[r.i] = s; },
@@ -49,8 +51,24 @@ const inv = G.register({
   drop(r, n) { const s = this.at(r), p = G.player; if (!s || !p) return; n = Math.min(n ?? s.n, s.n); G.drops.spawn(s.id, n, p.x + Math.sin(p.yaw) * 1.2, p.z + Math.cos(p.yaw) * 1.2, { slot: { ...s, n }, wait: 1.6 }); this.takeAt(r, n); },
   equipItem(r) { const s = this.at(r), d = s && ITEMS[s.id], k = d && EQ[d.cat]; if (!k) return false; const to = k.find((q) => !this.equip[q]) ?? k[0]; if (this.equip[to] && same(this.equip[to], s)) return this.move(r, to); const old = this.equip[to]; this.equip[to] = s; this.put(r, null); if (old) { if (typeof r === 'number') this.slots[r] = old; else this.add(old.id, old.n, { slot: old, quiet: true }); } this.changed(true); G.audio?.play?.('equip'); return true; },
   unequip(k) { const s = this.equip[k]; if (!s) return false; const i = this.slots.findIndex((q, j) => !q && j >= HOT), j = i < 0 ? this.slots.indexOf(null) : i; if (j < 0) { G.ui?.toast?.('Túi đã đầy'); return false; } this.slots[j] = s; delete this.equip[k]; this.changed(true); G.audio?.play?.('equip'); return true; },
-  /** Mòn đồ. Hết độ bền thì hỏng. */
-  wear(r, n = 1) { const s = this.at(r); if (!s || s.dur == null) return; s.dur -= n; if (s.dur <= 0) { const id = s.id; this.put(r, null); this.changed(typeof r === 'string'); G.bus.emit('item:break', { id }); G.audio?.play?.('demolish'); G.ui?.toast?.(`${ITEMS[id].name} đã hỏng`, { icon: id }); } else if (Math.floor(s.dur) !== Math.floor(s.dur + n)) G.bus.emit('inv:change', {}); },
+  /** Mòn đồ. Đồ thường hết độ bền sẽ vỡ; đồ hiếm/Boss giữ lại ở trạng thái hỏng (0) để sửa ở Lò Rèn. */
+  wear(r, n = 1) {
+    const s = this.at(r), d = s && ITEMS[s.id]; if (!s || !d?.dur) return;
+    if (s.dur == null) s.dur = d.dur;
+    if (s.dur <= 0) return;
+    const prev = s.dur; s.dur = Math.max(0, s.dur - n);
+    if (prev / d.dur >= .2 && s.dur > 0 && s.dur / d.dur < .2) G.ui?.toast?.(`${d.name} sắp hỏng (${Math.ceil(s.dur)}/${d.dur})!`, { icon: s.id, color: '#ffb36a' });
+    if (s.dur <= 0) {
+      const id = s.id;
+      if (this.isRare(id)) {
+        s.dur = 0; this.changed(typeof r === 'string'); G.bus.emit('item:break', { id, kept: true }); G.audio?.play?.('demolish');
+        G.ui?.toast?.(`${d.name} đã hỏng — sửa lại ở Lò Rèn`, { icon: id, color: '#ff8a6a' });
+      } else {
+        this.put(r, null); this.changed(typeof r === 'string'); G.bus.emit('item:break', { id }); G.audio?.play?.('demolish');
+        G.ui?.toast?.(`${d.name} đã hỏng`, { icon: id });
+      }
+    } else if (Math.floor(s.dur) !== Math.floor(prev)) G.bus.emit('inv:change', {});
+  },
   box(id, n = 20) { let b = this.boxes.get(id); if (!b) this.boxes.set(id, b = { slots: new Array(n).fill(null) }); return b; },
   /** Xoá rương và trả lại danh sách ô có đồ (khi rương vỡ). */
   spill(id) { const b = this.boxes.get(id); this.boxes.delete(id); return b ? b.slots.filter(Boolean) : []; },
