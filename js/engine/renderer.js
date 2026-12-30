@@ -44,7 +44,7 @@ const gfx = G.register({
   },
   render(rdt) {
     if (this.lost || !G.cam) return; const u = mat.u, r = this.renderer; u.uTime.value = (u.uTime.value + (G.paused ? rdt * .35 : rdt * (G.hit > 0 ? .1 : 1))) % 3600;
-    const f = G.cam.focus; u.uFocus.value.set(f.x, f.y, f.z); u.uWet.value = damp(u.uWet.value, G.world?.indoor ? 0 : (G.weather?.wet ?? 0), 2, rdt); u.uWind.value.z = G.world?.indoor ? .05 : (G.weather?.wind ?? .25);
+    const f = G.cam.focus, dry = G.world?.indoor || !!G.build?.roofAt?.(f.x, f.z); u.uFocus.value.set(f.x, f.y, f.z); u.uWet.value = damp(u.uWet.value, dry ? 0 : (G.weather?.wet ?? 0), 2.5, rdt); u.uWind.value.z = G.world?.indoor ? .05 : (G.weather?.wind ?? .25);
     this.adapt(rdt); r.info.reset(); this.post.render(this.scene, this.camera, rdt); this.stats.calls = r.info.render.calls; this.stats.tris = r.info.render.triangles;
   },
 });

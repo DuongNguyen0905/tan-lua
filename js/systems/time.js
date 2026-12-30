@@ -21,14 +21,18 @@ const time = G.register({
   skipTo(hour) { let t = ((hour - 6 + 24) % 24) / 24, d = t - this.t; if (d <= 0) d += 1; const n = 24; for (let i = 0; i < n; i++) this.advance(d / n); },
 });
 G.register({
-  id: 'weather', cur: 'clear', def: WEATHER.clear, wet: 0, left: 120, wind: .25, fogK: 1, vis: 1, forced: false,
+  id: 'weather', cur: 'clear', def: WEATHER.clear, wet: 0, left: 120, wind: .25, fogK: 1, vis: 1, forced: false, outN: 0,
   newGame() { this.set('clear', 170); this.wet = 0; }, load(d) { if (d.weather) { this.set(d.weather.cur, d.weather.left); this.wet = d.weather.wet; } }, save() { return { cur: this.cur, left: this.left, wet: this.wet }; },
-  set(id, dur) { const w = WEATHER[id] ?? WEATHER.clear, ch = id !== this.cur; this.cur = id; this.def = w; this.left = dur ?? rand(w.dur[0], w.dur[1]); if (ch) G.bus.emit('weather:change', { id }); },
+  set(id, dur) { const w = WEATHER[id] ?? WEATHER.clear, ch = id !== this.cur; this.cur = id; this.def = w; this.left = dur ?? rand(w.dur[0], w.dur[1]); this.outN = 0; if (ch) G.bus.emit('weather:change', { id }); },
   update(dt) {
     const w = G.world; if (!w) return; const inside = w.indoor;
     if ((this.left -= dt) <= 0) { const b = BIOMES[w.biomeAt(G.player?.x ?? 0, G.player?.z ?? 0)] ?? BIOMES.forest; this.set(weighted(Object.entries(b.weather), (e) => e[1])[0]); }
-    // Tuyết, tro, cát chỉ hợp vùng của nó: sang vùng khác thì đổi về kiểu tương ứng.
-    if (!inside && (this.chk = (this.chk ?? 0) - dt) <= 0) { this.chk = 3; const b = BIOMES[w.biomeAt(G.player?.x ?? 0, G.player?.z ?? 0)]; if (b && !(this.cur in b.weather)) { const alt = { snow: 'rain', blizzard: 'storm', rain: 'snow', storm: 'blizzard', ash: 'cloud', sand: 'clear' }[this.cur]; this.set(alt in b.weather ? alt : Object.keys(b.weather)[0], Math.max(25, this.left)); } }
+    // Tuyết, tro, cát chỉ hợp vùng của nó: sang vùng khác ổn định (~8 giây) mới đổi để tránh nhấp nháy ở mép 2 vùng.
+    if (!inside && (this.chk = (this.chk ?? 0) - dt) <= 0) {
+      this.chk = 4; const b = BIOMES[w.biomeAt(G.player?.x ?? 0, G.player?.z ?? 0)];
+      if (b && !(this.cur in b.weather)) { if (++this.outN >= 2) { const alt = { snow: 'rain', blizzard: 'storm', rain: 'snow', storm: 'blizzard', ash: 'cloud', sand: 'clear' }[this.cur]; this.set(alt in b.weather ? alt : Object.keys(b.weather)[0], Math.max(25, this.left)); } }
+      else this.outN = 0;
+    }
     this.wet = clamp(this.wet + (this.def.wet > .3 && !inside ? dt / 25 * this.def.wet : -dt / 60)); this.wind = damp(this.wind, this.def.wind, .5, dt); this.fogK = damp(this.fogK, this.def.fog, .35, dt); this.vis = damp(this.vis, this.def.vis, .35, dt);
   },
 });
