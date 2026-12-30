@@ -62,17 +62,36 @@ jobs:
           export GAME_URL="https://$(echo '${{ github.repository_owner }}' | tr 'A-Z' 'a-z').github.io/${{ github.event.repository.name }}/"
           export VERSION_CODE=${{ github.run_number }}
           bash android/build.sh
+      - name: Tạo version.json đồng bộ bản APK
+        env:
+          VC: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const base = fs.existsSync("version.json") ? JSON.parse(fs.readFileSync("version.json", "utf8")) : {};
+            const vc = Number(process.env.VC) || 1;
+            const out = {
+              versionCode: vc,
+              versionName: `1.0.${vc}`,
+              apkUrl: `https://github.com/${process.env.REPO}/releases/download/apk/tan-lua.apk`,
+              notes: Array.isArray(base.notes) ? base.notes : [],
+              updatedAt: new Date().toISOString(),
+            };
+            fs.writeFileSync("android/build/version.json", JSON.stringify(out, null, 2) + "\n");
+          '
       - name: Đưa APK lên trang tải
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view apk >/dev/null 2>&1 || gh release create apk --title "Tàn Lửa cho Android" --latest \
             --notes "Mở link này trên điện thoại Android để tải và cài: https://github.com/${{ github.repository }}/releases/download/apk/tan-lua.apk — bản mới nhất luôn ở cùng link. Lần đầu cài, điện thoại sẽ hỏi cho phép cài ứng dụng từ trình duyệt: chọn Cho phép."
-          gh release upload apk android/build/tan-lua.apk --clobber
+          gh release upload apk android/build/tan-lua.apk android/build/version.json --clobber
           echo "### APK đã sẵn sàng" >> "$GITHUB_STEP_SUMMARY"
           echo "https://github.com/${{ github.repository }}/releases/download/apk/tan-lua.apk" >> "$GITHUB_STEP_SUMMARY"
   pages:
     name: Trang game có tài khoản
+    needs: apk
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -86,9 +105,24 @@ jobs:
         id: cfg
         env:
           FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
+          VC: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
         run: |
           if [ -z "$FIREBASE_CONFIG" ]; then echo "ok=false" >> "$GITHUB_OUTPUT"; echo "Chưa có bí mật FIREBASE_CONFIG nên bỏ qua bước này."; exit 0; fi
           mkdir -p _site && cp -r index.html css js assets vendor _site/ && node tools/cloud-config.mjs _site/cloud-config.json
+          node -e '
+            const fs = require("fs");
+            const base = fs.existsSync("version.json") ? JSON.parse(fs.readFileSync("version.json", "utf8")) : {};
+            const vc = Number(process.env.VC) || 1;
+            const out = {
+              versionCode: vc,
+              versionName: `1.0.${vc}`,
+              apkUrl: `https://github.com/${process.env.REPO}/releases/download/apk/tan-lua.apk`,
+              notes: Array.isArray(base.notes) ? base.notes : [],
+              updatedAt: new Date().toISOString(),
+            };
+            fs.writeFileSync("_site/version.json", JSON.stringify(out, null, 2) + "\n");
+          '
           echo "ok=true" >> "$GITHUB_OUTPUT"
       - if: steps.cfg.outputs.ok == 'true'
         uses: actions/configure-pages@v5

@@ -52,7 +52,9 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100); // giao diện game có cài đặt cỡ chữ riêng; không để cỡ chữ hệ thống phóng to làm tràn màn hình
-        s.setUserAgentString(s.getUserAgentString() + " TanLuaApp/2");
+        int vc = 0;
+        try { vc = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { /* bỏ qua */ }
+        s.setUserAgentString(s.getUserAgentString() + " TanLuaApp/2 TanLuaBuild/" + vc);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {

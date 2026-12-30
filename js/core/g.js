@@ -4,6 +4,7 @@ export const G = {
   bus: new Bus(),
   state: 'boot',        // boot | title | loading | play | dead | win
   app: +(globalThis.navigator?.userAgent?.match(/TanLuaApp\/(\d+)/)?.[1] ?? 0), // vỏ ứng dụng Android: số phiên bản (0 là đang chơi trên trình duyệt)
+  appCode: +(globalThis.navigator?.userAgent?.match(/TanLuaBuild\/(\d+)/)?.[1] ?? 0), // mã bản dựng APK (versionCode) để kiểm tra cập nhật tuỳ chọn
   paused: false,        // UI toàn màn hình đang mở
   timeScale: 1,         // hiệu ứng chậm
   now: 0,               // giây chơi (đã nhân timeScale)

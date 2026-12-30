@@ -34,9 +34,10 @@ Cập nhật lần cuối: 30/12/2026 (giờ Việt Nam)
 - **`3a06f5a` (Mục 1 + Đợt 2A):**
   - **Nút nhảy 0/1/2 món:** Phím `V` trên PC, nút `.tb.jmp` (chỉnh được trong `ITEMS_LO`) trên Android; độ cao nhảy `vy = 8.4 / 7.7 / 7.1` tuỳ cầm 0/1/2 món, tự reset `p.air`/`p.vy` khi đổi màn hoặc hồi sinh (`player.js`, `input.js`, `hud.js`, `dom.js`, `ui.css`).
   - **Đợt 2A:** Thêm tương tác thực cho Biển chỉ dẫn bãi khởi đầu, Làng Bỏ Hoang (giếng làng, Lò Rèn làng, lục soát nhà cũ), Bến Câu Cũ (kiểm tra thuyền cũ) và Nhà Hoang (lục hiên & nghỉ chân 1 lần/ngày) (`places.js`, `landmarks.js`).
-- **Đợt 2B (hoàn tất nâng cấp điểm mốc & hầm ngục):**
+- **`66a8bcb` (Đợt 2B — hoàn tất nâng cấp điểm mốc & hầm ngục):**
   - **Đảo chính:** Khám phá khoang tàu 1 lần ở Xác Tàu Gió Bấc; nhóm canh gác nhỏ mở khoá rương ở Tàn Tích Rêu Phong (`ruin_1`); buff nguyên tố ngắn 1 lần/ngày tại tượng & miệng lửa `ruin_3..6`; kiểm tra Cối Xay Gió & lục Quầy Chợ cũ 1 lần ở Làng Bỏ Hoang (`places.js`, `landmarks.js`).
   - **Hầm ngục & UI mobile:** Tối đa 2 quan tài (`d_coffin`) tương tác/tầng và khám Ngai vàng Boss (`d_throne`) sau khi hạ Boss (ưu tiên thấp, 0 byte thêm vào save); thu nhẹ cụm nút `.clus` trên màn ngang rất thấp (`max-height: 340px`) để `.tb.jmp` không sát minimap (`dungeon.js`, `depths.js`, `ui.css`).
+- **Thông báo cập nhật APK tuỳ chọn:** Đọc `./version.json` với timeout `3.5s` + cache `15 phút` (lỗi mạng bỏ qua im lặng không chặn vào game); gắn `TanLuaBuild/<versionCode>` từ `MainActivity.java` vào `G.appCode`; chỉ hiện banner khi có bản mới hơn và chưa bấm "Bỏ qua bản này" (lưu riêng ở `localStorage`, 0 byte vào 3 ô save / Firestore); UI có mũi tên `▾`/`▴` xổ danh sách thay đổi, dòng nhắc "Cài đè giữ nguyên 3 ô save" và 3 nút (`Cập nhật APK`, `Để sau`, `Bỏ qua bản này`); workflow `.github/workflows/build.yml` tự đồng bộ `version.json` sau khi build APK (`version.json`, `updater.js`, `MainActivity.java`, `g.js`, `title.js`, `ui.css`, `build.yml`).
 
 ## 3. Trạng thái build APK
 - Link tải APK mới nhất luôn cập nhật tự động sau khi push lên `main` (~1–2 phút): https://github.com/DuongNguyen0905/tan-lua/releases/download/apk/tan-lua.apk (cài đè lên bản cũ).
