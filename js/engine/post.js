@@ -53,14 +53,19 @@ export class Post {
   flash(color, a, dur) { const c = new THREE.Color(color), f = this.fin.uniforms.uFl.value; f.set(c.r, c.g, c.b, a); this.fl = { a, dur, t: 0, hex: '#' + c.getHexString() }; }
   fadeTo(to, dur) { return new Promise((ok) => { this.fadeT?.ok(); this.fadeT = { from: this.fade, to, dur: Math.max(.01, dur), t: 0, ok }; }); }
   draw(m, target) { this.quad.material = m; this.gfx.renderer.setRenderTarget(target); this.gfx.renderer.render(this.quad, this.cam); }
-  overlay(flA, dark) {
-    const fA = 1 - this.fade, on = fA > .005 || flA > .005 || dark > .02;
+  overlay(flA, dark, hurt = 0) {
+    const fA = 1 - this.fade, on = fA > .005 || flA > .005 || dark > .02 || hurt > .02;
     if (!on) { if (this.ov && this.ovOn) { this.ov.style.display = 'none'; this.ovOn = false; } return; }
     if (!this.ov) { const d = this.ov = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;display:none'; document.body.appendChild(d); }
     const s = this.ov.style; if (!this.ovOn) { s.display = 'block'; this.ovOn = true; }
     if (fA > .005) s.background = `rgba(0,0,0,${fA.toFixed(3)})`;
     else if (flA > .005) { const f = this.fin.uniforms.uFl.value; s.background = `rgba(${(f.x * 255) | 0},${(f.y * 255) | 0},${(f.z * 255) | 0},${Math.min(1, flA).toFixed(3)})`; }
-    else s.background = `radial-gradient(circle,rgba(10,6,22,0) ${Math.max(12, 58 - dark * 48).toFixed(0)}%,rgba(10,6,22,${Math.min(.92, dark * 1.1).toFixed(2)}) 100%)`;
+    else {
+      const bg = [];
+      if (hurt > .02) bg.push(`radial-gradient(circle,rgba(140,8,5,0) 48%,rgba(140,8,5,${Math.min(.62, hurt * .72).toFixed(2)}) 100%)`);
+      if (dark > .02) bg.push(`radial-gradient(circle,rgba(10,6,22,0) ${Math.max(12, 58 - dark * 48).toFixed(0)}%,rgba(10,6,22,${Math.min(.92, dark * 1.1).toFixed(2)}) 100%)`);
+      s.background = bg.join(',');
+    }
   }
   render(scene, camera, rdt) {
     const r = this.gfx.renderer, g = this.gfx.grade, u = this.fin.uniforms, M = this.mips, P = this.ups;
@@ -69,7 +74,7 @@ export class Post {
     if (!this.enabled) {
       r.toneMappingExposure = Math.max(.4, g.exposure * .92);
       r.setRenderTarget(null); r.clear(); r.render(scene, camera);
-      this.overlay(flA, g.dark);
+      this.overlay(flA, g.dark, g.hurt);
       return;
     }
     if (this.ovOn) { this.ov.style.display = 'none'; this.ovOn = false; }
