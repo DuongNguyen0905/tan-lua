@@ -11,8 +11,8 @@
 - [x] **Chiêu `Tàng Ảnh` (Thích Khách Bóng Đêm) thiếu hiệu ứng chí mạng cho mọi đòn đánh** (`js/systems/combat.js`): Đã kiểm tra `P.ghostT > G.now` tập trung trong `combat.js` để mọi đòn cận chiến, cung lẫn phép đều chắc chắn chí mạng.
 - [x] **Bẫy và Tháp phòng thủ bỏ qua giáp/kháng của quái và boss** (`js/systems/build.js`, `js/systems/combat.js`): Đã bật `defOnly: true` cho Bẫy Chông, Bẫy Kẹp, Trụ Băng và các Tháp phòng thủ.
 - [x] **Chỉ số `lightRadius` của 5 vai trò nâng cao bị nhập nhầm đơn vị** (`js/data/roles.js`): Đã sửa từ `0.15–0.3` sang đúng đơn vị mét (`1.5–3m`) cho Thánh Khiên Vệ, Xạ Thủ Thánh Quang, Thánh Tu Sĩ, Thánh Kiếm Sĩ và Thánh Quang Sư.
-- [ ] **Chiêu `Bước Bóng` (`blink`) dễ spam khi giết quái nhỏ** (`js/systems/skills.js`): Giữ nguyên tạm thời theo thiết kế hiện tại; có thể cân nhắc thêm hồi chiêu ngắn (1–2s) nếu test thấy quá mạnh.
-- [ ] **Boss trong Đêm Vây Hãm (Siege) có thể hơi nhẹ về sau** (`js/systems/siege.js`): Giữ nguyên tạm thời, chờ phản hồi sau khi test thực tế.
+- [x] **Chiêu `Bước Bóng` (`blink`) dễ spam khi giết quái nhỏ** (`js/systems/skills.js`): Đã đặt hồi chiêu tối thiểu `1.2s` khi hạ quái (`Math.min(this.cd, 1.2)`) thay vì `0s`.
+- [x] **Boss trong Đêm Vây Hãm (Siege) có thể hơi nhẹ về sau** (`js/systems/siege.js`): Đã tăng dần hệ số máu Boss theo đêm (`0.65×` đêm 5, `0.80×` đêm 10, `0.95×` đêm 15+).
 
 ---
 
@@ -33,7 +33,7 @@
 - [x] **Sự kiện Cực Quang (`aurora`) không đổi màu bầu trời** (`js/world/sky.js`): Đã đọc `this.aurora` để nhuộm màu trời/sương/viền sáng xanh ngọc – tím cực quang kèm hạt sáng nhẹ.
 - [x] **Hạt mưa/tuyết trong `sky.js` vẫn dùng lệnh `discard`** (`js/world/sky.js`): Đã bỏ `discard` để GPU điện thoại giữ Early-Z và mát máy hơn khi mưa bão.
 - [x] **Mưa vẫn làm mặt đất/sàn gỗ trong nhà tự xây bị bóng ướt** (`js/engine/renderer.js`): Đã kiểm tra thêm `G.build?.roofAt?.(f.x, f.z)` để hạ mềm `uWet` về `0` dưới mái nhà.
-- [ ] **Bão tuyết Boss Yeti chồng bão tuyết thời tiết & sương mù ban đêm ở góc nhìn mức 5** (`js/entities/bosses.js`, `js/world/sky.js`): Mức ưu tiên thấp, chỉnh sau nếu test thực tế thấy rối mắt.
+- [x] **Bão tuyết Boss Yeti chồng bão tuyết thời tiết & sương mù ban đêm ở góc nhìn mức 5** (`js/entities/bosses.js`, `js/world/sky.js`): Đã giảm nhịp/mật độ hạt tuyết khi Boss Yeti chồng thời tiết tuyết và nới nhẹ sương mù ở góc nhìn mức 4–5.
 
 ---
 

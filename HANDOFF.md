@@ -54,6 +54,14 @@ Cập nhật lần cuối: 30/12/2026 (giờ Việt Nam) — mục "Cập nhật
   - Đã build thử APK thật (SDK cục bộ), `apksigner verify` qua. Viết test riêng kiểm tra banner (vỏ cũ ra link `<a>`, có cầu nối thì ra nút tự tải/báo %/báo lỗi/báo cần quyền), cùng `smoke.mjs`/`play.mjs`/`play.mjs --touch` — tất cả đạt, không lỗi.
   - Bản APK đang cài trên máy người chơi lúc này (chưa có cầu nối) vẫn cần cập nhật một lần cuối qua trình duyệt trước khi tính năng này có hiệu lực; từ bản `b0de750` trở đi mới tự cập nhật được trong app.
 
+### Full màn hình điện thoại, đồ hoạ & cân bằng phụ
+*(Giữ nguyên 3 ô save cũ, chống lùi tiến độ `pickNewer`/`sat`, cảnh báo đăng nhập 2 máy `cloud.check()`, trần Firestore 900KB, rương Boss Tầng 12 mở 1 lần/save; không đụng `entities.js` và không xoá `assets/m_*.json`.)*
+- **`2350e3b` (Full màn hình điện thoại tràn tai thỏ/đục lỗ):** Bật `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES` (Android 9+), dùng `WindowInsetsController` (Android 11+) kèm fallback cũ, gọi `hideBars()` trong `onCreate`/`onResume` (`MainActivity.java`, không dùng lambda); trình duyệt điện thoại tự yêu cầu fullscreen ngay cả khi đã xoay ngang (`ui.js`).
+- **`03f5f40` (Đồ hoạ mức `Thấp`):** Bổ sung viền đỏ cảnh báo trúng đòn (`hurt`) trong `Post.overlay()` bằng CSS nhẹ (`post.js`).
+- **`e4f95f8` (Hiển thị bão tuyết & sương mù):** Giảm mật độ hạt tuyết Boss Yeti khi trời đang có tuyết/bão tuyết (`bosses.js`) và nới nhẹ sương mù ở góc nhìn mức 4–5 (`sky.js`).
+- **`62c851b` (Cân bằng `Bước Bóng`):** Đặt hồi chiêu tối thiểu `1.2s` khi hạ quái thay vì `0s` (`skills.js`).
+- **Cân bằng Boss Đêm Vây Hãm:** Tăng dần hệ số máu Boss theo đêm (`0.65×` đêm 5, `0.80×` đêm 10, `0.95×` đêm 15+) (`siege.js`).
+
 ## 3. Trạng thái build APK
 - Link tải APK mới nhất luôn cập nhật tự động sau khi push lên `main` (~1–2 phút): https://github.com/DuongNguyen0905/tan-lua/releases/download/apk/tan-lua.apk (cài đè lên bản cũ).
 
