@@ -90,4 +90,4 @@ Cập nhật lần cuối: 30/12/2026 (giờ Việt Nam) — mục "Cập nhật
 ## Cập nhật: đuốc/hầm/rune/bản đồ ghim
 - lights.js: reset `l.slot` khi đổi level (đuốc không sáng). ui.css `.tb.off`. depths.js canEnter nhận chìa trong rương; thang 1 chạm.
 - Rune: `js/data/runes.js` (rs/rl/rp), hiếm hơn, nâng cấp tại Bàn Chế (bag.js tab "Nâng cấp Rune").
-- Bản đồ: thanh ghim màu theo nhóm (CAT trong map.js), chú thích + chạm ghim để xem tên; minimap không in tên. Quest s03 sau m07.
+- Bản đồ: (có cả ghim vùng đất theo biome) thanh ghim màu theo nhóm (CAT trong map.js), chú thích + chạm ghim để xem tên; minimap không in tên. Quest s03 sau m07.
