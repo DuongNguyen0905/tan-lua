@@ -3,6 +3,7 @@
 import { G } from '../core/g.js';
 import { ITEMS } from '../data/items.js';
 import { CLASSES } from '../data/classes.js';
+import { runeMods, runeSeed } from '../data/runes.js';
 const HOT = 8, BASE = 31, ORDER = ['weapon', 'tool', 'off', 'ammo', 'potion', 'dish', 'food', 'armor', 'hat', 'charm', 'rune', 'seed', 'res', 'misc'];
 const EQ = { off: ['off'], armor: ['armor'], hat: ['hat'], charm: ['charm1', 'charm2'], rune: ['rune'], back: ['back'] };
 const cost = (c, n) => (typeof c === 'string' ? { [c]: n ?? 1 } : c), same = (a, b) => a.id === b.id && ITEMS[a.id].stack > 1 && !a.rune && !b.rune;
@@ -11,15 +12,15 @@ const inv = G.register({
   id: 'inv', HOT, slots: new Array(BASE).fill(null), active: 0, equip: {}, boxes: new Map(),
   init() { G.bus.on('stats:change', () => this.resize()); },
   newGame(o) { this.slots = new Array(BASE).fill(null); this.active = 0; this.equip = {}; this.boxes.clear(); if (o.data) return; for (const [id, n] of CLASSES[o.cls].kit) this.add(id, n, { quiet: true }); for (let i = 0; i < this.slots.length; i++) { const s = this.slots[i], c = s && ITEMS[s.id].cat; if ((c === 'off' && s.id !== 'torch') || c === 'rune') this.equipItem(i); } this.select(Math.max(0, this.slots.findIndex((s) => s && ITEMS[s.id].cat === 'weapon'))); },
-  load(d) { const v = d.inv; if (!v) return; const ok = (s) => { if (!s || !ITEMS[s.id]) return null; if (ITEMS[s.id].dur && s.dur == null) s.dur = ITEMS[s.id].dur; return s; }; this.slots = v.slots.map(ok); while (this.slots.length < BASE) this.slots.push(null); this.active = v.active ?? 0; this.equip = {}; for (const k in v.equip) if (ok(v.equip[k])) this.equip[k] = v.equip[k]; this.boxes = new Map(v.boxes.map(([k, b]) => [k, { slots: b.map(ok) }])); this.changed(true); },
+  load(d) { const v = d.inv; if (!v) return; const ok = (s) => { if (!s || !ITEMS[s.id]) return null; if (ITEMS[s.id].dur && s.dur == null) s.dur = ITEMS[s.id].dur; if (ITEMS[s.id].cat === 'rune' && s.rs == null) { s.rs = runeSeed(); s.rl = 0; } return s; }; this.slots = v.slots.map(ok); while (this.slots.length < BASE) this.slots.push(null); this.active = v.active ?? 0; this.equip = {}; for (const k in v.equip) if (ok(v.equip[k])) this.equip[k] = v.equip[k]; this.boxes = new Map(v.boxes.map(([k, b]) => [k, { slots: b.map(ok) }])); this.changed(true); },
   save() { return { slots: this.slots, active: this.active, equip: this.equip, boxes: [...this.boxes].map(([k, b]) => [k, b.slots]) }; },
   end() { for (const k of Object.values(EQ).flat()) G.stats.set('eq:' + k, null); G.stats.set('bosskeys', null); },
   resize() { const n = BASE + Math.max(0, Math.round(G.stats.get('carry'))); while (this.slots.length < n) this.slots.push(null); while (this.slots.length > n && !this.slots.at(-1)) this.slots.pop(); },
   isRare: (id) => (ITEMS[id]?.tier ?? 0) >= 3,
   isBroken: (s) => !!(s && ITEMS[s.id]?.dur && s.dur != null && s.dur <= 0),
   /** Tạo ô mới cho một vật phẩm. */
-  make(id, n = 1) { const d = ITEMS[id], s = { id, n }; if (d.dur) s.dur = d.dur; if (d.burn) s.burn = d.burn; if (d.charges) s.charge = d.charges; return s; },
-  changed(eq) { if (eq) { for (const k of Object.values(EQ).flat()) { const s = this.equip[k], d = s && !this.isBroken(s) && ITEMS[s.id]; G.stats.set('eq:' + k, d && (d.mods || d.armor) ? { ...d.mods, ...(d.armor ? { armor: (d.mods?.armor ?? 0) + (d.armor.def ?? 0), warmth: (d.mods?.warmth ?? 0) + (d.armor.warm ?? 0) } : {}) } : null); } G.bus.emit('equip:change', {}); } const km = {}; for (const s of this.slots) if (s && KEY_MODS[s.id]) for (const [k, v] of Object.entries(KEY_MODS[s.id])) km[k] = (km[k] ?? 0) + v; G.stats.set('bosskeys', Object.keys(km).length ? km : null); G.bus.emit('inv:change', {}); },
+  make(id, n = 1) { const d = ITEMS[id], s = { id, n }; if (d.cat === 'rune') { s.rs = runeSeed(); s.rl = 0; } if (d.dur) s.dur = d.dur; if (d.burn) s.burn = d.burn; if (d.charges) s.charge = d.charges; return s; },
+  changed(eq) { if (eq) { for (const k of Object.values(EQ).flat()) { const s = this.equip[k], d0 = s && !this.isBroken(s) && ITEMS[s.id], d = d0 && d0.cat === 'rune' ? { ...d0, mods: runeMods(s) } : d0; G.stats.set('eq:' + k, d && (d.mods || d.armor) ? { ...d.mods, ...(d.armor ? { armor: (d.mods?.armor ?? 0) + (d.armor.def ?? 0), warmth: (d.mods?.warmth ?? 0) + (d.armor.warm ?? 0) } : {}) } : null); } G.bus.emit('equip:change', {}); } const km = {}; for (const s of this.slots) if (s && KEY_MODS[s.id]) for (const [k, v] of Object.entries(KEY_MODS[s.id])) km[k] = (km[k] ?? 0) + v; G.stats.set('bosskeys', Object.keys(km).length ? km : null); G.bus.emit('inv:change', {}); },
   item() { const s = this.slots[this.active]; return s ? ITEMS[s.id] : null; },
   at(r) { return (typeof r === 'number' ? this.slots[r] : typeof r === 'string' ? this.equip[r] : this.box(r.box).slots[r.i]) ?? null; },
   put(r, s) { if (typeof r === 'number') this.slots[r] = s; else if (typeof r === 'string') { if (s) this.equip[r] = s; else delete this.equip[r]; } else this.box(r.box).slots[r.i] = s; },

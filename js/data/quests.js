@@ -17,7 +17,7 @@ export const QUESTS = {
   // nhiệm vụ phụ (tự mở khi đủ điều kiện: from = ngày, hoặc sau nhiệm vụ chính)
   s01: { name: 'Người Bạn Bốn Chân', after: 'm02', mark: 'dog', say: ['Ta nghe tiếng chó sủa ở khu nhà đổ. Mang cho nó miếng thịt xem.'], goals: [{ t: 'tame', n: 1, text: 'Kết bạn với một con vật' }], reward: { xp: 60, items: [['cooked_meat', 3]] } },
   s02: { name: 'Tiếng Gọi Từ Lồng Gỗ', after: 'm05', mark: 'camp', goals: [{ t: 'rescue', n: 1, text: 'Cứu một người khỏi trại cướp' }], reward: { xp: 90, items: [['coin', 25]] } },
-  s03: { name: 'Bí Mật Dưới Lòng Đất', after: 'm04', mark: 'dungeon', goals: [{ t: 'dungeon', n: 1, text: 'Vào một hầm mộ và xuống tầng 2' }, { t: 'open', n: 3, text: 'Mở rương' }], reward: { xp: 100, items: [['potion_heal', 1], ['coin', 20]] } },
+  s03: { name: 'Bí Mật Dưới Lòng Đất', after: 'm07', mark: 'dungeon', goals: [{ t: 'dungeon', n: 1, text: 'Vào một hầm mộ và xuống tầng 2' }, { t: 'open', n: 3, text: 'Mở rương' }], reward: { xp: 100, items: [['potion_heal', 1], ['coin', 20]] } },
   s04: { name: 'Nhà Nông Bất Đắc Dĩ', after: 'm05', goals: [{ t: 'harvest', n: 6, text: 'Thu hoạch cây trồng' }], reward: { xp: 70, items: [['seed_rice', 6], ['seed_tomato', 4]] } },
   s05: { name: 'Bếp Trưởng Đảo Hoang', after: 'm06', goals: [{ t: 'cook', n: 5, text: 'Khám phá món nấu nồi khác nhau' }], reward: { xp: 120, items: [['honey', 4], ['egg', 6]] } },
   s06: { name: 'Kiên Nhẫn Bên Hồ', after: 'm03', goals: [{ t: 'fish', n: 5, text: 'Câu được cá' }], reward: { xp: 60, items: [['charm_luck', 1]] } },

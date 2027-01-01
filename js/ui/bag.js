@@ -37,12 +37,17 @@ export const craft = { title: 'Chế tác', icon: 'anvil', size: 'l tall', make(
   const draw = () => {
     const has = !S.at || near.has(S.at), rlist = S.at === 'forge' ? G.craft.repairList() : [];
     if (S.at !== 'forge') S.rep = false;
+    if (S.at !== 'altar') S.run = false; const ulist = S.at === 'altar' ? G.craft.runeList() : [];
     if (fixed) fill(bar, h('div.stn', ico(ST.find((x) => x[1] === p.at)[2]), h('b', STATION_NAME[p.at])));
     else { fill(bar, tabs(ST.map(([k, at, g, n]) => [k, n ?? STATION_NAME[at], g, { title: n ?? STATION_NAME[at], dot: RECIPES.some((r) => (r.at ?? null) === at && ok(r).ok) || (at === 'forge' && near.has('forge') && G.craft.repairList().some((x) => G.craft.canRepair(x.ref).ok)) }]), S.at ?? 'tay', (k) => { S.at = k === 'tay' ? null : k; S.sel = null; S.rep = false; S.rsel = null; q = 1; L.scrollTop = 0; draw(); })); bar.firstChild.classList.add('fit'); }
     if (S.at === 'forge') bar.append(h('div.fuelr', btn('Chế tạo', { cls: 'small' + (S.rep ? '.ghost' : ''), icon: 'hammer', on: () => { S.rep = false; draw(); } }), btn(`Sửa trang bị${rlist.length ? ` (${rlist.length})` : ''}`, { cls: 'small' + (S.rep ? '' : '.ghost'), icon: 'anvil', on: () => { S.rep = true; draw(); } })));
+    if (S.at === 'altar') bar.append(h('div.fuelr', btn('Khắc Rune', { cls: 'small' + (S.run ? '.ghost' : ''), icon: 'rune', on: () => { S.run = false; draw(); } }), btn(`Nâng cấp Rune${ulist.length ? ` (${ulist.length})` : ''}`, { cls: 'small' + (S.run ? '' : '.ghost'), icon: 'upgrade', on: () => { S.run = true; draw(); } })));
     const fp = p.p?.def?.fuel ? p.p : null; if (S.at === 'campfire' && fp) { const f = fp.data.fuel ?? 0, k = Math.round(f / fp.def.fuel.max * 100); bar.append(h('div.fuelr' + (k < 40 ? '.low' : ''), ico('flame'), h('span', f > 0 ? `Lửa còn ${k}%` + (k < 40 ? ', sắp tàn' : '') : 'Lửa đã tắt'), k < 90 && btn(f > 0 ? 'Tiếp củi' : 'Nhóm lửa', { cls: 'small', icon: 'flame', on: () => { G.build.feed(fp); draw(); } }))); }
     const t = L.scrollTop;
-    if (S.rep) {
+    if (S.run) {
+      if (!ulist.some((x) => x.ref === S.usel)) S.usel = ulist[0]?.ref ?? null;
+      fill(L, !has && h('p.lockn', ico('lock'), `Cần đứng gần ${STATION_NAME.altar} đang hoạt động để nâng cấp Rune.`), !ulist.length && h('p.mut', 'Không có Rune nào nâng được (tối đa +5).'), ulist.map((x) => { const e = slot(x.s, { cls: x.ref === S.usel ? 'on' : '' }); return h('button.pick' + (x.ref === S.usel ? '.on' : ''), { onclick: () => { S.usel = x.ref; G.audio.play('ui_tab', { vol: .5 }); draw(); } }, slotFace(e), h('span', `${x.d.name} +${x.s.rl ?? 0}`)); }));
+    } else if (S.rep) {
       if (!rlist.some((x) => x.ref === S.rsel)) S.rsel = rlist[0]?.ref ?? null;
       fill(L, !has && h('p.lockn', ico('lock'), `Cần đứng gần ${STATION_NAME.forge} đang hoạt động để sửa trang bị.`), !rlist.length && h('p.mut', 'Tất cả trang bị đang nguyên vẹn.'), rlist.map((x) => { const c = G.craft.canRepair(x.ref), e = slot(x.s, { cls: (x.ref === S.rsel ? 'on' : '') + (c.ok ? '' : '.dimmed') }); return h('button.pick' + (x.ref === S.rsel ? '.on' : '') + (c.ok ? '' : '.no'), { onclick: () => { S.rsel = x.ref; G.audio.play('ui_tab', { vol: .5 }); draw(); } }, slotFace(e), h('span', `${x.d.name} (${x.broken ? 'Hỏng' : Math.ceil(x.dur) + '/' + x.d.dur})`)); }));
     } else {
@@ -53,6 +58,12 @@ export const craft = { title: 'Chế tác', icon: 'anvil', size: 'l tall', make(
   };
   const slotFace = (e) => { const s = h('span.' + [...e.classList].join('.')); if (e.dataset.t) s.dataset.t = e.dataset.t; s.append(...e.childNodes); return s; };
   const det = () => {
+    if (S.run) {
+      const s = S.usel != null ? G.inv.at(S.usel) : null; if (!s) { fill(D); return; }
+      const c = G.craft.runeCan(S.usel);
+      fill(D, h('div.scroll.cdi', itemCard(s.id, s, { extra: h('div', h('b.sect', `Nâng lên +${(s.rl ?? 0) + 1} (thành công ${Math.round(c.rate * 100)}%)`), need(c.cost), h('p.mut', 'Thất bại vẫn mất nguyên liệu nhưng giữ Rune; lần sau dễ hơn.')) })), h('div.cact', btn(c.station ? (c.ok ? 'Nâng cấp Rune' : 'Thiếu nguyên liệu') : 'Cần ' + STATION_NAME.altar, { cls: 'main', icon: 'upgrade', off: !c.ok, quiet: true, on: () => { G.craft.runeUp(S.usel); draw(); } })));
+      return;
+    }
     if (S.rep) {
       const s = S.rsel != null ? G.inv.at(S.rsel) : null; if (!s) { fill(D); return; }
       const c = G.craft.canRepair(S.rsel);

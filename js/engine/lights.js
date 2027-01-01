@@ -19,14 +19,14 @@ const lights = G.register({
     const sm = G.gfx.renderer.shadowMap; sm.autoUpdate = !(G.gfx.q.shadowSkip > 0); sm.needsUpdate = true; this.shF = 0;
   },
   add(o) { const l = new L(o); this.list.push(l); return l; },
-  end() { this.list.length = 0; for (const p of this.pool) { p.userData.l = null; p.intensity = 0; } },
-  levelIn() { for (const p of this.pool) { p.userData.l = null; p.userData.k = 0; p.intensity = 0; } this.shF = 0; if (G.gfx?.renderer) G.gfx.renderer.shadowMap.needsUpdate = true; },
+  end() { for (const l of this.list) l.slot = -1; this.list.length = 0; for (const p of this.pool) { p.userData.l = null; p.intensity = 0; } },
+  levelIn() { for (const l of this.list) l.slot = -1; for (const p of this.pool) { if (p.userData.l) p.userData.l.slot = -1; p.userData.l = null; p.userData.k = 0; p.intensity = 0; } this.shF = 0; if (G.gfx?.renderer) G.gfx.renderer.shadowMap.needsUpdate = true; },
   /** Độ sáng cho lối chơi: 0 tối đen, từ .3 là đứng trong ánh sáng. */
   levelAt(x, z) { let v = this.ambient; const id = G.world?.id; for (const l of this.list) { if (!l.on || l.dead || l.level !== id) continue; const d = Math.hypot(l.x - x, l.z - z); if (d < l.r) { const k = (1 - d / l.r) * Math.min(1.2, l.int); if (k > v) v = k; } } return clamp(v); },
   nearest(x, z, r = 20, kind) { let b = null, bd = r; const id = G.world?.id; for (const l of this.list) { if (!l.on || l.dead || l.level !== id || (kind && l.kind !== kind)) continue; const d = Math.hypot(l.x - x, l.z - z); if (d < bd) { bd = d; b = l; } } return b; },
   frame(rdt) {
     const f = G.cam.focus, id = G.world?.id, a = this.list; let w = 0;
-    for (let i = 0; i < a.length; i++) { const l = a[i]; if (l.life > 0 && (l.life -= rdt) <= 0) l.dead = true; if (l.dead) { if (l.slot >= 0 && this.pool[l.slot]) this.pool[l.slot].userData.l = null; continue; } if (l.follow) { l.x = l.follow.x; l.y = (l.follow.y ?? 0) + (l.dy ?? 1.4); l.z = l.follow.z; } l.sc = l.on && l.level === id ? l.int * l.r / (4 + Math.hypot(l.x - f.x, l.z - f.z) * (l.prio ? .3 : 1)) : 0; a[w++] = l; }
+    for (let i = 0; i < a.length; i++) { const l = a[i]; if (l.life > 0 && (l.life -= rdt) <= 0) l.dead = true; if (l.dead) { if (l.slot >= 0 && this.pool[l.slot]?.userData.l === l) this.pool[l.slot].userData.l = null; l.slot = -1; continue; } if (l.follow) { l.x = l.follow.x; l.y = (l.follow.y ?? 0) + (l.dy ?? 1.4); l.z = l.follow.z; } l.sc = l.on && l.level === id ? l.int * l.r / (4 + Math.hypot(l.x - f.x, l.z - f.z) * (l.prio ? .3 : 1)) : 0; a[w++] = l; }
     a.length = w;
     // gán đèn thật cho nguồn có điểm cao nhất, có độ trễ để không nhấp nháy
     for (const p of this.pool) { const u = p.userData; if (u.l && (u.l.dead || u.l.sc <= 0)) { u.l.slot = -1; u.l = null; } }

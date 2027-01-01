@@ -216,7 +216,7 @@ S('seed_wheat', 'Hạt Lúa Mì', 'wheat'); S('seed_rice', 'Thóc Giống', 'ric
 I('sapling', 'Cây Non', 'seed', 'i_sapling', 'Trồng xuống đất, vài ngày sau thành cây lớn.', { plant: 'tree', value: 3 });
 
 // ---------- Rune (gắn vào trượng) ----------
-const R = (id, name, el, desc) => I(id, name, 'rune', 'i_' + id, desc, { rune: el, tier: 2, value: 40 });
+const R = (id, name, el, desc) => I(id, name, 'rune', 'i_' + id, desc + ' Mỗi viên có chỉ số riêng, nâng cấp được tới +5 ở Bàn Khắc Rune.', { rune: el, tier: 3, value: 160 });
 R('rune_fire', 'Rune Lửa', 'fire', 'Cầu lửa nổ và thiêu cháy.');
 R('rune_ice', 'Rune Băng', 'ice', 'Mũi băng xuyên qua, làm chậm rồi đóng băng.');
 R('rune_zap', 'Rune Sét', 'zap', 'Tia sét nhảy qua nhiều kẻ địch, mạnh hơn khi trời mưa.');

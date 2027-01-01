@@ -86,3 +86,8 @@ Cập nhật lần cuối: 30/12/2026 (giờ Việt Nam) — mục "Cập nhật
 2. **Test thực tế trên điện thoại Android:** Kiểm tra độ mượt, nhiệt độ máy ở mức `Vừa` + `60/30 FPS`, hiệu ứng Cực Quang/mưa dưới mái nhà, sát thương cuối game, và ẩn/mở app để xác nhận lưu & đồng bộ ổn định.
 3. **Vòng lặp va chạm $O(N^2)$ trong `js/entities/entities.js`:** Hiện vẫn giữ nguyên để tránh rủi ro vật lý; chỉ cần chuyển sang spatial hash grid nếu khi chơi Siêu Trăng Máu / Đêm Vây Hãm rất đông quái bị nặng CPU.
 4. **Các mục thiết kế phụ (xem chi tiết trong `BUGS.md`):** Chỉnh cân bằng thêm cho `blink` / Boss Đêm Vây Hãm nếu cần, chồng bão tuyết Boss Yeti, và giữ nguyên `guard()` ở `main.js`.
+
+## Cập nhật: đuốc/hầm/rune/bản đồ ghim
+- lights.js: reset `l.slot` khi đổi level (đuốc không sáng). ui.css `.tb.off`. depths.js canEnter nhận chìa trong rương; thang 1 chạm.
+- Rune: `js/data/runes.js` (rs/rl/rp), hiếm hơn, nâng cấp tại Bàn Chế (bag.js tab "Nâng cấp Rune").
+- Bản đồ: thanh ghim màu theo nhóm (CAT trong map.js), chú thích + chạm ghim để xem tên; minimap không in tên. Quest s03 sau m07.

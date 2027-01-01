@@ -5,6 +5,7 @@ import { RECIPES } from '../data/recipes.js';
 import { DISHES } from '../data/dishes.js';
 import { UNLOCK_OF } from '../data/howto.js';
 import { QUESTS } from '../data/quests.js';
+import { runeUpCost } from '../data/runes.js';
 const craft = G.register({
   id: 'craft', known: new Set(), dishes: new Set(),
   newGame() { this.known.clear(); this.dishes.clear(); }, save() { return { d: [...this.dishes] }; }, load(d) { for (const x of d.craft?.d ?? []) this.dishes.add(x); },
@@ -23,6 +24,16 @@ const craft = G.register({
     return all.toxic ? 'burnt' : 'mixed_stew';
   },
   cook(ids) { const id = this.match(ids), c = {}; for (const i of ids) c[i] = (c[i] ?? 0) + 1; if (!G.inv.take(c)) return null; const isNew = !this.dishes.has(id); this.dishes.add(id); const left = G.inv.add(id, 1, { from: 'cook' }); if (left) G.drops.spawn(id, left, G.player.x, G.player.z); G.bus.emit('cook', { id, isNew }); return id; },
+  /** Rune có thể nâng cấp (đang khảm + trong túi). */
+  runeList() { const L = [], add = (ref, s) => { const d = s && ITEMS[s.id]; if (d?.cat === 'rune' && (s.rl ?? 0) < 5) L.push({ ref, s, d }); }; add('rune', G.inv.equip.rune); G.inv.slots.forEach((s, i) => add(i, s)); return L; },
+  runeCan(ref) { const s = G.inv.at(ref), u = s && runeUpCost(s); if (!u) return { ok: false, cost: {}, rate: 0, station: false }; let ok = true; for (const i in u.cost) if (G.inv.count(i) < u.cost[i]) ok = false; const station = this.stations().has('altar'); return { ok: ok && station, cost: u.cost, rate: u.rate, station }; },
+  runeUp(ref) {
+    const q = this.runeCan(ref); if (!q.ok) return false; const s = G.inv.at(ref), d = ITEMS[s.id]; if (!G.inv.take(q.cost)) return false;
+    const eq = typeof ref === 'string';
+    if (Math.random() < q.rate) { s.rl = (s.rl ?? 0) + 1; delete s.rp; G.inv.changed(eq); G.audio.play('craft'); G.fx.emit('levelup', G.player.x, G.player.y + 1, G.player.z, { n: 14 }); G.ui?.toast?.(`${d.name} đã lên +${s.rl}!`, { icon: s.id }); G.bus.emit('item:repair', { id: s.id }); }
+    else { s.rp = Math.min(4, (s.rp ?? 0) + 1); G.inv.changed(eq); G.audio.play('ui_error'); G.ui?.toast?.('Nâng cấp thất bại. Rune vẫn còn, lần sau dễ hơn một chút.', { icon: s.id, color: '#ffb36a' }); }
+    return true;
+  },
   /** Danh sách trang bị đang bị mòn hoặc hỏng (đang mặc + trong túi) để sửa ở Lò Rèn. */
   repairList() {
     const L = [], add = (ref, s, eq) => { const d = s && ITEMS[s.id]; if (!d?.dur) return; const dur = s.dur ?? d.dur; if (dur < d.dur) L.push({ ref, s, d, eq, dur, broken: dur <= 0 }); };

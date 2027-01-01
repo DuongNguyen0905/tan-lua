@@ -34,7 +34,7 @@ const BEACON_BOOK = [
   { id: 'beacon_autumn', name: 'Đài Lửa Mùa Thu', lvl: 'Cấp 6+', boss: 'boss_tree', bname: 'Thụ Vương', skills: 'Yếu trước Lửa. Kỹ năng: quét cành, gai rễ trồi đất, ném thân cây, trồng nụ mầm, gọi sói/slime & hồi máu qua 3 trái tim rễ.' },
   { id: 'beacon_swamp', name: 'Đài Lửa Đầm Lầy', lvl: 'Cấp 9+', boss: 'boss_swamp', bname: 'Mẹ Đầm Lầy', skills: 'Yếu trước Sét & Lửa. Kỹ năng: bắn độc nón/vòng, xúc tu, lặn xuống bùn trồi lên, tia độc quét, vũng độc & gọi mực/slime.' },
   { id: 'beacon_snow', name: 'Đài Lửa Đỉnh Tuyết', lvl: 'Cấp 12+', boss: 'boss_yeti', bname: 'Yeti Cổ Đại', skills: 'Yếu trước Lửa. Kỹ năng: đấm kép, ném cầu tuyết, nhảy đập sóng băng, thổi băng, mưa gai băng, húc & bão tuyết đóng băng.' },
-  { id: 'beacon_ash', name: 'Đài Lửa Tro Tàn', lvl: 'Cấp 15+', boss: 'boss_dragon', bname: 'Hoả Long', skills: 'Yếu trước Băng. Kỹ năng: cắn & quất đuôi, quạt cầu lửa, khạc lửa, bay rải thảm lửa, mưa thiên thạch, nứt đất lửa & gọi Rồng Con.' },
+  { id: 'beacon_ash', name: 'Đài Lửa Đất Tro', lvl: 'Cấp 15+', boss: 'boss_dragon', bname: 'Hoả Long', skills: 'Yếu trước Băng. Kỹ năng: cắn & quất đuôi, quạt cầu lửa, khạc lửa, bay rải thảm lửa, mưa thiên thạch, nứt đất lửa & gọi Rồng Con.' },
 ];
 export const helpList = () => {
   const T = G.ui.root.classList.contains('touch') ? 'touch' : 'mouse', st = G.landmarks?.st ?? {}, dead = G.bosses?.dead ?? {};
