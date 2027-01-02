@@ -33,7 +33,7 @@ const C = G.register({
     try {
       let cfg = null; try { const r = await fetch(new URL('../../cloud-config.json', import.meta.url), { cache: 'no-store' }); if (r.ok) cfg = await r.json(); else if (r.status !== 404) throw new Error('HTTP ' + r.status); } catch (e) { console.warn('[cloud]', e); this.why = navigator.onLine === false ? 'Máy đang mất mạng.' : 'Không tải được cấu hình tài khoản.'; this.want = true; return; } // chưa biết bản dựng có tài khoản hay không: cứ hiện nút thử lại, đừng im lặng mất nút
       this.want = !!(cfg?.apiKey && cfg?.projectId); if (!this.want) return; // bản dựng không có tài khoản: chỉ lưu trong máy
-      try { F ??= await import('../../vendor/firebase.min.js'); } catch (e) { console.warn('[cloud] không tải được bộ Firebase', e); this.why = 'Không tải được bộ đăng nhập (mạng chập chờn hoặc trình duyệt quá cũ).'; return; }
+      try { F ??= await import('../../vendor/firebase.min.js'); this.F = F; } catch (e) { console.warn('[cloud] không tải được bộ Firebase', e); this.why = 'Không tải được bộ đăng nhập (mạng chập chờn hoặc trình duyệt quá cũ).'; return; }
       try {
         this.app ??= F.initializeApp({ apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, appId: cfg.appId });
         if (!this.auth) { const a = F.initializeAuth(this.app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence] }); if (cfg.emulator) F.connectAuthEmulator(a, cfg.emulator.auth, { disableWarnings: true }); this.auth = a; }

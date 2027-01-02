@@ -44,6 +44,7 @@ import './systems/merchant.js';
 import './systems/settlers.js';
 import './systems/save.js';
 import './systems/cloud.js';
+import './systems/friends.js';
 import './engine/lights.js';
 import './engine/fx.js';
 import './engine/audio.js';

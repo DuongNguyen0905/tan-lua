@@ -91,3 +91,8 @@ Cập nhật lần cuối: 30/12/2026 (giờ Việt Nam) — mục "Cập nhật
 - lights.js: reset `l.slot` khi đổi level (đuốc không sáng). ui.css `.tb.off`. depths.js canEnter nhận chìa trong rương; thang 1 chạm.
 - Rune: `js/data/runes.js` (rs/rl/rp), hiếm hơn, nâng cấp tại Bàn Chế (bag.js tab "Nâng cấp Rune").
 - Bản đồ: (có cả ghim vùng đất theo biome) thanh ghim màu theo nhóm (CAT trong map.js), chú thích + chạm ghim để xem tên; minimap không in tên. Quest s03 sau m07.
+
+## Bạn bè (giai đoạn 1)
+- `js/systems/friends.js` + panel `friends` (panels.js, nút "Bạn bè" trong Tạm nghỉ). Mã 6 ký tự, lời mời, danh sách bạn (cấp, online ≤4 phút).
+- Firestore mới: profiles, codes, players/{uid}/requests|friends. **Phải deploy lại `firestore.rules`** (Firebase console → Firestore → Rules) thì mới dùng được.
+- Giai đoạn 2/3 (phòng co-op host-based, WebRTC) chưa làm.
